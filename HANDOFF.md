@@ -13,7 +13,7 @@
 | 分支 | `main`，本地与 `origin/main` 一致 |
 | 站点 | 前端 `https://kuhai.de5.net`（Pages，push 后自动发布）　后端 `https://api.kuhai.de5.net`（Worker `forum-api`） |
 | 绑定 | D1 `DB = forum-db`、KV `IMG_KV`；`GAME_DB` 已注释停用（游戏库并入 forum-db） |
-| 后端部署状态 | **已上线**，当前代码已全部模块化；实测 `670339f` 部署为 Version `8ddf25ee-1b45-4592-a6b8-8855bcefe3ae`（设备 AI 回报，哈希泄露修复版） |
+| 后端部署状态 | **已上线**，当前代码已全部模块化；实测 `670339f` 部署为 Version `8ddf25ee-1b45-4592-a6b8-8855bcefe3ae`（设备 AI 回报，哈希泄露修复版）。**注意：`d203594` 的 media 后端改动尚未用新代码部署成功**，详见第六节待办第 5 条 |
 
 后端已按「共享内核 + 领域模块」拆完，总 2958 行：
 
@@ -51,10 +51,12 @@ backend/src/
 
 ```bash
 # 只在 Linux 机器上做（Windows 上 node_modules 是 Linux 二进制，wrangler 跑不了）
-cd backend && npx wrangler deploy
+# 前置：先 git pull --rebase 成功、工作区已是最新代码，再进 backend 部署（见第五节坑）
+cd backend && npx wrangler deploy --minify
 ```
 
 - 前端不用你管：push 到 `main` 后 Cloudflare Pages 自动构建发布；
+- **deploy 前必须确认本地代码就是要上线的版本**：`grep -n <本次新增路由> backend/src/modules/<模块>.ts` 能搜到，再打包；否则会把旧 `src/` 传上去（新接口线上 404）；
 - 首次/异常时确认 secret 仍在：`npx wrangler secret list`（应有 `JWT_SECRET`）；
 - **不要**执行 `npm install` 之外的包管理操作，尤其**不要** `npm audit fix`（会把 wrangler 版本拖走）。
 
@@ -88,6 +90,7 @@ cd backend && npx wrangler deploy
 - **`*.workers.dev` 域名在国内直连会 TLS 失败**：验证一律走 `https://api.kuhai.de5.net`，不要拿裸 workers.dev 域名判失败。
 - **门禁出厂默认口令仍可用**：后台「🔐 门禁」页现在会显示红色风险卡（`GET /api/admin/gate` 返回 `usingDefaultPassword`）。改密属运营动作，**由站长在后台操作**，AI 不要代改。
 - **公开设置接口曾整包泄露哈希**：`/api/settings` 必须只回 5 个白名单键，动到 `modules/site.ts` 时要保住 `pickPublicSettings`。
+- **本地有未提交改动时 `git pull --rebase` 会被拒绝**（报错 `Your index contains uncommitted changes`）。若跳过 pull 直接 `wrangler deploy`，上传的是本地旧 `src/`，新接口线上 404。正确顺序：先 `git status` / `git diff --stat` 看清改动 → 不需要就 `git stash push -m wip`（可 `git stash pop` 恢复），要保留就先 commit → `git pull --rebase origin main` → `grep -n <新路由> backend/src/modules/<模块>.ts` 确认新代码已拉下 → 再 deploy。2026-12-04 踩过：首次 deploy Version `f49aa653-ff3d-41c9-bab8-d188fefeedc6` 仍是旧代码（`/api/music/pic` 404、音乐仍走 iTunes 限流、影视 20s 超时挂起）。
 - **`docs/项目速览.md` 的正文在 2026-11-13 更新过**（改成 `index.ts` 48 行 + 11 个模块 + 前端 4 个新模块），但**只改了仓库里的 ②**，机器上的 ①（`../AGENTS.md`）当时不可达，**未同步**。接手时若能在那台机器上操作，请把 ② 正文整体复制回 ①，再跑 `bash /home/zhong/Disk_C/ai/check-agents.sh`（第 10 项比对两份正文）。
 
 ## 五之二、举报模块（2026-11-07 上线，已实测）
@@ -113,6 +116,14 @@ cd backend && npx wrangler deploy
    顺带修了后端一处：`POST/PUT /api/posts*` 对全空格标题只判 truthy，会存入"看不见标题"的帖子，已改 trim 后校验。
 3. 评估把举报工单从 KV 迁到 D1（当前 KV 只能前缀列举，`total` 是已读条数而非精确聚合；接口形状可以不变）。
 4. 注册顺序不能乱：`/featured`、`/suggest`、`/batch` 必须在 `/api/posts/:id` 之前注册。
+5. **后端 media 代理改动待重新部署**（commit `d203594`，前端 Pages 已随 push 发布）：
+   - 改动内容：音乐 `search`/`pic`/`url` 改走 Worker 代理转发解析站 `gdstudio`（新增 `GET /api/music/pic`；`/api/music/url` 503 降码率重试一次；解析站挂了回退 iTunes 30 秒预览）；影视代理补 12s 超时与非 JSON 识别；前端 `music.html`/`common.js`/`video.html` 不再直连第三方解析站，`common.js` 版本号 bump 到 `20261204`。
+   - **当前线上后端仍是旧版**：音乐被 iTunes 限流返回空、影视搜索 20s 超时挂起、`/api/music/pic` 404。需在 Linux 清理本地改动、`git pull --rebase` 拉到 `d203594` 后 `npx wrangler deploy --minify`。
+   - 部署后回归（除第三节 6 条基线外）：
+     - `curl -s "https://api.kuhai.de5.net/api/music/search?keyword=晴天"` → 返回 `songs` 数组（不再是 iTunes `Rate limit` 报错）；
+     - `curl -s "https://api.kuhai.de5.net/api/music/pic?id=<picId>"` → `{"url":...}`，**不再 404**；
+     - `curl -s --max-time 15 "https://api.kuhai.de5.net/api/video/search?keyword=战狼"` → 12s 内返回 `list`，不挂起；
+     - `curl -s "https://api.kuhai.de5.net/api/novel/search?keyword=西游记"` → 仍正常返回 `books`（回归不被带坏）。
 
 ## 六之二、文档地图
 
