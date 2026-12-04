@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>苦海音乐</title>
-<link rel="stylesheet" href="music.css?v=20261112">
+<link rel="stylesheet" href="music.css?v=20261205">
 </head>
 <body>
 <div class="container">
@@ -283,6 +283,7 @@ window.searchMusic = async function(keyword) {
     list.innerHTML = songs.map((s, i) => `
       <li class="song-item" onclick="playFromSearch(${i})">
         <span class="song-num">${i+1}</span>
+        <div class="song-cover">${s.artwork ? `<img src="${s.artwork}" alt="${escapeHtml(s.name)}" loading="lazy" referrerpolicy="no-referrer">` : '🎵'}</div>
         <div class="song-info">
           <div class="song-name">${escapeHtml(s.name)}</div>
           <div class="song-artist">${escapeHtml(s.artist)}</div>
