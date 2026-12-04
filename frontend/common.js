@@ -501,7 +501,6 @@ export function initAnimatedBackground(opts = {}) {
 const MUSIC_NOW_KEY = 'music_now';
 const MUSIC_EVT = 'music-now-change';
 const MUSIC_PLAYLIST_KEY = 'music_playlist'; // 音乐页维护的歌单
-const MUSIC_GD_API = 'https://music-api.gdstudio.xyz/api.php';
 
 export function readMusicNow() {
   try { return JSON.parse(localStorage.getItem(MUSIC_NOW_KEY) || 'null'); } catch { return null; }
@@ -528,14 +527,14 @@ export function readMusicPlaylist() {
   } catch { return []; }
 }
 
-// 解析播放地址：本地 tracks 带 url 直接用；网易云歌曲走解析接口
+// 解析播放地址：本地 tracks 带 url 直接用；网易云歌曲走后端 Worker 代理换取直链
 export async function resolveMusicUrl(song) {
   if (!song) return '';
   if (song.url) return song.url;
   if (song.preview) return song.preview;
   if (!song.urlId) return '';
   try {
-    const r = await fetch(`${MUSIC_GD_API}?types=url&source=${encodeURIComponent(song.source || 'netease')}&id=${encodeURIComponent(song.urlId)}&br=320`);
+    const r = await fetch(`${API_BASE}/api/music/url?source=${encodeURIComponent(song.source || 'netease')}&id=${encodeURIComponent(song.urlId)}`);
     const d = await r.json();
     return d?.url || '';
   } catch { return ''; }
@@ -724,20 +723,20 @@ export function initMusicPlayer(opts = {}) {
   window.__musicPrev = () => setTrack(idx < 0 ? 0 : idx - 1);
   window.__musicTogglePanel = () => fab.classList.toggle('open');
 
-  // 网易云搜索（与音乐页用同一个解析接口；后端的 iTunes 接口经常被限流）
+  // 网易云搜索（走后端 Worker 代理，与音乐页同一套接口）
   window.__musicSearch = async () => {
     const kw = document.getElementById('musicSearchInput').value.trim();
     if (!kw) return;
     const resultBox = document.getElementById('musicSearchResult');
     resultBox.innerHTML = '<div style="color:#94a3b8;padding:8px">搜索中...</div>';
     try {
-      const r = await fetch(`${MUSIC_GD_API}?types=search&source=netease&name=${encodeURIComponent(kw)}&count=10&pages=1`);
-      const rows = await r.json();
-      const songs = (Array.isArray(rows) ? rows : []).map((x) => ({
+      const r = await fetch(`${API_BASE}/api/music/search?keyword=${encodeURIComponent(kw)}`);
+      const d = await r.json();
+      const songs = (d?.songs || []).map((x) => ({
         id: x.id,
         name: x.name,
-        artist: Array.isArray(x.artist) ? x.artist.join('/') : (x.artist || ''),
-        urlId: x.url_id || x.id,
+        artist: x.artist,
+        urlId: x.urlId,
         source: x.source || 'netease',
       }));
       if (!songs.length) {

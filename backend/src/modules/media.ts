@@ -9,52 +9,104 @@ import type { Env } from '../types';
 
 const routes = new Hono<Env>();
 
-// ---------------- 音乐（iTunes 搜索，30 秒预览可直接播放） ----------------
+// ---------------- 音乐（网易云解析代理，Worker 侧转发） ----------------
+// 手机端不能直连第三方解析站，统一由本 Worker 转发；
+// 上游偶发 503 / Cloudflare 挑战页，这里做一次重试并识别 HTML 响应。
+
+const GD_API = 'https://music-api.gdstudio.xyz/api.php';
+const GD_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
+
+/** 向解析站请求 JSON；返回 HTML 挑战页 / 非 JSON 时按失败处理 */
+async function gdstudioFetch(params: Record<string, string>): Promise<any | null> {
+  const qs = new URLSearchParams({ ...params }).toString();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const resp = await fetch(`${GD_API}?${qs}`, {
+      headers: { 'User-Agent': GD_UA, Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    const text = await resp.text();
+    if (!resp.ok || /^\s*<html/i.test(text)) return null;
+    try { return JSON.parse(text); } catch { return null; }
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** 把解析站行结构裁剪成前端统一格式 */
+function mapGdRow(x: any) {
+  const artist = Array.isArray(x.artist) ? x.artist.join('/') : (x.artist || '');
+  return {
+    id: x.id,
+    name: x.name || '',
+    artist,
+    album: x.album || '',
+    artwork: '',
+    picId: x.pic_id || '',
+    urlId: x.url_id || x.id,
+    source: x.source || 'netease',
+    duration: 0,
+  };
+}
 
 routes.get('/api/music/search', async (c) => {
   const keyword = String(c.req.query('keyword') || '').trim();
   if (!keyword) return c.json({ songs: [] });
 
+  // 1) 网易云解析站
+  const rows = await gdstudioFetch({ types: 'search', source: 'netease', name: keyword, count: '20', pages: '1' });
+  if (Array.isArray(rows) && rows.length) {
+    return c.json({ songs: rows.map(mapGdRow), source: 'netease' });
+  }
+
+  // 2) 兜底：iTunes 30 秒预览（解析站不可用时仍能试听，preview 可直接播放）
   try {
     const resp = await fetch(
       `https://itunes.apple.com/search?term=${encodeURIComponent(keyword)}&media=music&limit=20`
     );
     const data = await resp.json<any>();
-
-    if (!data?.results?.length) {
-      return c.json({ songs: [], error: '没找到相关歌曲' });
-    }
-
-    const songs = data.results.map((item: any) => ({
+    const songs = (data?.results || []).map((item: any) => ({
       id: item.trackId,
       name: item.trackName,
       artist: item.artistName,
       album: item.collectionName || '',
       artwork: item.artworkUrl100?.replace('100x100', '300x300') || '',
+      picId: '',
+      urlId: String(item.trackId || ''),
+      source: 'itunes',
       preview: item.previewUrl || '',
       duration: Math.round(item.trackTimeMillis / 1000),
     }));
-
-    return c.json({ songs });
+    return c.json({ songs, source: 'itunes' });
   } catch (e: any) {
-    console.error('音乐搜索失败:', e);
+    console.error('音乐搜索兜底失败:', e);
     return c.json({ songs: [], error: '搜索失败: ' + e.message });
   }
 });
 
+routes.get('/api/music/pic', async (c) => {
+  const id = String(c.req.query('id') || '').trim();
+  const source = String(c.req.query('source') || 'netease');
+  if (!id) return c.json({ url: '' });
+  const data = await gdstudioFetch({ types: 'pic', source, id, size: '300' });
+  return c.json({ url: data?.url || '' });
+});
+
 routes.get('/api/music/url', async (c) => {
   const id = String(c.req.query('id') || '').trim();
+  const source = String(c.req.query('source') || 'netease');
   if (!id) return c.json({ url: '' });
 
-  try {
-    const resp = await fetch(`https://itunes.apple.com/lookup?id=${id}`);
-    const data = await resp.json<any>();
-    if (data?.results?.[0]?.previewUrl) {
-      return c.json({ url: data.results[0].previewUrl });
-    }
-  } catch (e) {
-    console.error('获取播放地址失败:', e);
+  // 解析站偶发 503，间隔后降码率重试一次
+  let data = await gdstudioFetch({ types: 'url', source, id, br: '320' });
+  if (!data?.url) {
+    await new Promise((r) => setTimeout(r, 600));
+    data = await gdstudioFetch({ types: 'url', source, id, br: '128' });
   }
+  if (data?.url) return c.json({ url: data.url, br: data.br || 128 });
 
   return c.json({ url: '' });
 });
@@ -194,14 +246,22 @@ routes.get('/api/video/search', async (c) => {
   const keyword = String(c.req.query('keyword') || '').trim();
   if (!keyword) return c.json({ list: [] });
 
+  // 上游资源站偶发挂起，这里 12 秒超时，避免 Worker 长时间占用
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
   try {
     const url = `${MAC_CMS_BASE}?ac=videolist&wd=${encodeURIComponent(keyword)}`;
     const resp = await fetch(url, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        Accept: 'application/json',
       },
+      signal: controller.signal,
     });
-    const data = await resp.json<any>();
+    const text = await resp.text();
+    let data: any = null;
+    try { data = JSON.parse(text); } catch { data = null; }
+    if (!resp.ok || !data) throw new Error(`资源站返回 ${resp.status}`);
 
     const list = (data?.list || []).map((item: any) => ({
       id: item.vod_id,
@@ -219,6 +279,8 @@ routes.get('/api/video/search', async (c) => {
   } catch (e: any) {
     console.error('影视搜索代理失败:', e);
     return c.json({ list: [], error: '搜索失败: ' + e.message });
+  } finally {
+    clearTimeout(timer);
   }
 });
 

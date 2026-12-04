@@ -94,15 +94,14 @@
 
 <script type="module">
 // 导入工具函数
-import { escapeHtml, writeMusicNow, readMusicNow, onMusicNow } from '/common.js?v=20261027';
+import { escapeHtml, writeMusicNow, readMusicNow, onMusicNow, resolveBaseUrl } from '/common.js?v=20261204';
 import { mountSpotify } from '/spotify.js?v=20261109';
 import { Playlists, mountPlaylistPanel } from '/music-playlists.js?v=20261112';
 
 // Spotify 面板：与网易云播放器完全独立的一套状态，互不干扰
 mountSpotify(document.getElementById('spotifyCard'));
 
-// 网易云解析接口（国内直连可用，支持 CORS；dataiqs.com 在国内被劫持，已弃用）
-const GD_API = 'https://music-api.gdstudio.xyz/api.php';
+// 网易云搜索 / 封面 / 播放地址统一走后端 Worker 代理（/api/music/*），手机端不直连第三方解析站
 
 // 获取 DOM 元素
 const audio = document.getElementById('audio');
@@ -163,16 +162,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function searchOne(kw) {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const r = await fetch(`${GD_API}?types=search&source=netease&name=${encodeURIComponent(kw)}&count=5&pages=1`);
-      const rows = await r.json();
-      const x = Array.isArray(rows) ? rows[0] : null;
+      const r = await fetch(`${resolveBaseUrl()}/api/music/search?keyword=${encodeURIComponent(kw)}`);
+      const d = await r.json();
+      const x = (d?.songs || [])[0];
       if (!x || !x.id) { await sleep(350); continue; }
 
-      // 封面：pic 接口返回的是 JSON（{url}），不能直接当图片地址用
-      let artwork = '';
-      if (x.pic_id) {
+      // 封面：后端 pic 接口返回 JSON（{url}），不能直接当图片地址用
+      let artwork = x.artwork || '';
+      if (!artwork && x.picId) {
         try {
-          const pr = await fetch(`${GD_API}?types=pic&source=netease&id=${encodeURIComponent(x.pic_id)}&size=300`);
+          const pr = await fetch(`${resolveBaseUrl()}/api/music/pic?id=${encodeURIComponent(x.picId)}&source=${encodeURIComponent(x.source || 'netease')}`);
           const pd = await pr.json();
           artwork = pd?.url || '';
         } catch { /* 没封面就用 emoji 兜底 */ }
@@ -181,13 +180,13 @@ async function searchOne(kw) {
       return {
         id: x.id,
         name: x.name || kw,
-        artist: Array.isArray(x.artist) ? x.artist.join('/') : (x.artist || ''),
+        artist: x.artist || '',
         album: x.album || '',
         artwork,
-        preview: '',
-        urlId: x.url_id || x.id,
+        preview: x.preview || '',
+        urlId: x.urlId || x.id,
         source: x.source || 'netease',
-        duration: 0,
+        duration: x.duration || 0,
       };
     } catch { await sleep(350); }
   }
@@ -257,24 +256,23 @@ window.searchMusic = async function(keyword) {
   document.getElementById('searchResult').style.display = 'block';
 
   try {
-    // 网易云搜索（国内直连，返回多首；播放地址在点击播放时再解析）
+    // 走后端 Worker 代理（手机端不直连第三方解析站）
     console.log('[音乐模块] 搜索歌曲，关键词:', kw);
-    const resp = await fetch(
-      `${GD_API}?types=search&source=netease&name=${encodeURIComponent(kw)}&count=20&pages=1`
-    );
-    const rows = await resp.json();
-    console.log('[音乐模块] 搜索返回:', rows);
+    const resp = await fetch(`${resolveBaseUrl()}/api/music/search?keyword=${encodeURIComponent(kw)}`);
+    const d = await resp.json();
+    console.log('[音乐模块] 搜索返回:', d);
 
-    const songs = (Array.isArray(rows) ? rows : []).map((r) => ({
+    const songs = (d?.songs || []).map((r) => ({
       id: r.id,
       name: r.name || '未知歌曲',
-      artist: Array.isArray(r.artist) ? r.artist.join('/') : (r.artist || '未知歌手'),
+      artist: r.artist || '未知歌手',
       album: r.album || '',
-      artwork: '', // pic 接口返回 JSON，搜索结果不取封面（播放时用 emoji 兜底）
-      preview: '',
-      urlId: r.url_id || r.id,
+      artwork: r.artwork || '',
+      preview: r.preview || '',
+      picId: r.picId || '',
+      urlId: r.urlId || r.id,
       source: r.source || 'netease',
-      duration: 0,
+      duration: r.duration || 0,
     }));
 
     if (!songs.length) {
@@ -390,9 +388,7 @@ async function playSong(song) {
   // 播放地址按需解析：搜索结果不带直链，点击播放时才向解析接口换取并缓存
   let url = song.preview || '';
   if (!url && song.urlId) {
-    const r = await fetch(
-      `${GD_API}?types=url&source=${encodeURIComponent(song.source || 'netease')}&id=${encodeURIComponent(song.urlId)}&br=320`
-    );
+    const r = await fetch(`${resolveBaseUrl()}/api/music/url?source=${encodeURIComponent(song.source || 'netease')}&id=${encodeURIComponent(song.urlId)}`);
     const d = await r.json();
     url = d?.url || '';
     song.preview = url; // 缓存到歌单数据，避免重复解析

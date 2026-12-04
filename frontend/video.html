@@ -65,6 +65,9 @@
 </div>
 
 <script>
+// 后端地址（与 common.js 的 API_BASE 保持一致；本页是普通 script，不引模块）
+const API_BASE = 'https://api.kuhai.de5.net';
+
 // 影视模块状态
 let currentEpisodes = [];   // 当前影视的剧集列表
 let hls = null;             // hls.js 实例
@@ -88,7 +91,7 @@ async function searchVideo() {
 
   try {
     // 调用后端 Worker 代理接口（解决跨域问题）
-    const resp = await fetch(`https://api.kuhai.de5.net/api/video/search?keyword=${encodeURIComponent(kw)}`);
+    const resp = await fetch(`${API_BASE}/api/video/search?keyword=${encodeURIComponent(kw)}`);
     const data = await resp.json();
     console.log('[影视模块] 搜索返回:', data);
 
