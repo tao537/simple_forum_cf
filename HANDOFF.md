@@ -13,7 +13,7 @@
 | 分支 | `main`，本地与 `origin/main` 一致 |
 | 站点 | 前端 `https://kuhai.de5.net`（Pages，push 后自动发布）　后端 `https://api.kuhai.de5.net`（Worker `forum-api`） |
 | 绑定 | D1 `DB = forum-db`、KV `IMG_KV`；`GAME_DB` 已注释停用（游戏库并入 forum-db） |
-| 后端部署状态 | **已上线**，当前代码已全部模块化；实测 `670339f` 部署为 Version `8ddf25ee-1b45-4592-a6b8-8855bcefe3ae`（设备 AI 回报，哈希泄露修复版）。**注意：`d203594` 的 media 后端改动尚未用新代码部署成功**，详见第六节待办第 5 条 |
+| 后端部署状态 | **已上线**，当前代码已全部模块化；`d203594`（音乐/小说代理）已部署为 Version `e46e1755-2e95-4555-a594-d46052605577`，线上音乐搜索/封面/直链、小说回归、安全基线实测通过。**`729c436`（影视多源兜底）尚未用新代码部署**，详见第六节待办第 6 条 |
 
 后端已按「共享内核 + 领域模块」拆完，总 2958 行：
 
@@ -116,14 +116,14 @@ cd backend && npx wrangler deploy --minify
    顺带修了后端一处：`POST/PUT /api/posts*` 对全空格标题只判 truthy，会存入"看不见标题"的帖子，已改 trim 后校验。
 3. 评估把举报工单从 KV 迁到 D1（当前 KV 只能前缀列举，`total` 是已读条数而非精确聚合；接口形状可以不变）。
 4. 注册顺序不能乱：`/featured`、`/suggest`、`/batch` 必须在 `/api/posts/:id` 之前注册。
-5. **后端 media 代理改动待重新部署**（commit `d203594`，前端 Pages 已随 push 发布）：
+5. ~~**后端 media 代理改动待重新部署**（commit `d203594`）~~ **已部署上线**（Version `e46e1755-2e95-4555-a594-d46052605577`）：
    - 改动内容：音乐 `search`/`pic`/`url` 改走 Worker 代理转发解析站 `gdstudio`（新增 `GET /api/music/pic`；`/api/music/url` 503 降码率重试一次；解析站挂了回退 iTunes 30 秒预览）；影视代理补 12s 超时与非 JSON 识别；前端 `music.html`/`common.js`/`video.html` 不再直连第三方解析站，`common.js` 版本号 bump 到 `20261204`。
-   - **当前线上后端仍是旧版**：音乐被 iTunes 限流返回空、影视搜索 20s 超时挂起、`/api/music/pic` 404。需在 Linux 清理本地改动、`git pull --rebase` 拉到 `d203594` 后 `npx wrangler deploy --minify`。
-   - 部署后回归（除第三节 6 条基线外）：
-     - `curl -s "https://api.kuhai.de5.net/api/music/search?keyword=晴天"` → 返回 `songs` 数组（不再是 iTunes `Rate limit` 报错）；
-     - `curl -s "https://api.kuhai.de5.net/api/music/pic?id=<picId>"` → `{"url":...}`，**不再 404**；
-     - `curl -s --max-time 15 "https://api.kuhai.de5.net/api/video/search?keyword=战狼"` → 12s 内返回 `list`，不挂起；
-     - `curl -s "https://api.kuhai.de5.net/api/novel/search?keyword=西游记"` → 仍正常返回 `books`（回归不被带坏）。
+   - 线上实测：音乐搜索（晴天）1.5s 返回 20 首、封面 200、mp3 直链 200；小说（西游记）正常；安全基线 6 条全过。
+6. **影视多源兜底改动待重新部署**（commit `729c436`，前端 Pages 无需改动）：
+   - 背景：原唯一上游 `api.apibdzy.com` 被 Cloudflare 人机挑战拦截（`ac=list` 403、`ac=videolist` 返回 `Just a moment...` HTML 挑战页），Worker 无法通过，搜索 12s 超时返回空。
+   - 改动：`modules/media.ts` 的 `/api/video/search` 改为多源顺序兜底 `http://subocaiji.com` → `https://ffzy5.tv` → 旧 `apibdzy.com`；新增 `parseVideoLine`/`normalizePlayUrl` 解析 `$$$` 多线路，选 m3u8 直链占比最高线路，规整成前端可解析的 `剧名$url#...` 串；单源超时 12s、非 JSON/空列表返回 null 交下一个源；全失败返回友好提示。
+   - **当前线上后端仍是旧版**：影视搜索仍 12s 超时空列表。需在 Linux `git pull --rebase` 拉到 `729c436`、`grep -n VIDEO_SOURCES backend/src/modules/media.ts` 确认新代码已拉下后，再 `npx wrangler deploy --minify`。
+   - 部署后回归：`curl -s --max-time 15 "https://api.kuhai.de5.net/api/video/search?keyword=战狼"` → 12s 内返回 `list`（含 `playUrl` 且为 `.m3u8` 直链），不挂起、不返回挑战页；再搜一部电视剧确认分集串按 `#` 拆分正常。
 
 ## 六之二、文档地图
 
