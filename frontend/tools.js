@@ -625,6 +625,230 @@ const TOOLS = {
       run();
     },
   },
+
+  // ---------- HTML 实体转义 / 反转义 ----------
+  htmlEntity: {
+    icon: '🏷', name: 'HTML 实体转义',
+    build(box) {
+      const src = ta('粘贴文本或 HTML 片段…', 6);
+      const out = ta('结果', 6, true);
+      const note = msg();
+      const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const unesc = (s) => { const t = el('textarea'); t.innerHTML = s; return t.value; };
+      box.append(
+        field('原文', src),
+        row(
+          btn('转义为实体', () => { out.value = esc(src.value); setMsg(note, '已转义'); }),
+          btn('还原实体', () => { try { out.value = unesc(src.value); setMsg(note, '已还原'); } catch { setMsg(note, '还原失败', true); } }, true)
+        ),
+        field('结果', out),
+        row(btn('复制结果', () => copy(out.value, note))),
+        note
+      );
+    },
+  },
+
+  // ---------- URL 参数解析 ----------
+  urlParams: {
+    icon: '🧮', name: 'URL 参数解析',
+    build(box) {
+      const src = ta('粘贴 URL 或 query（a=1&b=2）…', 4);
+      const out = ta('解析结果 / 编码回显', 6, true);
+      const note = msg();
+      const parse = () => {
+        let q = src.value.trim();
+        const qi = q.indexOf('?');
+        if (qi >= 0) q = q.slice(qi + 1);
+        const hash = q.indexOf('#');
+        if (hash >= 0) q = q.slice(0, hash);
+        if (!q) { out.value = ''; setMsg(note, '没有参数'); return; }
+        const sp = new URLSearchParams(q);
+        const lines = [];
+        for (const [k, v] of sp) lines.push(`${k} = ${v}`);
+        out.value = lines.join('\n');
+        setMsg(note, `解析出 ${sp.size} 个参数`);
+      };
+      const encode = () => {
+        const sp = new URLSearchParams();
+        out.value.split('\n').forEach((line) => {
+          const i = line.indexOf('=');
+          if (i > 0) sp.set(line.slice(0, i).trim(), line.slice(i + 1).trim());
+        });
+        out.value = sp.toString();
+        setMsg(note, '已编码为 query 串');
+      };
+      box.append(
+        field('URL / 参数', src),
+        row(btn('解析参数', parse, true), btn('编码为 query', encode)),
+        field('结果', out),
+        row(btn('复制结果', () => copy(out.value, note))),
+        note
+      );
+    },
+  },
+
+  // ---------- 进制转换 ----------
+  baseConv: {
+    icon: '🔢', name: '进制转换',
+    build(box) {
+      const dec = inp('', '1024');
+      const out = el('div', 'tw-out');
+      const note = msg();
+      const run = () => {
+        const n = Number(dec.value.trim());
+        out.innerHTML = '';
+        if (!Number.isInteger(n) || n < 0) { setMsg(note, '请输入非负整数', true); return; }
+        const rows = [
+          ['二进制', n.toString(2)],
+          ['八进制', n.toString(8)],
+          ['十进制', n.toString(10)],
+          ['十六进制', n.toString(16).toUpperCase()],
+        ];
+        rows.forEach(([k, v]) => out.appendChild(el('div', 'tw-hit', `${k}：${v}`)));
+        setMsg(note, '已转换');
+      };
+      dec.addEventListener('input', run);
+      box.append(field('十进制整数', dec), out, note);
+      run();
+    },
+  },
+
+  // ---------- 随机数 / 抽签 ----------
+  random: {
+    icon: '🎲', name: '随机数与抽签',
+    build(box) {
+      const min = inp('1', '1', 'number');
+      const max = inp('100', '100', 'number');
+      const count = inp('1', '1', 'number');
+      const list = ta('每行一项，供抽签使用…', 5);
+      const out = ta('结果', 5, true);
+      const note = msg();
+      const rollNum = () => {
+        const a = Number(min.value), b = Number(max.value), n = Math.max(1, Number(count.value) || 1);
+        if (Number.isNaN(a) || Number.isNaN(b) || a > b) { setMsg(note, '范围不合法', true); return; }
+        const res = [];
+        for (let i = 0; i < n; i++) res.push(String(Math.floor(Math.random() * (b - a + 1)) + a));
+        out.value = res.join(', ');
+        setMsg(note, `生成 ${n} 个随机整数`);
+      };
+      const draw = () => {
+        const items = list.value.split('\n').map((x) => x.trim()).filter(Boolean);
+        const n = Math.max(1, Math.min(Number(count.value) || 1, items.length));
+        if (!items.length) { setMsg(note, '先在列表里填候选项', true); return; }
+        const pool = items.slice();
+        const res = [];
+        for (let i = 0; i < n && pool.length; i++) {
+          const idx = Math.floor(Math.random() * pool.length);
+          res.push(pool.splice(idx, 1)[0]);
+        }
+        out.value = res.join('\n');
+        setMsg(note, `抽中 ${res.length} 项`);
+      };
+      box.append(
+        row(field('最小值', min), field('最大值', max), field('数量', count)),
+        field('候选项（每行一项）', list),
+        row(btn('生成随机数', rollNum, true), btn('随机抽签', draw)),
+        field('结果', out),
+        row(btn('复制结果', () => copy(out.value, note))),
+        note
+      );
+    },
+  },
+
+  // ---------- Markdown 预览 ----------
+  markdown: {
+    icon: '📄', name: 'Markdown 预览',
+    build(box) {
+      const src = ta('# 标题\n**加粗** · - 列表项\n\n正文段落…', 8);
+      const preview = el('div', 'tw-md');
+      const note = msg();
+      const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const inline = (s) => esc(s)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+      const render = () => {
+        const lines = src.value.split('\n');
+        const html = [];
+        let inList = false;
+        const closeList = () => { if (inList) { html.push('</ul>'); inList = false; } };
+        for (const line of lines) {
+          const h = line.match(/^(#{1,6})\s+(.+)$/);
+          if (h) { closeList(); const lv = Math.min(h[1].length, 6); html.push(`<h${lv}>${inline(h[2])}</h${lv}>`); continue; }
+          const li = line.match(/^\s*[-*+]\s+(.+)$/);
+          if (li) { if (!inList) { html.push('<ul>'); inList = true; } html.push(`<li>${inline(li[1])}</li>`); continue; }
+          closeList();
+          if (!line.trim()) continue;
+          html.push(`<p>${inline(line)}</p>`);
+        }
+        closeList();
+        preview.innerHTML = html.join('');
+        setMsg(note, '预览已更新');
+      };
+      src.addEventListener('input', render);
+      box.append(field('Markdown 原文', src), field('预览', preview), note);
+      render();
+    },
+  },
+
+  // ---------- 文本逐行对比 ----------
+  textDiff: {
+    icon: '⇆', name: '文本逐行对比',
+    build(box) {
+      const oldT = ta('旧版本（每行一句）…', 6);
+      const newT = ta('新版本（每行一句）…', 6);
+      const out = el('div', 'tw-out');
+      const note = msg();
+      const run = () => {
+        const oldLines = oldT.value.split('\n').map((x) => x.trim()).filter(Boolean);
+        const newLines = newT.value.split('\n').map((x) => x.trim()).filter(Boolean);
+        const oldSet = new Set(oldLines), newSet = new Set(newLines);
+        const added = newLines.filter((x) => !oldSet.has(x));
+        const removed = oldLines.filter((x) => !newSet.has(x));
+        const common = oldLines.filter((x) => newSet.has(x)).length;
+        out.innerHTML = '';
+        out.appendChild(el('div', 'tw-hit', `➕ 新增 ${added.length} 行`));
+        out.appendChild(el('div', 'tw-hit', `➖ 移除 ${removed.length} 行`));
+        out.appendChild(el('div', 'tw-hit', `✅ 共同 ${common} 行`));
+        added.slice(0, 20).forEach((x) => out.appendChild(el('div', 'tw-hit', '＋ ' + x)));
+        removed.slice(0, 20).forEach((x) => out.appendChild(el('div', 'tw-hit', '－ ' + x)));
+        setMsg(note, '对比完成');
+      };
+      box.append(
+        row(field('旧文本', oldT), field('新文本', newT)),
+        row(btn('开始对比', run, true)),
+        out, note
+      );
+    },
+  },
+
+  // ---------- 渐变配色生成 ----------
+  gradient: {
+    icon: '🌈', name: '渐变配色生成',
+    build(box) {
+      const c1 = inp('', '#3b82f6', 'color');
+      const c2 = inp('', '#1e3a8a', 'color');
+      const angle = inp('135', '135', 'number');
+      const demo = el('div', 'tw-demo');
+      const out = ta('CSS 代码', 3, true);
+      const note = msg();
+      const run = () => {
+        const a = Number(angle.value) || 135;
+        const css = `linear-gradient(${a}deg, ${c1.value}, ${c2.value})`;
+        demo.style.background = css;
+        out.value = `background: ${css};`;
+        setMsg(note, '渐变已生成');
+      };
+      [c1, c2, angle].forEach((x) => x.addEventListener('input', run));
+      box.append(
+        row(field('起始色', c1), field('结束色', c2), field('角度', angle)),
+        demo, field('CSS 代码', out),
+        row(btn('复制代码', () => copy(out.value, note))),
+        note
+      );
+      run();
+    },
+  },
 };
 
 // ---------- 弹窗壳 ----------

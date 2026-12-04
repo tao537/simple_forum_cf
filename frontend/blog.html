@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2316324f'/%3E%3Ctext x='50' y='71' font-size='54' text-anchor='middle' fill='%23e8d5a0' font-family='serif'%3E%E6%B5%B7%3C/text%3E%3C/svg%3E">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>苦海博客</title>
+<link rel="stylesheet" href="blog.css?v=20261205b">
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <a href="/index.html" class="brand"><span class="logo">⌬</span><b>苦海</b></a>
+    <div class="nav-right" id="navRight"></div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- 刊头 -->
+  <header class="blog-hero">
+    <span class="kicker">KUHAI · BLOG</span>
+    <h1>苦海博客</h1>
+    <p>写下来的想法，留得住的文字 —— 随笔、技术、影评与生活记录</p>
+    <button class="btn primary" id="writeBtn" type="button">✍️ 写文章</button>
+  </header>
+
+  <!-- 列表视图 -->
+  <section id="listView">
+    <div class="toolbar">
+      <div class="cats" id="catBar"></div>
+      <div class="sort-switch">
+        <button id="sortNew" class="active" type="button" onclick="setSort('new')">最新</button>
+        <button id="sortHot" type="button" onclick="setSort('hot')">🔥 热门</button>
+      </div>
+      <div class="search">
+        <input id="kw" type="text" placeholder="搜索标题、正文…" autocomplete="off" />
+        <button type="button" onclick="searchBlog()">搜索</button>
+      </div>
+    </div>
+
+    <div id="blogList" class="blog-grid"></div>
+    <div id="listEmpty" class="empty" hidden></div>
+  </section>
+
+  <!-- 详情视图 -->
+  <section id="detailView" hidden>
+    <button class="back-link" type="button" onclick="backToList()">← 返回博客列表</button>
+    <article id="detail"></article>
+  </section>
+</div>
+
+<!-- 编辑器弹窗 -->
+<div class="modal-mask" id="editorModal" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="editorTitle">写文章</h3>
+      <button class="modal-x" type="button" onclick="closeEditor()">×</button>
+    </div>
+    <div class="modal-body">
+      <label class="field">
+        <span>标题</span>
+        <input id="bTitle" type="text" maxlength="120" placeholder="给文章起个标题" />
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>分类</span>
+          <select id="bCategory">
+            <option>随笔</option>
+            <option>技术</option>
+            <option>影评</option>
+            <option>书评</option>
+            <option>生活</option>
+          </select>
+        </label>
+        <label class="field cover-field">
+          <span>封面图（可选）</span>
+          <input id="bCoverFile" type="file" accept="image/*" />
+        </label>
+      </div>
+      <div id="coverPreview" class="cover-preview" hidden>
+        <img id="coverPreviewImg" alt="封面预览" />
+        <button type="button" class="cover-rm" onclick="removeCover()">移除封面</button>
+      </div>
+      <label class="field">
+        <span>摘要（可选，留空自动截取正文）</span>
+        <textarea id="bSummary" rows="2" maxlength="200" placeholder="一两句话概括这篇文章"></textarea>
+      </label>
+      <label class="field">
+        <span>正文（支持 Markdown：# 标题、- 列表、**加粗**、``` 代码块）</span>
+        <textarea id="bContent" rows="12" placeholder="开始写作…"></textarea>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" onclick="closeEditor()">取消</button>
+      <button class="btn primary" type="button" id="saveBtn" onclick="saveBlog()">保存发布</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import {
+    auth, api, escapeHtml, renderNav, renderMarkdown,
+    processImageForUpload, initAnimatedBackground,
+  } from './common.js?v=20261204';
+
+  const CATS = ['全部', '随笔', '技术', '影评', '书评', '生活'];
+  const state = { page: 1, size: 12, keyword: '', category: '', sort: 'new', total: 0 };
+  let currentBlog = null;
+  let editingId = null;      // null = 新建；数字 = 编辑哪一篇
+  let coverUrl = '';        // 编辑器当前封面
+
+  console.log('[博客模块] 初始化完成');
+
+  initAnimatedBackground();
+  renderNav();
+
+  // ---------- 分类栏 ----------
+  function renderCats() {
+    const bar = document.getElementById('catBar');
+    bar.innerHTML = CATS.map((c) => {
+      const active = (c === '全部' ? '' : c) === state.category;
+      return `<button type="button" class="cat-chip ${active ? 'active' : ''}" onclick="setCategory('${c === '全部' ? '' : c}')">${escapeHtml(c)}</button>`;
+    }).join('');
+  }
+
+  // ---------- 列表加载 ----------
+  async function loadList() {
+    const list = document.getElementById('blogList');
+    const empty = document.getElementById('listEmpty');
+    list.innerHTML = '<div class="empty">加载中…</div>';
+    empty.hidden = true;
+
+    const qs = new URLSearchParams({
+      page: String(state.page),
+      size: String(state.size),
+      sort: state.sort,
+    });
+    if (state.keyword) qs.set('keyword', state.keyword);
+    if (state.category) qs.set('category', state.category);
+
+    try {
+      const data = await api(`/api/blogs?${qs.toString()}`);
+      const rows = data.rows || [];
+      state.total = data.total || 0;
+      if (!rows.length) {
+        list.innerHTML = '';
+        empty.hidden = false;
+        empty.textContent = state.keyword ? `没有找到与「${state.keyword}」相关的文章` : '还没有文章，来写第一篇吧';
+        return;
+      }
+      list.innerHTML = rows.map(renderCard).join('');
+    } catch (e) {
+      console.error('[博客模块] 列表加载失败:', e);
+      list.innerHTML = '';
+      empty.hidden = false;
+      empty.textContent = `加载失败：${e.message}`;
+    }
+  }
+
+  function renderCard(b) {
+    const cover = b.cover
+      ? `<div class="cover"><img src="${escapeHtml(b.cover)}" alt="" loading="lazy" /></div>`
+      : `<div class="cover cover-ph">✍️</div>`;
+    const author = b.author_nickname || b.author_name;
+    return `
+      <article class="blog-card" onclick="openBlog(${b.id})">
+        ${cover}
+        <div class="body">
+          <div class="tags">
+            ${b.category ? `<span class="cat">${escapeHtml(b.category)}</span>` : ''}
+          </div>
+          <h3>${escapeHtml(b.title)}</h3>
+          <p class="summary">${escapeHtml(b.summary || '')}</p>
+          <div class="meta">
+            <span>👤 ${escapeHtml(author || '佚名')}</span>
+            <span>👁 ${b.views || 0}</span>
+            <span>${escapeHtml((b.created_at || '').slice(0, 10))}</span>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  // ---------- 详情 ----------
+  window.openBlog = async function(id) {
+    try {
+      const b = await api(`/api/blogs/${id}`);
+      currentBlog = b;
+      renderDetail(b);
+      document.getElementById('listView').hidden = true;
+      document.getElementById('detailView').hidden = false;
+      window.scrollTo({ top: 0 });
+    } catch (e) {
+      console.error('[博客模块] 详情加载失败:', e);
+      alert('加载失败：' + e.message);
+    }
+  };
+
+  function canEdit(b) {
+    const me = auth.getUser();
+    return !!(me && (me.id === b.author_id || me.role === 'admin'));
+  }
+
+  function renderDetail(b) {
+    const author = b.author_nickname || b.author_name;
+    const cover = b.cover ? `<img class="detail-cover" src="${escapeHtml(b.cover)}" alt="" />` : '';
+    const actions = canEdit(b)
+      ? `<div class="detail-actions">
+           <button class="btn" type="button" onclick="editBlog()">✏️ 编辑</button>
+           <button class="btn danger" type="button" onclick="removeBlog()">🗑 删除</button>
+         </div>`
+      : '';
+    document.getElementById('detail').innerHTML = `
+      <h1 class="detail-title">${escapeHtml(b.title)}</h1>
+      <div class="detail-meta">
+        <span>👤 ${escapeHtml(author || '佚名')}</span>
+        <span>👁 ${b.views || 0}</span>
+        <span>${escapeHtml((b.created_at || '').slice(0, 10))}</span>
+        ${b.category ? `<span class="cat">${escapeHtml(b.category)}</span>` : ''}
+      </div>
+      ${cover}
+      <div class="detail-content">${renderMarkdown(b.content || '')}</div>
+      ${actions}`;
+  }
+
+  window.backToList = function() {
+    document.getElementById('detailView').hidden = true;
+    document.getElementById('listView').hidden = false;
+    loadList();
+  };
+
+  // ---------- 编辑器 ----------
+  window.setCategory = function(c) { state.category = c; state.page = 1; renderCats(); loadList(); };
+  window.setSort = function(s) {
+    state.sort = s; state.page = 1;
+    document.getElementById('sortNew').classList.toggle('active', s === 'new');
+    document.getElementById('sortHot').classList.toggle('active', s === 'hot');
+    loadList();
+  };
+  window.searchBlog = function() {
+    state.keyword = document.getElementById('kw').value.trim();
+    state.page = 1;
+    loadList();
+  };
+  document.getElementById('kw').addEventListener('keydown', (e) => { if (e.key === 'Enter') searchBlog(); });
+
+  document.getElementById('writeBtn').addEventListener('click', () => {
+    if (!auth.isLoggedIn()) { alert('请先登录后再写文章'); location.href = `/login.html?redirect=${encodeURIComponent(location.pathname)}`; return; }
+    openEditor(null);
+  });
+
+  function openEditor(blog) {
+    editingId = blog ? blog.id : null;
+    coverUrl = blog ? blog.cover || '' : '';
+    document.getElementById('editorTitle').textContent = blog ? '编辑文章' : '写文章';
+    document.getElementById('bTitle').value = blog ? blog.title : '';
+    document.getElementById('bCategory').value = blog ? (blog.category || '随笔') : '随笔';
+    document.getElementById('bSummary').value = blog ? (blog.summary || '') : '';
+    document.getElementById('bContent').value = blog ? (blog.content || '') : '';
+    renderCoverPreview();
+    document.getElementById('editorModal').hidden = false;
+  }
+
+  window.editBlog = function() { if (currentBlog) openEditor(currentBlog); };
+
+  window.closeEditor = function() {
+    document.getElementById('editorModal').hidden = true;
+    editingId = null;
+  };
+
+  function renderCoverPreview() {
+    const box = document.getElementById('coverPreview');
+    const img = document.getElementById('coverPreviewImg');
+    if (coverUrl) { img.src = coverUrl; box.hidden = false; } else { box.hidden = true; }
+  }
+
+  document.getElementById('bCoverFile').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { alert('只能上传图片'); e.target.value = ''; return; }
+    try {
+      const compressed = await processImageForUpload(file);
+      const fd = new FormData();
+      fd.append('file', compressed);
+      const data = await api('/api/posts/upload', { method: 'POST', body: fd });
+      coverUrl = data.url || '';
+      renderCoverPreview();
+    } catch (err) {
+      console.error('[博客模块] 封面上传失败:', err);
+      alert('封面上传失败：' + err.message);
+    } finally {
+      e.target.value = '';
+    }
+  });
+
+  window.removeCover = function() { coverUrl = ''; renderCoverPreview(); };
+
+  window.saveBlog = async function() {
+    if (!auth.isLoggedIn()) { alert('请先登录'); return; }
+    const title = document.getElementById('bTitle').value.trim();
+    const summary = document.getElementById('bSummary').value.trim();
+    const category = document.getElementById('bCategory').value;
+    const content = document.getElementById('bContent').value.trim();
+    if (!title) { alert('标题不能为空'); return; }
+    if (!content) { alert('正文不能为空'); return; }
+
+    const payload = { title, summary, category, content, cover: coverUrl };
+    const saveBtn = document.getElementById('saveBtn');
+    saveBtn.disabled = true;
+    try {
+      if (editingId) {
+        await api(`/api/blogs/${editingId}`, { method: 'PUT', body: JSON.stringify(payload) });
+      } else {
+        await api('/api/blogs', { method: 'POST', body: JSON.stringify(payload) });
+      }
+      closeEditor();
+      loadList();
+    } catch (e) {
+      console.error('[博客模块] 保存失败:', e);
+      alert('保存失败：' + e.message);
+    } finally {
+      saveBtn.disabled = false;
+    }
+  };
+
+  window.removeBlog = async function() {
+    if (!currentBlog) return;
+    if (!confirm(`确定删除《${currentBlog.title}》吗？此操作不可恢复。`)) return;
+    try {
+      await api(`/api/blogs/${currentBlog.id}`, { method: 'DELETE' });
+      backToList();
+    } catch (e) {
+      console.error('[博客模块] 删除失败:', e);
+      alert('删除失败：' + e.message);
+    }
+  };
+
+  renderCats();
+  loadList();
+</script>
+</body>
+</html>

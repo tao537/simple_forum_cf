@@ -327,6 +327,12 @@ document.getElementById('searchInput').addEventListener('keydown', (e) => {
     searchNovel();
   }
 });
+
+// 从榜单等外部链接带入关键词（?keyword=xxx）时自动搜索
+(function initFromQuery() {
+  const kw = new URLSearchParams(location.search).get('keyword');
+  if (kw) searchNovel(kw);
+})();
 </script>
 </body>
 </html>

@@ -18,6 +18,7 @@ import healthRoutes from './modules/health';
 import mediaRoutes from './modules/media';
 import postRoutes from './modules/posts';
 import gamePostRoutes from './modules/game-posts';
+import blogRoutes from './modules/blogs';
 import siteRoutes from './modules/site';
 import reportRoutes from './modules/reports';
 
@@ -39,6 +40,7 @@ app.route('/', healthRoutes);
 app.route('/', mediaRoutes);
 app.route('/', postRoutes);
 app.route('/', gamePostRoutes);
+app.route('/', blogRoutes);
 app.route('/', siteRoutes);
 app.route('/', reportRoutes);
 

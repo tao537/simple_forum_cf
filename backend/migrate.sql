@@ -51,3 +51,20 @@ ALTER TABLE users ADD COLUMN email TEXT;
 ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user';
 ALTER TABLE users ADD COLUMN is_banned INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT '';
+
+-- ==================== 博客文章表（独立于论坛帖子）====================
+CREATE TABLE IF NOT EXISTS blogs (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  title      TEXT    NOT NULL,
+  summary    TEXT    NOT NULL DEFAULT '',
+  content    TEXT    NOT NULL,
+  cover      TEXT    NOT NULL DEFAULT '',
+  category   TEXT    NOT NULL DEFAULT '随笔',
+  author_id  INTEGER NOT NULL,
+  views      INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT    NOT NULL DEFAULT (datetime('now','localtime')),
+  updated_at TEXT    NOT NULL DEFAULT (datetime('now','localtime')),
+  FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_blogs_category ON blogs(category);
+CREATE INDEX IF NOT EXISTS idx_blogs_updated ON blogs(updated_at);

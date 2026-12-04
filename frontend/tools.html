@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>苦海工具箱</title>
-<link rel="stylesheet" href="tools.css?v=20261113">
+<link rel="stylesheet" href="tools.css?v=20261205">
 </head>
 <body>
 <div class="container">
@@ -44,6 +44,11 @@
         <div class="tool-name">正则测试</div>
         <div class="tool-desc">写规则、贴文本，看命中几处、错在哪</div>
       </div>
+      <div class="tool-card" data-tool="textDiff" data-group="text">
+        <div class="tool-icon">⇆</div>
+        <div class="tool-name">文本逐行对比</div>
+        <div class="tool-desc">两段文本按行比对，标出新增 / 移除 / 共同行</div>
+      </div>
     </div>
 
     <!-- 编码转换 -->
@@ -69,6 +74,21 @@
         <div class="tool-name">JSON 格式化</div>
         <div class="tool-desc">格式化、压缩、校验报错位置</div>
       </div>
+      <div class="tool-card" data-tool="htmlEntity" data-group="code">
+        <div class="tool-icon">🏷</div>
+        <div class="tool-name">HTML 实体转义</div>
+        <div class="tool-desc">&lt; &gt; &amp; 等字符与 HTML 实体互转</div>
+      </div>
+      <div class="tool-card" data-tool="urlParams" data-group="code">
+        <div class="tool-icon">🧮</div>
+        <div class="tool-name">URL 参数解析</div>
+        <div class="tool-desc">解析 query 为键值对，或反向编码成参数串</div>
+      </div>
+      <div class="tool-card" data-tool="baseConv" data-group="code">
+        <div class="tool-icon">🔢</div>
+        <div class="tool-name">进制转换</div>
+        <div class="tool-desc">十进制与二进制 / 八进制 / 十六进制互转</div>
+      </div>
     </div>
 
     <!-- 开发调试 -->
@@ -89,6 +109,16 @@
         <div class="tool-name">UUID 生成</div>
         <div class="tool-desc">一次生成多条 v4 标识，可直接复制</div>
       </div>
+      <div class="tool-card" data-tool="random" data-group="dev">
+        <div class="tool-icon">🎲</div>
+        <div class="tool-name">随机数与抽签</div>
+        <div class="tool-desc">范围随机整数、按列表随机抽取不重复项</div>
+      </div>
+      <div class="tool-card" data-tool="markdown" data-group="dev">
+        <div class="tool-icon">📄</div>
+        <div class="tool-name">Markdown 预览</div>
+        <div class="tool-desc">边写边看标题、加粗、列表、代码的渲染效果</div>
+      </div>
     </div>
 
     <!-- 配色图形 -->
@@ -104,11 +134,26 @@
         <div class="tool-name">对比度检查</div>
         <div class="tool-desc">两个颜色之间的 WCAG 对比度与评级</div>
       </div>
+      <div class="tool-card" data-tool="gradient" data-group="color">
+        <div class="tool-icon">🌈</div>
+        <div class="tool-name">渐变配色生成</div>
+        <div class="tool-desc">两色 + 角度，生成可复制的 CSS 渐变代码</div>
+      </div>
     </div>
 
     <!-- 站点入口 -->
     <div class="cat-title" data-cat="site">🏠 站点入口</div>
     <div class="tool-grid" data-cat="site">
+      <div class="tool-card" onclick="location.href='/music.html?tab=rank'">
+        <div class="tool-icon">🔥</div>
+        <div class="tool-name">苦海榜单</div>
+        <div class="tool-desc">全站热议与当下推荐（音乐页内）</div>
+      </div>
+      <div class="tool-card" onclick="location.href='/blog'">
+        <div class="tool-icon">✍️</div>
+        <div class="tool-name">苦海博客</div>
+        <div class="tool-desc">随笔、技术、影评与书评</div>
+      </div>
       <div class="tool-card" onclick="location.href='/forum'">
         <div class="tool-icon">🏛</div>
         <div class="tool-name">苦海论坛</div>
@@ -147,6 +192,6 @@
   </div>
 </div>
 
-<script type="module" src="tools.js?v=20261113"></script>
+<script type="module" src="tools.js?v=20261205"></script>
 </body>
 </html>

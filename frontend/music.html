@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>苦海音乐</title>
-<link rel="stylesheet" href="music.css?v=20261205">
+<link rel="stylesheet" href="music.css?v=20261205b">
 </head>
 <body>
 <div class="container">
@@ -17,6 +17,13 @@
     <div class="mz-hero-line"><span id="mzNowHint">还没开始听</span></div>
   </header>
 
+  <!-- 页内标签：音乐点播 / 今日榜单 -->
+  <nav class="mz-tabs" id="mzTabs">
+    <button class="mz-tab active" data-view="player" type="button">🎵 音乐点播</button>
+    <button class="mz-tab" data-view="rank" type="button">🔥 今日榜单</button>
+  </nav>
+
+  <section id="viewPlayer">
   <div class="mz-layout">
   <main class="mz-main">
 
@@ -88,13 +95,56 @@
     </div>
   </aside>
   </div>
+  </section>
+
+  <!-- 今日榜单视图：论坛 / 游戏 / 音乐 / 影视 / 小说推荐 -->
+  <section id="viewRank" hidden>
+    <div class="rk-grid">
+
+      <section class="rk-block">
+        <div class="rk-head"><h2>🔥 论坛热议</h2><a class="rk-more" href="/forum.html">更多 →</a></div>
+        <ol class="rk-list" id="rankForumList"><li class="rk-loading">加载中…</li></ol>
+      </section>
+
+      <section class="rk-block">
+        <div class="rk-head"><h2>🎮 游戏热门</h2><a class="rk-more" href="/game.html">更多 →</a></div>
+        <ol class="rk-list" id="rankGameList"><li class="rk-loading">加载中…</li></ol>
+      </section>
+
+      <section class="rk-block">
+        <div class="rk-head"><h2>🎵 音乐热门</h2><a class="rk-more" href="/music.html">更多 →</a></div>
+        <div class="rk-music" id="rankMusicList"><div class="rk-loading">加载中…</div></div>
+      </section>
+
+      <section class="rk-block">
+        <div class="rk-head"><h2>🎬 影视热门</h2><a class="rk-more" href="/video.html">更多 →</a></div>
+        <div class="rk-video" id="rankVideoList"><div class="rk-loading">加载中…</div></div>
+      </section>
+
+      <section class="rk-block rk-wide">
+        <div class="rk-head"><h2>📚 小说推荐</h2><a class="rk-more" href="/novel.html">去阅读 →</a></div>
+        <div class="rk-novel">
+          <p>公版经典与自由许可作品，可搜《红楼梦》《三国演义》《西游记》《水浒传》《聊斋志异》等。</p>
+          <div class="rk-novel-links">
+            <a href="/novel.html">📖 进入书院</a>
+            <a href="javascript:void(0)" onclick="goNovel('红楼梦')">红楼梦</a>
+            <a href="javascript:void(0)" onclick="goNovel('三国演义')">三国演义</a>
+            <a href="javascript:void(0)" onclick="goNovel('西游记')">西游记</a>
+            <a href="javascript:void(0)" onclick="goNovel('水浒传')">水浒传</a>
+            <a href="javascript:void(0)" onclick="goNovel('聊斋志异')">聊斋志异</a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </section>
 </div>
 
 <audio id="audio"></audio>
 
 <script type="module">
 // 导入工具函数
-import { escapeHtml, writeMusicNow, readMusicNow, onMusicNow, resolveBaseUrl } from '/common.js?v=20261204';
+import { escapeHtml, writeMusicNow, readMusicNow, onMusicNow, resolveBaseUrl, api, gameApi } from '/common.js?v=20261204';
 import { mountSpotify } from '/spotify.js?v=20261109';
 import { Playlists, mountPlaylistPanel } from '/music-playlists.js?v=20261112';
 
@@ -236,6 +286,155 @@ window.playHotTrack = function(i) {
 };
 
 loadHotTracks();
+
+// ==================== 页内标签：点播 / 今日榜单 ====================
+function switchTab(view) {
+  const player = document.getElementById('viewPlayer');
+  const rank = document.getElementById('viewRank');
+  document.querySelectorAll('.mz-tab').forEach((b) => {
+    b.classList.toggle('active', b.dataset.view === view);
+  });
+  const showRank = view === 'rank';
+  player.hidden = showRank;
+  rank.hidden = !showRank;
+  if (showRank) loadRankOnce();
+}
+
+document.getElementById('mzTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.mz-tab');
+  if (btn) switchTab(btn.dataset.view);
+});
+
+let rankLoaded = false;
+function loadRankOnce() {
+  if (rankLoaded) return;
+  rankLoaded = true;
+  loadRankForum();
+  loadRankGame();
+  loadRankMusic();
+  loadRankVideo();
+}
+
+// ---------- 论坛热议 ----------
+async function loadRankForum() {
+  const box = document.getElementById('rankForumList');
+  try {
+    const data = await api('/api/posts?sort=hot&size=10');
+    const rows = data.rows || [];
+    if (!rows.length) { box.innerHTML = '<li class="rk-empty">暂无热议帖子</li>'; return; }
+    box.innerHTML = rows.map((p, i) => `
+      <li class="rk-item">
+        <span class="rk-no ${i < 3 ? 'top' : ''}">${i + 1}</span>
+        <a class="rk-main" href="/post.html?id=${p.id}">
+          <span class="rk-title">${escapeHtml(p.title)}</span>
+          <span class="rk-meta">👤 ${escapeHtml(p.author_name || '佚名')} · 👁 ${p.views || 0} · 💬 ${p.comment_count || 0}</span>
+        </a>
+      </li>`).join('');
+  } catch (e) {
+    console.error('[榜单] 论坛热议失败:', e);
+    box.innerHTML = '<li class="rk-empty">暂时加载失败，<a href="/forum.html">进入论坛查看</a></li>';
+  }
+}
+
+// ---------- 游戏热门 ----------
+async function loadRankGame() {
+  const box = document.getElementById('rankGameList');
+  try {
+    const data = await gameApi('/api/game/posts?sort=hot&size=10');
+    const rows = data.rows || [];
+    if (!rows.length) { box.innerHTML = '<li class="rk-empty">暂无热门游戏帖</li>'; return; }
+    box.innerHTML = rows.map((p, i) => `
+      <li class="rk-item">
+        <span class="rk-no ${i < 3 ? 'top' : ''}">${i + 1}</span>
+        <a class="rk-main" href="/game-post.html?id=${p.id}">
+          <span class="rk-title">${escapeHtml(p.title)}</span>
+          <span class="rk-meta">👤 ${escapeHtml(p.author_name || '佚名')} · 👁 ${p.views || 0} · 💬 ${p.comment_count || 0}</span>
+        </a>
+      </li>`).join('');
+  } catch (e) {
+    console.warn('[榜单] 游戏热门失败（可能未进门禁）:', e);
+    box.innerHTML = '<li class="rk-empty"><a href="/game.html">进入游戏站查看</a></li>';
+  }
+}
+
+// ---------- 音乐热门（与点播同款：逐首请求 + picId 封面兜底，防限流）----------
+const RANK_SONGS = ['晴天', '七里香', '稻香', '起风了', '海阔天空', '光年之外'];
+const rankSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function rankResolveArtwork(s) {
+  if (s.artwork) return s.artwork;
+  if (!s.picId) return '';
+  try {
+    const pd = await api(`/api/music/pic?id=${encodeURIComponent(s.picId)}&source=${encodeURIComponent(s.source || 'netease')}`);
+    return pd?.url || '';
+  } catch (e) {
+    console.warn('[榜单] 封面获取失败:', e);
+    return '';
+  }
+}
+
+async function loadRankMusic() {
+  const box = document.getElementById('rankMusicList');
+  const out = [];
+  for (const kw of RANK_SONGS) {
+    try {
+      const d = await api(`/api/music/search?keyword=${encodeURIComponent(kw)}`);
+      const raw = (d?.songs || [])[0];
+      if (!raw || !raw.name) continue;
+      const s = {
+        id: raw.id,
+        name: raw.name,
+        artist: raw.artist || '',
+        artwork: raw.artwork || '',
+        picId: raw.picId || '',
+        urlId: raw.urlId || raw.id,
+        source: raw.source || 'netease',
+      };
+      s.artwork = await rankResolveArtwork(s);
+      out.push(s);
+    } catch (e) {
+      console.warn('[榜单] 音乐推荐失败:', kw, e);
+    }
+    await rankSleep(150);
+  }
+  if (!out.length) { box.innerHTML = '<div class="rk-empty">暂时加载失败，<a href="/music.html">进入音乐站</a></div>'; return; }
+  box.innerHTML = out.map((s) => `
+    <a class="rk-media" href="/music.html">
+      <span class="rk-cover">${s.artwork ? `<img src="${escapeHtml(s.artwork)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '🎵'}</span>
+      <span class="rk-media-info">
+        <span class="rk-title">${escapeHtml(s.name)}</span>
+        <span class="rk-meta">${escapeHtml(s.artist || '')}</span>
+      </span>
+    </a>`).join('');
+}
+
+// ---------- 影视热门 ----------
+async function loadRankVideo() {
+  const box = document.getElementById('rankVideoList');
+  try {
+    const d = await api('/api/video/search?keyword=' + encodeURIComponent('热门'));
+    const list = (d?.list || []).slice(0, 8);
+    if (!list.length) { box.innerHTML = '<div class="rk-empty">暂时加载失败，<a href="/video.html">进入影视站</a></div>'; return; }
+    box.innerHTML = list.map((v) => `
+      <a class="rk-media" href="/video.html">
+        <span class="rk-cover rk-video-cover">${v.pic ? `<img src="${escapeHtml(v.pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '🎬'}</span>
+        <span class="rk-media-info">
+          <span class="rk-title">${escapeHtml(v.name)}</span>
+          <span class="rk-meta">${escapeHtml(v.typeName || '')}${v.year ? ' · ' + escapeHtml(v.year) : ''}${v.remarks ? ' · ' + escapeHtml(v.remarks) : ''}</span>
+        </span>
+      </a>`).join('');
+  } catch (e) {
+    console.error('[榜单] 影视热门失败:', e);
+    box.innerHTML = '<div class="rk-empty">暂时加载失败，<a href="/video.html">进入影视站</a></div>';
+  }
+}
+
+window.goNovel = function(kw) {
+  location.href = `/novel.html?keyword=${encodeURIComponent(kw)}`;
+};
+
+// 支持 /music.html?tab=rank 直达榜单
+if (new URLSearchParams(location.search).get('tab') === 'rank') switchTab('rank');
 
 /**
  * 搜索歌曲

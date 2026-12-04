@@ -25,6 +25,20 @@ CREATE TABLE IF NOT EXISTS posts (
   FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS blogs (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  title      TEXT    NOT NULL,
+  summary    TEXT    NOT NULL DEFAULT '',
+  content    TEXT    NOT NULL,
+  cover      TEXT    NOT NULL DEFAULT '',
+  category   TEXT    NOT NULL DEFAULT '随笔',
+  author_id  INTEGER NOT NULL,
+  views      INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT    NOT NULL DEFAULT (datetime('now','localtime')),
+  updated_at TEXT    NOT NULL DEFAULT (datetime('now','localtime')),
+  FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS comments (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   post_id     INTEGER NOT NULL,

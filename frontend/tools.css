@@ -1,5 +1,5 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
-:root { --g: #8b5cf6; --g2: #7c3aed; }
+:root { --g: #3b82f6; --g2: #1e3a8a; }
 body {
   font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
@@ -23,7 +23,7 @@ body {
   transition: all .2s;
 }
 .tab-btn:hover { background: rgba(255,255,255,.15); color: #fff; }
-.tab-btn.active { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; }
+.tab-btn.active { background: linear-gradient(135deg, #3b82f6, #1e3a8a); color: #fff; }
 
 /* 工具网格 */
 .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
@@ -291,3 +291,19 @@ body {
   .tw-body { padding: 12px; gap: 11px; }
   .tw-inp { min-width: 100px; }
 }
+
+/* Markdown 预览（markdown 工具） */
+.tw-md {
+  background: var(--tool-panel-2); border: 1px solid var(--tool-line);
+  border-radius: 10px; padding: 14px 16px; font-size: 13.5px; line-height: 1.8;
+  color: var(--tool-text); min-height: 90px;
+}
+.tw-md h2, .tw-md h3, .tw-md h4 { margin: 12px 0 6px; color: var(--tool-text); }
+.tw-md p { margin: 8px 0; }
+.tw-md ul { margin: 8px 0 8px 20px; }
+.tw-md li { margin: 4px 0; }
+.tw-md code {
+  background: rgba(74,144,217,.14); border-radius: 4px; padding: 1px 5px;
+  font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px;
+}
+.tw-md strong { color: #fff; }
