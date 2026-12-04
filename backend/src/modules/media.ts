@@ -239,49 +239,88 @@ routes.get('/api/novel/content', async (c) => {
 });
 
 // ---------------- 影视（苹果 CMS 资源站代理） ----------------
+// 上游多线路用 $$$ 分隔，每条线路内剧集用 # 分隔、每集「剧名$地址」。
+// 不同站点会混入网页播放器 share 地址（非 m3u8），这里自动挑选 m3u8 直链最优线路，
+// 并规整成前端可直接解析的「剧名$url#剧名$url」串。多个源依次兜底，避免单源被风控后整站不可用。
 
-const MAC_CMS_BASE = 'https://api.apibdzy.com/api.php/provide/vod/';
+const VIDEO_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
 
-routes.get('/api/video/search', async (c) => {
-  const keyword = String(c.req.query('keyword') || '').trim();
-  if (!keyword) return c.json({ list: [] });
+// 备用采集源列表（按优先级排序；旧源 apibdzy 已被 Cloudflare 人机挑战拦截，仅留作兜底）
+const VIDEO_SOURCES: string[] = [
+  'http://subocaiji.com/api.php/provide/vod/',
+  'https://ffzy5.tv/api.php/provide/vod/',
+  'https://api.apibdzy.com/api.php/provide/vod/',
+];
 
-  // 上游资源站偶发挂起，这里 12 秒超时，避免 Worker 长时间占用
+/** 解析一条线路内的剧集：「剧名$地址#剧名$地址」 */
+function parseVideoLine(line: string): { name: string; url: string }[] {
+  return line.split('#').map((ep) => {
+    const idx = ep.indexOf('$');
+    const name = idx >= 0 ? ep.slice(0, idx) : ep;
+    const url = idx >= 0 ? ep.slice(idx + 1) : '';
+    return { name: name.trim() || '播放', url: url.trim() };
+  }).filter((ep) => ep.url);
+}
+
+/** 从多线路里挑 m3u8 直链最多的一条，规整成统一剧集串 */
+function normalizePlayUrl(raw: string): string {
+  if (!raw) return '';
+  const lines = raw.split('$$$').map(parseVideoLine).filter((eps) => eps.length);
+  if (!lines.length) return '';
+  // 评分：m3u8 直链数量优先，其次剧集总数
+  const lineScore = (eps: { url: string }[]) =>
+    eps.filter((e) => /\.m3u8(\?|#|$)/i.test(e.url)).length * 1000 + eps.length;
+  lines.sort((a, b) => lineScore(b) - lineScore(a));
+  return lines[0].map((e) => `${e.name}$${e.url}`).join('#');
+}
+
+/** 向单个采集源请求搜索结果；超时 / 非 JSON / 空列表时返回 null，交由下一个源兜底 */
+async function fetchVideoSource(base: string, keyword: string): Promise<any[] | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
   try {
-    const url = `${MAC_CMS_BASE}?ac=videolist&wd=${encodeURIComponent(keyword)}`;
-    const resp = await fetch(url, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        Accept: 'application/json',
-      },
+    const resp = await fetch(`${base}?ac=videolist&wd=${encodeURIComponent(keyword)}`, {
+      headers: { 'User-Agent': VIDEO_UA, Accept: 'application/json' },
       signal: controller.signal,
     });
     const text = await resp.text();
     let data: any = null;
     try { data = JSON.parse(text); } catch { data = null; }
-    if (!resp.ok || !data) throw new Error(`资源站返回 ${resp.status}`);
-
-    const list = (data?.list || []).map((item: any) => ({
-      id: item.vod_id,
-      name: item.vod_name,
-      pic: item.vod_pic,
-      blurb: item.vod_blurb || '',
-      remarks: item.vod_remarks || '',
-      typeName: item.type_name || '',
-      year: item.vod_year || '',
-      area: item.vod_area || '',
-      playUrl: item.vod_play_url || '',
-    }));
-
-    return c.json({ list });
-  } catch (e: any) {
-    console.error('影视搜索代理失败:', e);
-    return c.json({ list: [], error: '搜索失败: ' + e.message });
+    if (!resp.ok || !data || !Array.isArray(data.list)) return null;
+    return data.list;
+  } catch {
+    return null;
   } finally {
     clearTimeout(timer);
   }
+}
+
+routes.get('/api/video/search', async (c) => {
+  const keyword = String(c.req.query('keyword') || '').trim();
+  if (!keyword) return c.json({ list: [] });
+
+  for (const base of VIDEO_SOURCES) {
+    const rows = await fetchVideoSource(base, keyword);
+    if (rows && rows.length) {
+      const list = rows.map((item: any) => ({
+        id: item.vod_id,
+        name: item.vod_name,
+        pic: item.vod_pic,
+        blurb: item.vod_blurb || '',
+        remarks: item.vod_remarks || '',
+        typeName: item.type_name || '',
+        year: item.vod_year || '',
+        area: item.vod_area || '',
+        playUrl: normalizePlayUrl(item.vod_play_url || ''),
+      }));
+      console.log(`[影视模块] 命中源 ${base}，返回 ${list.length} 条`);
+      return c.json({ list, source: base });
+    }
+    console.warn(`[影视模块] 源不可用或无结果: ${base}`);
+  }
+
+  console.error('[影视模块] 所有采集源均不可用');
+  return c.json({ list: [], error: '所有影视源暂不可用，请稍后再试' });
 });
 
 export default routes;
