@@ -18,14 +18,14 @@
 </nav>
 
 <div class="container" id="main">
-  <div class="hero">
+  <div class="hero" id="panel-hero">
     <h1>次元游戏库</h1>
     <p>发现 · 分享 · 交流 —— 你的二次元游戏集散地</p>
     <button class="btn btn-primary" onclick="openShare()">🎮 分享游戏</button>
   </div>
 
-  <!-- 快捷入口大按钮 -->
-  <div class="quick-links">
+  <!-- 快捷入口大按钮（内容由后台「游戏站排布」决定） -->
+  <div class="quick-links" id="panel-quickLinks">
     <a href="/forum.html" class="ql-card">
       <div class="ql-icon">⌬</div>
       <div class="ql-name">苦海论坛</div>
@@ -54,7 +54,7 @@
     <div class="fw-scroll" id="fwList"></div>
   </div>
 
-  <div class="toolbar">
+  <div class="toolbar" id="panel-toolbar">
     <div class="tabs">
       <button id="tab-new" class="active" onclick="setSort('new')">最新</button>
       <button id="tab-hot" onclick="setSort('hot')">🔥 热门</button>
@@ -84,14 +84,16 @@
     <button class="btn btn-primary" onclick="openShare()">分享游戏</button>
   </div>
 
-  <div class="game-grid" id="grid"></div>
+  <div id="panel-grid">
+    <div class="game-grid" id="grid"></div>
 
-  <div class="pager" id="pager" style="display:none">
-    <span id="pagerInfo"></span>
-    <div class="pages">
-      <button class="btn btn-ghost btn-sm" onclick="load(state.page-1)">上一页</button>
-      <span id="pageNow"></span>
-      <button class="btn btn-ghost btn-sm" onclick="load(state.page+1)">下一页</button>
+    <div class="pager" id="pager" style="display:none">
+      <span id="pagerInfo"></span>
+      <div class="pages">
+        <button class="btn btn-ghost btn-sm" onclick="load(state.page-1)">上一页</button>
+        <span id="pageNow"></span>
+        <button class="btn btn-ghost btn-sm" onclick="load(state.page+1)">下一页</button>
+      </div>
     </div>
   </div>
 </div>
@@ -100,6 +102,12 @@
 <div class="overlay" id="overlay">
   <div class="modal">
     <h2>分享游戏</h2>
+    <div class="field">
+      <label>套用模板（可选）</label>
+      <select id="f-template" onchange="applyGameTemplate()">
+        <option value="">不使用模板</option>
+      </select>
+    </div>
     <div class="field">
       <label id="f-nick-label">你的昵称 *（游戏站内显示，不涉及苦海账号）</label>
       <input id="f-nick" type="text" placeholder="例如：肝帝小明" maxlength="20" />
@@ -196,6 +204,66 @@
     el._t = setTimeout(() => (el.className = ''), 2400);
   }
   window.toast = toast;
+
+  // ===== 面板排布：由后台「游戏站排布」下发，决定顺序 / 显隐 / 文案 / 快捷入口 =====
+  const PANEL_EL = {
+    hero: 'panel-hero',
+    quickLinks: 'panel-quickLinks',
+    featuredWall: 'featuredWall',
+    toolbar: 'panel-toolbar',
+    grid: 'panel-grid',
+  };
+
+  async function applyGameLayout() {
+    try {
+      const r = await fetch('/api/game/layout', { cache: 'no-store' });
+      if (!r.ok) return;
+      const d = await r.json();
+      const layout = d && d.layout;
+      if (!layout) return;
+
+      // 1) 顺序 + 显隐（append 已有节点即等于调整顺序，不重建，保住事件绑定）
+      const main = document.getElementById('main');
+      for (const key of layout.order || []) {
+        const el = document.getElementById(PANEL_EL[key]);
+        if (!el) continue;
+        const cfg = layout[key] || {};
+        // 精选墙自身还有「有数据才显示」的逻辑，这里只在关闭时强制隐藏
+        if (cfg.visible === false) el.style.display = 'none';
+        else if (key !== 'featuredWall') el.style.display = '';
+        main.appendChild(el);
+      }
+
+      // 2) 标题文案
+      if (layout.hero) {
+        const h1 = document.querySelector('#panel-hero h1');
+        const p = document.querySelector('#panel-hero p');
+        if (h1 && layout.hero.title) h1.textContent = layout.hero.title;
+        if (p && layout.hero.subtitle) p.textContent = layout.hero.subtitle;
+      }
+      if (layout.featuredWall && layout.featuredWall.title) {
+        const t = document.querySelector('#featuredWall .fw-title');
+        if (t) t.textContent = layout.featuredWall.title;
+      }
+
+      // 3) 快捷入口
+      const ql = document.getElementById('panel-quickLinks');
+      const links = (layout.quickLinks && layout.quickLinks.links) || [];
+      if (ql && Array.isArray(links) && links.length) {
+        ql.innerHTML = links.map((l) => `
+          <a href="${escapeHtml(l.href)}" class="ql-card">
+            <div class="ql-icon">${escapeHtml(l.icon || '🔗')}</div>
+            <div class="ql-name">${escapeHtml(l.name)}</div>
+          </a>`).join('');
+      }
+    } catch (e) {
+      // 排布接口挂了也不能影响游戏站正常浏览，保持默认布局即可
+      console.warn('[游戏站] 排布配置加载失败，使用默认布局:', e);
+    }
+  }
+
+  applyGameLayout();
+
 
   function renderNav() {
     const box = document.getElementById('navRight');
@@ -544,11 +612,38 @@
       : '你的昵称 *（游戏站内显示，不涉及苦海账号）';
     document.getElementById('f-title').value = '';
     document.getElementById('f-content').value = '';
+    const tplSel = document.getElementById('f-template');
+    if (tplSel) tplSel.value = '';
     pendingImages = [];
     renderPending();
     document.getElementById('overlay').classList.add('show');
   };
   window.closeModal = function () { document.getElementById('overlay').classList.remove('show'); };
+
+  // 模板：后台「模板中心」里 game 场景的模板，一键套用标题与介绍
+  let gameTemplates = [];
+  async function loadGameTemplates() {
+    try {
+      const r = await fetch('/api/templates?scope=game', { cache: 'no-store' });
+      const d = await r.json();
+      gameTemplates = d.templates || [];
+      const sel = document.getElementById('f-template');
+      if (!sel) return;
+      sel.innerHTML = '<option value="">不使用模板</option>' + gameTemplates
+        .map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join('');
+    } catch (e) {
+      console.warn('[游戏站] 模板加载失败:', e);
+    }
+  }
+  window.applyGameTemplate = function () {
+    const id = document.getElementById('f-template').value;
+    const t = gameTemplates.find(x => x.id === id);
+    if (!t) return;
+    if (t.title) document.getElementById('f-title').value = t.title;
+    if (t.content) document.getElementById('f-content').value = t.content;
+    toast('已套用模板：' + t.name);
+  };
+  loadGameTemplates();
 
   function renderPending() {
     document.getElementById('up-hint').textContent =

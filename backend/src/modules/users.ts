@@ -229,4 +229,108 @@ routes.put('/api/users/password', async (c) => {
   return c.json({ ok: true });
 });
 
+// ==================== 管理员：新建用户 ====================
+
+routes.post('/api/admin/users', async (c) => {
+  const guard = await requireAdmin(c);
+  if (guard.res) return guard.res;
+  const db = c.env.DB;
+
+  const body = await c.req.json().catch(() => ({}));
+  const username = String(body.username ?? '').trim();
+  const password = String(body.password ?? '');
+  const nickname = String(body.nickname ?? '').trim().slice(0, 30);
+  const email = String(body.email ?? '').trim().slice(0, 120);
+  const role = body.role === 'admin' ? 'admin' : 'user';
+
+  if (!/^[A-Za-z0-9_\u4e00-\u9fa5]{2,20}$/.test(username)) {
+    return c.json({ message: '用户名需 2-20 位，仅字母数字下划线或中文' }, 400);
+  }
+  if (password.length < 8) return c.json({ message: '密码至少 8 位' }, 400);
+  if (password.length > 50) return c.json({ message: '密码不能超过 50 位' }, 400);
+  if (BAD_PASSWORDS.has(password.toLowerCase())) return c.json({ message: '密码过于简单' }, 400);
+
+  const dup = await db.prepare('SELECT id FROM users WHERE username = ?').bind(username)
+    .first<{ id: number }>();
+  if (dup) return c.json({ message: '该用户名已被占用' }, 409);
+
+  const hash = await hashPassword(password);
+  const result = await db
+    .prepare('INSERT INTO users (username, password_hash, nickname, email, role) VALUES (?, ?, ?, ?, ?)')
+    .bind(username, hash, nickname || username, email, role)
+    .run();
+
+  return c.json({ ok: true, id: result.meta.last_row_id, username }, 201);
+});
+
+// ==================== 管理员：编辑用户 ====================
+// 可改昵称 / 邮箱 / 角色 / 重设密码；用户名不允许改（它是登录凭据）
+routes.put('/api/admin/users/:id', async (c) => {
+  const guard = await requireAdmin(c);
+  if (guard.res) return guard.res;
+
+  const db = c.env.DB;
+  const id = Number(c.req.param('id'));
+  if (!Number.isInteger(id) || id <= 0) return c.json({ message: '用户不存在' }, 404);
+
+  const target = await db
+    .prepare('SELECT id, role FROM users WHERE id = ?')
+    .bind(id)
+    .first<{ id: number; role: string }>();
+  if (!target) return c.json({ message: '用户不存在' }, 404);
+
+  const body = await c.req.json().catch(() => ({}));
+  const sets: string[] = [];
+  const binds: any[] = [];
+
+  if (body.nickname !== undefined) {
+    const nickname = String(body.nickname ?? '').trim().slice(0, 30);
+    if (!nickname) return c.json({ message: '昵称不能为空' }, 400);
+    sets.push('nickname = ?');
+    binds.push(nickname);
+  }
+
+  if (body.email !== undefined) {
+    const email = String(body.email ?? '').trim().slice(0, 120);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return c.json({ message: '邮箱格式不正确' }, 400);
+    }
+    sets.push('email = ?');
+    binds.push(email);
+  }
+
+  if (body.role !== undefined) {
+    const role = body.role === 'admin' ? 'admin' : 'user';
+    if (id === guard.payload!.id && role !== 'admin') {
+      return c.json({ message: '不能取消自己的管理员身份' }, 400);
+    }
+    if (role !== 'admin' && target.role === 'admin') {
+      const admins = await db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'")
+        .first<{ n: number }>();
+      if ((admins?.n ?? 0) <= 1) return c.json({ message: '至少需要保留一个管理员' }, 400);
+    }
+    sets.push('role = ?');
+    binds.push(role);
+  }
+
+  if (body.password !== undefined && body.password !== '') {
+    const password = String(body.password);
+    if (password.length < 8) return c.json({ message: '密码至少 8 位' }, 400);
+    if (password.length > 50) return c.json({ message: '密码不能超过 50 位' }, 400);
+    if (BAD_PASSWORDS.has(password.toLowerCase())) return c.json({ message: '密码过于简单' }, 400);
+    sets.push('password_hash = ?');
+    binds.push(await hashPassword(password));
+  }
+
+  if (!sets.length) return c.json({ message: '没有需要修改的字段' }, 400);
+
+  await db.prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`).bind(...binds, id).run();
+
+  const user = await db
+    .prepare('SELECT id, username, nickname, email, role, is_banned, created_at FROM users WHERE id = ?')
+    .bind(id)
+    .first();
+  return c.json({ ok: true, user });
+});
+
 export default routes;

@@ -17,7 +17,7 @@
   // ===== 标签页切换 =====
   // 记住上次停留的标签页（localStorage），并同步到地址栏 #hash，刷新/深链都不丢位置
   const TAB_KEY = 'admin_last_tab';
-  const TABS = ['dashboard', 'health', 'reports', 'posts', 'users', 'categories', 'game', 'gate', 'content', 'settings', 'export'];
+  const TABS = ['dashboard', 'health', 'reports', 'posts', 'users', 'categories', 'templates', 'layout', 'game', 'gate', 'content', 'settings', 'export'];
 
   window.switchTab = function (tab) {
     if (!TABS.includes(tab)) tab = 'dashboard';
@@ -33,6 +33,8 @@
     if (tab === 'posts') loadPosts(1);
     if (tab === 'users') loadUsers();
     if (tab === 'categories') loadCategories();
+    if (tab === 'templates') loadTemplates();
+    if (tab === 'layout') loadGameLayout();
     if (tab === 'game') loadGameAdmin();
     if (tab === 'gate') loadGateAdmin();
     if (tab === 'content') loadSiteContentForm();
@@ -49,6 +51,285 @@
     } catch { /* 忽略 */ }
     return 'dashboard';
   }
+
+  // ===== 模板中心 =====
+  let tplCache = [];
+  const TPL_SCOPE_LABEL = { post: '📝 论坛帖子', blog: '✍️ 博客文章', game: '🎮 游戏分享' };
+  const tplEdit = { id: null, saving: false };
+
+  async function loadTemplates() {
+    const box = document.getElementById('tplList');
+    try {
+      const d = await api('/api/admin/templates');
+      tplCache = d.templates || [];
+      renderTemplates();
+    } catch (e) {
+      box.innerHTML = `<div class="empty">加载失败：${escapeHtml(e.message)}</div>`;
+    }
+  }
+
+  function renderTemplates() {
+    const box = document.getElementById('tplList');
+    const filter = document.getElementById('tplScopeFilter').value;
+    const list = filter ? tplCache.filter(t => t.scope === filter) : tplCache;
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">还没有模板，点「＋ 新建模板」建一个</div>';
+      return;
+    }
+    box.innerHTML = list.map(t => `
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid #f1f5f9;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px">
+          <div style="font-size:14px;font-weight:700;color:#1e293b">
+            ${escapeHtml(t.name)}
+            <span style="font-size:11px;font-weight:500;color:#64748b;margin-left:8px">${TPL_SCOPE_LABEL[t.scope] || t.scope}</span>
+          </div>
+          <div style="font-size:12.5px;color:#64748b;margin-top:4px">
+            标题：${escapeHtml(t.title || '（不预填）')} · 分类：${escapeHtml(t.category || '（不预填）')}
+          </div>
+          <div style="font-size:12.5px;color:#94a3b8;margin-top:6px;max-height:54px;overflow:hidden;white-space:pre-wrap">${escapeHtml((t.content || '').slice(0, 160))}</div>
+        </div>
+        <div class="row-actions">
+          <button class="btn btn-ghost" onclick="openTplEditor('${t.id}')">编辑</button>
+          <button class="btn btn-danger" onclick="removeTpl('${t.id}')">删除</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function openTplEditorFn(id) {
+    const t = id ? tplCache.find(x => x.id === id) : null;
+    tplEdit.id = t ? t.id : null;
+    document.getElementById('tplEditHead').textContent = t ? '编辑模板' : '新建模板';
+    document.getElementById('tplName').value = t ? t.name : '';
+    document.getElementById('tplScope').value = t ? t.scope : (document.getElementById('tplScopeFilter').value || 'post');
+    document.getElementById('tplTitle').value = t ? t.title : '';
+    document.getElementById('tplCategory').value = t ? t.category : '';
+    document.getElementById('tplContent').value = t ? t.content : '';
+    document.getElementById('tplEditMask').classList.add('open');
+    document.getElementById('tplName').focus();
+  }
+
+  function closeTplEditor() {
+    document.getElementById('tplEditMask').classList.remove('open');
+    tplEdit.id = null;
+  }
+
+  function closeTplOnMask(event) {
+    if (event.target === document.getElementById('tplEditMask')) closeTplEditor();
+  }
+
+  async function saveTplFn() {
+    if (tplEdit.saving) return;
+    const payload = {
+      name: document.getElementById('tplName').value.trim(),
+      scope: document.getElementById('tplScope').value,
+      title: document.getElementById('tplTitle').value.trim(),
+      category: document.getElementById('tplCategory').value.trim(),
+      content: document.getElementById('tplContent').value,
+    };
+    if (!payload.name) return toast('模板名称不能为空', true);
+
+    tplEdit.saving = true;
+    try {
+      if (tplEdit.id) {
+        await api(`/api/admin/templates/${tplEdit.id}`, { method: 'PUT', body: JSON.stringify(payload) });
+        toast('模板已更新');
+      } else {
+        await api('/api/admin/templates', { method: 'POST', body: JSON.stringify(payload) });
+        toast('模板已创建');
+      }
+      closeTplEditor();
+      loadTemplates();
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      tplEdit.saving = false;
+    }
+  }
+
+  window.loadTemplates = loadTemplates;
+  window.renderTemplates = renderTemplates;
+  window.openTplEditor = openTplEditorFn;
+  window.closeTplEditor = closeTplEditor;
+  window.closeTplOnMask = closeTplOnMask;
+  window.saveTpl = saveTplFn;
+  window.removeTpl = async function (id) {
+    const t = tplCache.find(x => x.id === id);
+    if (!confirm(`确定删除模板「${t ? t.name : id}」吗？`)) return;
+    try {
+      await api(`/api/admin/templates/${id}`, { method: 'DELETE' });
+      toast('已删除');
+      loadTemplates();
+    } catch (e) { toast(e.message, true); }
+  };
+
+  // 一键铺一批常用模板，省得站长对着空白页面发呆
+  const SEED_TEMPLATES = [
+    {
+      scope: 'post', name: '资源分享', title: '【资源分享】', category: '资源',
+      content: '资源名称：\n版本 / 平台：\n下载方式：\n\n简介：\n\n使用说明：\n\n注意事项：',
+    },
+    {
+      scope: 'post', name: '求助提问', title: '【求助】', category: '求助',
+      content: '问题描述：\n\n已经尝试过：\n\n环境 / 版本：\n\n期望结果：',
+    },
+    {
+      scope: 'post', name: '游戏测评', title: '【测评】', category: '游戏',
+      content: '游戏名：\n平台：\n时长：\n\n优点：\n1. \n2. \n\n缺点：\n1. \n\n适合人群：\n\n评分：/10',
+    },
+    {
+      scope: 'blog', name: '技术笔记', title: '技术笔记：', category: '技术',
+      content: '## 背景\n\n## 过程\n\n## 结论\n\n## 参考',
+    },
+    {
+      scope: 'blog', name: '随笔', title: '', category: '随笔',
+      content: '今天想聊的是……\n\n',
+    },
+    {
+      scope: 'game', name: '游戏推荐', title: '', category: '',
+      content: '游戏名：\n类型：\n平台：\n\n亮点：\n\n配置要求：\n\n资源 / 下载方式：',
+    },
+  ];
+
+  window.seedTemplates = async function () {
+    if (!confirm(`将新增 ${SEED_TEMPLATES.length} 个推荐模板，继续？`)) return;
+    let ok = 0;
+    for (const t of SEED_TEMPLATES) {
+      try {
+        await api('/api/admin/templates', { method: 'POST', body: JSON.stringify(t) });
+        ok++;
+      } catch (e) {
+        console.warn('[模板] 载入失败:', t.name, e.message);
+      }
+    }
+    toast(`已载入 ${ok}/${SEED_TEMPLATES.length} 个模板`, ok === 0);
+    loadTemplates();
+  };
+
+  // ===== 游戏站排布 =====
+  const PANEL_LABEL = {
+    hero: '顶部标题区',
+    quickLinks: '快捷入口',
+    featuredWall: '精选推荐墙',
+    toolbar: '搜索与排序栏',
+    grid: '游戏列表',
+  };
+  let glState = null;
+
+  async function loadGameLayout() {
+    try {
+      const d = await api('/api/admin/game-layout');
+      glState = d.layout;
+      renderGameLayout();
+    } catch (e) { toast(e.message, true); }
+  }
+
+  function renderGameLayout() {
+    if (!glState) return;
+    const box = document.getElementById('layoutOrder');
+    box.innerHTML = glState.order.map((key, i) => `
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9;flex-wrap:wrap">
+        <span style="width:22px;font-size:13px;color:#94a3b8">${i + 1}</span>
+        <label style="flex:1;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#334155">
+          <input type="checkbox" ${glState[key].visible !== false ? 'checked' : ''}
+                 onchange="setPanelVisible('${key}', this.checked)">
+          ${PANEL_LABEL[key] || key}
+        </label>
+        <button class="btn btn-ghost" ${i === 0 ? 'disabled' : ''} onclick="movePanel(${i},-1)">↑</button>
+        <button class="btn btn-ghost" ${i === glState.order.length - 1 ? 'disabled' : ''} onclick="movePanel(${i},1)">↓</button>
+      </div>`).join('');
+
+    document.getElementById('gl-hero-title').value = glState.hero.title || '';
+    document.getElementById('gl-hero-sub').value = glState.hero.subtitle || '';
+    document.getElementById('gl-featured-title').value = glState.featuredWall.title || '';
+    renderGameLinks();
+  }
+
+  function renderGameLinks() {
+    const box = document.getElementById('glLinks');
+    const links = glState.quickLinks.links || [];
+    box.innerHTML = links.length ? links.map((l, i) => `
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+        <input value="${escapeHtml(l.icon)}" maxlength="4" style="width:56px;padding:8px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;text-align:center"
+               oninput="setGameLink(${i},'icon',this.value)">
+        <input value="${escapeHtml(l.name)}" maxlength="12" style="width:150px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px"
+               oninput="setGameLink(${i},'name',this.value)">
+        <input value="${escapeHtml(l.href)}" maxlength="200" style="flex:1;min-width:180px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px"
+               oninput="setGameLink(${i},'href',this.value)">
+        <button class="btn btn-danger" onclick="removeGameLink(${i})">删除</button>
+      </div>`).join('') : '<div class="empty">没有快捷入口</div>';
+  }
+
+  window.setPanelVisible = function (key, visible) {
+    if (!glState || !glState[key]) return;
+    glState[key].visible = !!visible;
+  };
+  window.movePanel = function (i, dir) {
+    const j = i + dir;
+    if (!glState || j < 0 || j >= glState.order.length) return;
+    [glState.order[i], glState.order[j]] = [glState.order[j], glState.order[i]];
+    renderGameLayout();
+  };
+  window.setGameLink = function (i, key, value) {
+    if (!glState || !glState.quickLinks.links[i]) return;
+    glState.quickLinks.links[i][key] = value;
+  };
+  window.addGameLink = function () {
+    if (!glState) return;
+    if (glState.quickLinks.links.length >= 12) return toast('最多 12 个入口', true);
+    glState.quickLinks.links.push({ icon: '🔗', name: '新入口', href: '/index.html' });
+    renderGameLinks();
+  };
+  window.removeGameLink = function (i) {
+    if (!glState) return;
+    glState.quickLinks.links.splice(i, 1);
+    renderGameLinks();
+  };
+
+  function collectGameLayout() {
+    return {
+      order: glState.order,
+      hero: {
+        visible: glState.hero.visible !== false,
+        title: document.getElementById('gl-hero-title').value.trim(),
+        subtitle: document.getElementById('gl-hero-sub').value.trim(),
+      },
+      quickLinks: { visible: glState.quickLinks.visible !== false, links: glState.quickLinks.links },
+      featuredWall: {
+        visible: glState.featuredWall.visible !== false,
+        title: document.getElementById('gl-featured-title').value.trim(),
+      },
+      toolbar: { visible: glState.toolbar.visible !== false },
+      grid: { visible: glState.grid.visible !== false },
+    };
+  }
+
+  window.saveGameLayout = async function () {
+    if (!glState) return;
+    try {
+      const d = await api('/api/admin/game-layout', {
+        method: 'PUT',
+        body: JSON.stringify({ layout: collectGameLayout() }),
+      });
+      glState = d.layout;
+      renderGameLayout();
+      toast('排布已保存，刷新游戏站即可看到');
+    } catch (e) { toast(e.message, true); }
+  };
+
+  window.resetGameLayout = async function () {
+    if (!confirm('确定恢复游戏站默认排布吗？当前自定义文案与入口会被覆盖。')) return;
+    try {
+      const d = await api('/api/admin/game-layout', {
+        method: 'PUT',
+        body: JSON.stringify({ layout: { order: [], hero: {}, quickLinks: {}, featuredWall: {}, toolbar: {}, grid: {} } }),
+      });
+      glState = d.layout;
+      renderGameLayout();
+      toast('已恢复默认');
+    } catch (e) { toast(e.message, true); }
+  };
+
+  window.loadGameLayout = loadGameLayout;
 
   // ===== 站点体检 =====
   // 后端一次回所有检查项；前端只负责上色与排版，不做任何判断
@@ -261,7 +542,7 @@
   };
 
   // ----- 帖子编辑弹窗（后端 PUT /api/posts/:id 早就有了，这里补入口） -----
-  const postEdit = { id: null, saving: false };
+  const postEdit = { id: null, saving: false, creating: false };
   const IMG_URL_RE = /^(\/img\/|https:\/\/api\.kuhai\.de5\.net\/img\/)[A-Za-z0-9._-]{1,120}$/;
 
   /** images 在库里是 JSON 字符串，接口原样返回；两种形态都吃 */
@@ -295,7 +576,9 @@
     try {
       const p = await api(`/api/posts/${id}`);
       postEdit.id = id;
-      document.getElementById('peId').textContent = id;
+      postEdit.creating = false;
+      document.getElementById('peHead').innerHTML =
+        `编辑帖子 <span class="pe-id">#<b id="peId">${id}</b></span>`;
       document.getElementById('peTitle').value = p.title || '';
       document.getElementById('peContent').value = p.content || '';
       document.getElementById('peImages').value = parsePostImages(p.images).join('\n');
@@ -305,9 +588,23 @@
     } catch (e) { toast(e.message, true); }
   }
 
+  // 管理员直接新建帖子（作者就是当前登录账号）
+  async function openPostCreateFn() {
+    postEdit.id = null;
+    postEdit.creating = true;
+    document.getElementById('peHead').innerHTML = '新建帖子 <span class="pe-id">管理员发布</span>';
+    document.getElementById('peTitle').value = '';
+    document.getElementById('peContent').value = '';
+    document.getElementById('peImages').value = '';
+    await fillPostEditCategories('');
+    document.getElementById('postEditMask').classList.add('open');
+    document.getElementById('peTitle').focus();
+  }
+
   function closePostEdit() {
     document.getElementById('postEditMask').classList.remove('open');
     postEdit.id = null;
+    postEdit.creating = false;
   }
 
   /** 点遮罩空白处关闭（点内容区不关） */
@@ -316,7 +613,8 @@
   }
 
   async function savePostEdit() {
-    if (!postEdit.id || postEdit.saving) return;
+    if (postEdit.saving) return;
+    if (!postEdit.id && !postEdit.creating) return;
     const title = document.getElementById('peTitle').value.trim();
     const content = document.getElementById('peContent').value.trim();
     const category = document.getElementById('peCategory').value;
@@ -331,11 +629,19 @@
 
     postEdit.saving = true;
     try {
-      await api(`/api/posts/${postEdit.id}`, {
-        method: 'PUT',
-        body: JSON.stringify({ title, content, category, images }),
-      });
-      toast('已保存');
+      if (postEdit.creating) {
+        await api('/api/posts', {
+          method: 'POST',
+          body: JSON.stringify({ title, content, category, images }),
+        });
+        toast('已发布');
+      } else {
+        await api(`/api/posts/${postEdit.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ title, content, category, images }),
+        });
+        toast('已保存');
+      }
       closePostEdit();
       loadPosts(postState.page);
     } catch (e) {
@@ -346,6 +652,7 @@
   }
 
   window.editPost = editPostFn;
+  window.openPostCreate = openPostCreateFn;
   window.closePostEdit = closePostEdit;
   window.closePostEditOnMask = closePostEditOnMask;
   window.savePostEdit = savePostEdit;
@@ -400,6 +707,7 @@
           <td>${u.id === me.id
             ? '<span style="color:#94a3b8">（自己）</span>'
             : `<div class="row-actions">
+                 <button class="btn btn-ghost" onclick="openUserEdit(${u.id})">编辑</button>
                  <button class="btn ${u.is_banned ? 'btn-ghost' : 'btn-danger'}" onclick="toggleBan(${u.id},${u.is_banned ? 0 : 1})">${u.is_banned ? '解封' : '封禁'}</button>
                  <button class="btn ${u.role === 'admin' ? 'btn-danger' : 'btn-warn'}" onclick="setRole(${u.id},'${u.role === 'admin' ? 'user' : 'admin'}')">${u.role === 'admin' ? '取消管理员' : '设为管理员'}</button>
                  <button class="btn btn-danger" onclick="deleteUser(${u.id})">删除</button>
@@ -442,6 +750,95 @@
       toast('操作成功'); loadUsers();
     } catch (e) { toast(e.message, true); }
   };
+
+  // ----- 用户编辑 / 新建弹窗 -----
+  const userEdit = { id: null, saving: false };
+
+  function setUserEditMode(mode, user) {
+    const isNew = mode === 'create';
+    document.getElementById('userEditHead').textContent = isNew ? '新建用户' : `编辑用户 #${user.id}`;
+    document.getElementById('ueUsername').value = isNew ? '' : user.username || '';
+    document.getElementById('ueUsername').disabled = !isNew;
+    document.getElementById('ueNickname').value = isNew ? '' : user.nickname || '';
+    document.getElementById('ueEmail').value = isNew ? '' : user.email || '';
+    document.getElementById('ueRole').value = isNew ? 'user' : (user.role === 'admin' ? 'admin' : 'user');
+    document.getElementById('uePassword').value = '';
+    document.getElementById('uePwHint').textContent = isNew ? '（至少 8 位）' : '（留空不修改）';
+    document.getElementById('userEditMask').classList.add('open');
+    (isNew ? document.getElementById('ueUsername') : document.getElementById('ueNickname')).focus();
+  }
+
+  async function openUserEditFn(id) {
+    try {
+      const d = await api('/api/users');
+      const u = (d.users || []).find(x => x.id === id);
+      if (!u) return toast('找不到该用户', true);
+      userEdit.id = id;
+      setUserEditMode('edit', u);
+    } catch (e) { toast(e.message, true); }
+  }
+
+  function openUserCreateFn() {
+    userEdit.id = null;
+    setUserEditMode('create');
+  }
+
+  function closeUserEditor() {
+    document.getElementById('userEditMask').classList.remove('open');
+    userEdit.id = null;
+  }
+
+  function closeUserEditOnMask(event) {
+    if (event.target === document.getElementById('userEditMask')) closeUserEditor();
+  }
+
+  async function saveUserFn() {
+    if (userEdit.saving) return;
+    const isNew = !userEdit.id;
+    const username = document.getElementById('ueUsername').value.trim();
+    const nickname = document.getElementById('ueNickname').value.trim();
+    const email = document.getElementById('ueEmail').value.trim();
+    const role = document.getElementById('ueRole').value;
+    const password = document.getElementById('uePassword').value;
+
+    if (isNew) {
+      if (!username) return toast('请输入用户名', true);
+      if (password.length < 8) return toast('密码至少 8 位', true);
+    } else if (password && password.length < 8) {
+      return toast('密码至少 8 位', true);
+    }
+
+    userEdit.saving = true;
+    try {
+      if (isNew) {
+        await api('/api/admin/users', {
+          method: 'POST',
+          body: JSON.stringify({ username, nickname, email, role, password }),
+        });
+        toast('已创建');
+      } else {
+        const payload = { nickname, email, role };
+        if (password) payload.password = password;
+        await api(`/api/admin/users/${userEdit.id}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        });
+        toast('已保存');
+      }
+      closeUserEditor();
+      loadUsers();
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      userEdit.saving = false;
+    }
+  }
+
+  window.openUserEdit = openUserEditFn;
+  window.openUserCreate = openUserCreateFn;
+  window.closeUserEditor = closeUserEditor;
+  window.closeUserEditOnMask = closeUserEditOnMask;
+  window.saveUser = saveUserFn;
 
   // ===== 分类管理 =====
   let categoriesCache = [];

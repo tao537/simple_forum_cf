@@ -32,6 +32,8 @@ export const MAX_GATE_TTL = 30 * 86400; // 30 天
 export type GateConfig = {
   /** 关掉后无需密码即可进站（通行证也不再校验） */
   enabled: boolean;
+  /** 管理员是否显式设置过开关：false 表示历史遗留配置，一律按「关闭」处理 */
+  explicit: boolean;
   /** 空字符串表示还没设置过密码 */
   passwordHash: string;
   hint: string;
@@ -58,7 +60,10 @@ export async function loadGate(db: D1Database): Promise<GateConfig> {
     .slice(0, 200);
 
   return {
-    enabled: raw.enabled !== false,
+    // 默认关闭：只有管理员在后台明确开过（explicit=true 且 enabled=true）才需要密码；
+    // 历史配置没有这个标记，一律按关闭处理，避免老数据把门禁又打开。
+    enabled: raw.enabled === true && raw.explicit === true,
+    explicit: raw.explicit === true,
     passwordHash: String(raw.passwordHash ?? settings.gamePasswordHash ?? ''),
     hint: hint || DEFAULT_GATE_HINT,
     ttl: normalizeTtl(raw.ttl, DEFAULT_GATE_TTL),
@@ -70,7 +75,8 @@ export async function loadGate(db: D1Database): Promise<GateConfig> {
 export async function saveGate(db: D1Database, cfg: GateConfig): Promise<void> {
   const settings = await readSettings(db);
   settings.gate = {
-    enabled: cfg.enabled,
+    enabled: !!cfg.enabled,
+    explicit: true,
     passwordHash: cfg.passwordHash,
     hint: cfg.hint,
     ttl: normalizeTtl(cfg.ttl, DEFAULT_GATE_TTL),
@@ -232,6 +238,7 @@ routes.put('/api/admin/gate', async (c) => {
 
   if (typeof body.enabled === 'boolean') {
     cfg.enabled = body.enabled;
+    cfg.explicit = true;
   }
 
   if (body.ttl !== undefined) {
@@ -251,6 +258,13 @@ routes.put('/api/admin/gate', async (c) => {
     }
     cfg.passwordHash = await hashPassword(pw);
     cfg.version += 1; // 改密码 → 已进站用户全部重新验证
+    passwordChanged = true;
+  }
+
+  // 开启门禁却没有密码时，落一份默认口令，避免出现「开了门禁用空密码就能进」的漏洞
+  if (cfg.enabled && !cfg.passwordHash) {
+    cfg.passwordHash = await hashPassword(DEFAULT_GATE_PASSWORD);
+    cfg.version += 1;
     passwordChanged = true;
   }
 

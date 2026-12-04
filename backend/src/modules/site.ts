@@ -139,5 +139,111 @@ routes.get('/api/site-content', async (c) => {
   });
 });
 
-export { DEFAULT_SETTINGS, DEFAULT_CATEGORIES, DEFAULT_SITE_CONTENT, getSiteSettings };
+// ==================== 游戏站面板排布 ====================
+// 面板可显隐、可换顺序、可改标题；快捷入口可增删。
+// 存 site_settings.data.gameLayout，公开接口只回这份非敏感配置。
+
+const DEFAULT_GAME_QUICK_LINKS = [
+  { icon: '⌬', name: '苦海论坛', href: '/forum.html' },
+  { icon: '📚', name: '苦海书院', href: '/novel.html' },
+  { icon: '⚡', name: '黑客工具箱', href: '/tools.html' },
+  { icon: '🎵', name: '音乐电台', href: '/music.html' },
+  { icon: '🎬', name: '苦海影视', href: '/video.html' },
+];
+
+const DEFAULT_GAME_LAYOUT = {
+  order: ['hero', 'quickLinks', 'featuredWall', 'toolbar', 'grid'],
+  hero: { visible: true, title: '次元游戏库', subtitle: '发现 · 分享 · 交流 —— 你的二次元游戏集散地' },
+  quickLinks: { visible: true, links: DEFAULT_GAME_QUICK_LINKS },
+  featuredWall: { visible: true, title: '⭐ 精选推荐' },
+  toolbar: { visible: true },
+  grid: { visible: true },
+};
+
+/** 面板名有限集合，顺序数组里出现未知值会被丢弃 */
+const PANEL_KEYS = DEFAULT_GAME_LAYOUT.order;
+
+function safeHref(v: unknown): string {
+  const s = String(v || '').trim().slice(0, 200);
+  // 只放行站内路径与 http(s)，挡住 javascript: 之类
+  return /^(\/[A-Za-z0-9._~\-/?=&%#]*|https?:\/\/[^\s"'<>]+)$/.test(s) ? s : '';
+}
+
+export function normalizeGameLayout(input: any) {
+  const src = input && typeof input === 'object' ? input : {};
+  const base: any = JSON.parse(JSON.stringify(DEFAULT_GAME_LAYOUT));
+
+  const order = Array.isArray(src.order)
+    ? src.order.filter((k: any) => PANEL_KEYS.includes(String(k)))
+    : [];
+  // 漏掉的面板按默认顺序补在后面，保证面板不会凭空消失
+  for (const k of PANEL_KEYS) if (!order.includes(k)) order.push(k);
+
+  const hero = src.hero && typeof src.hero === 'object' ? src.hero : {};
+  const ql = src.quickLinks && typeof src.quickLinks === 'object' ? src.quickLinks : {};
+  const fw = src.featuredWall && typeof src.featuredWall === 'object' ? src.featuredWall : {};
+  const tb = src.toolbar && typeof src.toolbar === 'object' ? src.toolbar : {};
+  const gd = src.grid && typeof src.grid === 'object' ? src.grid : {};
+
+  const links = Array.isArray(ql.links)
+    ? ql.links
+        .map((x: any) => ({
+          icon: String(x?.icon || '🔗').trim().slice(0, 4),
+          name: String(x?.name || '').trim().slice(0, 12),
+          href: safeHref(x?.href),
+        }))
+        .filter((x: any) => x.name && x.href)
+        .slice(0, 12)
+    : base.quickLinks.links;
+
+  return {
+    order,
+    hero: {
+      visible: hero.visible !== false,
+      title: String(hero.title ?? base.hero.title).trim().slice(0, 30) || base.hero.title,
+      subtitle: String(hero.subtitle ?? base.hero.subtitle).trim().slice(0, 60),
+    },
+    quickLinks: { visible: ql.visible !== false, links },
+    featuredWall: {
+      visible: fw.visible !== false,
+      title: String(fw.title ?? base.featuredWall.title).trim().slice(0, 20) || base.featuredWall.title,
+    },
+    toolbar: { visible: tb.visible !== false },
+    grid: { visible: gd.visible !== false },
+  };
+}
+
+routes.get('/api/game/layout', async (c) => {
+  const settings = await getSiteSettings(c.env.DB);
+  return c.json({ layout: normalizeGameLayout(settings.gameLayout) });
+});
+
+routes.get('/api/admin/game-layout', async (c) => {
+  const payload = await getAuth(c);
+  if (!payload) return c.json({ message: '请先登录' }, 401);
+  if (!(await isAdmin(c, payload.id))) return c.json({ message: '需要管理员权限' }, 403);
+  const settings = await getSiteSettings(c.env.DB);
+  return c.json({ layout: normalizeGameLayout(settings.gameLayout) });
+});
+
+routes.put('/api/admin/game-layout', async (c) => {
+  const payload = await getAuth(c);
+  if (!payload) return c.json({ message: '请先登录' }, 401);
+  if (!(await isAdmin(c, payload.id))) return c.json({ message: '需要管理员权限' }, 403);
+
+  let body: any = {};
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ message: '请求体必须是 JSON' }, 400);
+  }
+
+  const layout = normalizeGameLayout(body.layout ?? body);
+  const settings = await getSiteSettings(c.env.DB);
+  settings.gameLayout = layout;
+  await writeSettings(c.env.DB, settings);
+  return c.json({ ok: true, layout });
+});
+
+export { DEFAULT_SETTINGS, DEFAULT_CATEGORIES, DEFAULT_SITE_CONTENT, DEFAULT_GAME_LAYOUT, getSiteSettings };
 export default routes;

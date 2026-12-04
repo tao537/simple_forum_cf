@@ -60,6 +60,12 @@
     </div>
     <div class="modal-body">
       <label class="field">
+        <span>套用模板（可选）</span>
+        <select id="bTemplate" onchange="applyBlogTemplate()">
+          <option value="">不使用模板</option>
+        </select>
+      </label>
+      <label class="field">
         <span>标题</span>
         <input id="bTitle" type="text" maxlength="120" placeholder="给文章起个标题" />
       </label>
@@ -254,6 +260,7 @@
     editingId = blog ? blog.id : null;
     coverUrl = blog ? blog.cover || '' : '';
     document.getElementById('editorTitle').textContent = blog ? '编辑文章' : '写文章';
+    document.getElementById('bTemplate').value = '';
     document.getElementById('bTitle').value = blog ? blog.title : '';
     document.getElementById('bCategory').value = blog ? (blog.category || '随笔') : '随笔';
     document.getElementById('bSummary').value = blog ? (blog.summary || '') : '';
@@ -263,6 +270,34 @@
   }
 
   window.editBlog = function() { if (currentBlog) openEditor(currentBlog); };
+
+  // ---------- 模板 ----------
+  let blogTemplates = [];
+  async function loadBlogTemplates() {
+    try {
+      const d = await api('/api/templates?scope=blog');
+      blogTemplates = d.templates || [];
+      const sel = document.getElementById('bTemplate');
+      sel.innerHTML = '<option value="">不使用模板</option>' + blogTemplates
+        .map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join('');
+    } catch (e) {
+      console.warn('[博客] 模板加载失败:', e);
+    }
+  }
+  window.applyBlogTemplate = function() {
+    const id = document.getElementById('bTemplate').value;
+    const t = blogTemplates.find((x) => x.id === id);
+    if (!t) return;
+    if (t.title) document.getElementById('bTitle').value = t.title;
+    if (t.content) document.getElementById('bContent').value = t.content;
+    if (t.category) {
+      const sel = document.getElementById('bCategory');
+      if (!Array.from(sel.options).some((o) => o.value === t.category)) {
+        sel.insertAdjacentHTML('beforeend', `<option>${escapeHtml(t.category)}</option>`);
+      }
+      sel.value = t.category;
+    }
+  };
 
   window.closeEditor = function() {
     document.getElementById('editorModal').hidden = true;
@@ -338,6 +373,7 @@
 
   renderCats();
   loadList();
+  loadBlogTemplates();
 </script>
 </body>
 </html>

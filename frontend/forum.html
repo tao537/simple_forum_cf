@@ -104,6 +104,12 @@
   <div class="modal">
     <h2 id="modalTitle">发布新帖</h2>
     <div class="field">
+      <label>套用模板（可选）</label>
+      <select id="f-template" onchange="applyTemplate()">
+        <option value="">不使用模板</option>
+      </select>
+    </div>
+    <div class="field">
       <label>分类</label>
       <select id="f-category">
         <option value="">选择分类（可选）</option>
@@ -439,10 +445,37 @@
   }
 
   // 发帖弹窗
+  // 模板：站长在后台「模板中心」维护，这里拉帖子场景的模板供一键套用
+  let postTemplates = [];
+  async function loadPostTemplates() {
+    try {
+      const d = await api('/api/templates?scope=post');
+      postTemplates = d.templates || [];
+      const sel = document.getElementById('f-template');
+      if (!sel) return;
+      sel.innerHTML = '<option value="">不使用模板</option>' + postTemplates
+        .map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join('');
+    } catch (e) {
+      console.warn('[模板] 加载失败:', e);
+    }
+  }
+  window.applyTemplate = function () {
+    const id = document.getElementById('f-template').value;
+    const t = postTemplates.find(x => x.id === id);
+    if (!t) return;
+    if (t.title) document.getElementById('f-title').value = t.title;
+    if (t.content) document.getElementById('f-content').value = t.content;
+    if (t.category) document.getElementById('f-category').value = t.category;
+    toast('已套用模板：' + t.name);
+  };
+  loadPostTemplates();
+
   window.openCreate = function () {
     if (!auth.isLoggedIn()) { toast('请先登录', true); return; }
     ['f-title', 'f-content'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('f-category').value = '';
+    const tplSel = document.getElementById('f-template');
+    if (tplSel) tplSel.value = '';
     pendingImages = [];
     renderPending();
     document.getElementById('overlay').classList.add('show');

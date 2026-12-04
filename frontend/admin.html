@@ -29,6 +29,8 @@
     <button data-tab="posts" onclick="switchTab('posts')">📝 帖子管理</button>
     <button data-tab="users" onclick="switchTab('users')">👥 用户管理</button>
     <button data-tab="categories" onclick="switchTab('categories')">📂 分类管理</button>
+    <button data-tab="templates" onclick="switchTab('templates')">🧩 模板中心</button>
+    <button data-tab="layout" onclick="switchTab('layout')">🎮 游戏站排布</button>
     <button data-tab="game" onclick="switchTab('game')">🎮 游戏站</button>
     <button data-tab="gate" onclick="switchTab('gate')">🔐 门禁</button>
     <button data-tab="content" onclick="switchTab('content')">📝 站点文案</button>
@@ -116,6 +118,7 @@
         <button class="btn btn-primary" onclick="loadPosts(1)">筛选</button>
       </div>
       <div style="margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="openPostCreate()">＋ 新建帖子</button>
         <label style="font-size:13px;color:#64748b;display:flex;align-items:center;gap:6px">
           <input type="checkbox" id="postSelectAll" onchange="toggleAllPosts(this)"> 全选
         </label>
@@ -166,6 +169,36 @@
     </div>
   </div>
 
+  <!-- 用户编辑/新建弹窗 -->
+  <div class="pe-mask" id="userEditMask" onclick="closeUserEditOnMask(event)">
+    <div class="pe-box" role="dialog" aria-modal="true" style="width:min(520px,100%)">
+      <div class="pe-head">
+        <span id="userEditHead">新建用户</span>
+        <button class="btn btn-ghost" onclick="closeUserEditor()">✕</button>
+      </div>
+      <div class="pe-body">
+        <label class="pe-lb" for="ueUsername">用户名 *</label>
+        <input id="ueUsername" type="text" maxlength="20" placeholder="2-20 位，字母数字下划线或中文" />
+        <label class="pe-lb" for="ueNickname">昵称</label>
+        <input id="ueNickname" type="text" maxlength="30" placeholder="留空则与用户名相同" />
+        <label class="pe-lb" for="ueEmail">邮箱</label>
+        <input id="ueEmail" type="email" maxlength="120" placeholder="可选" />
+        <label class="pe-lb" for="ueRole">角色</label>
+        <select id="ueRole">
+          <option value="user">普通用户</option>
+          <option value="admin">🛡 管理员</option>
+        </select>
+        <label class="pe-lb" for="uePassword">密码 <span id="uePwHint" style="color:#94a3b8;font-weight:400"></span></label>
+        <input id="uePassword" type="text" maxlength="50" placeholder="至少 8 位" />
+        <div class="pe-tip">用户名是登录凭据，创建后不可修改；编辑时密码留空表示不修改。</div>
+      </div>
+      <div class="pe-foot">
+        <button class="btn btn-ghost" onclick="closeUserEditor()">取消</button>
+        <button class="btn btn-primary" onclick="saveUser()">保存</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ============ 用户管理 ============ -->
   <div class="tab-panel" id="panel-users">
     <div class="card">
@@ -184,7 +217,10 @@
           <input type="checkbox" id="selectAll" onchange="toggleAll(this)"> 全选用户
         </label>
         <span id="userCount" style="font-size:13px;color:#94a3b8"></span>
-        <button class="btn btn-danger" onclick="batchDelete()">批量删除选中</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="openUserCreate()">＋ 新建用户</button>
+          <button class="btn btn-danger" onclick="batchDelete()">批量删除选中</button>
+        </div>
       </div>
       <table>
         <thead><tr><th style="width:30px"></th><th>ID</th><th>用户名</th><th>昵称</th><th>角色</th><th>状态</th><th>注册时间</th><th>操作</th></tr></thead>
@@ -203,6 +239,102 @@
         <input id="newCat" type="text" placeholder="新分类名称（≤20 字）" maxlength="20" style="padding:8px 12px;border:1px solid #e2e8f0;border-radius:9px;font-size:13px;outline:none;flex:1;max-width:280px" />
         <button class="btn btn-primary" onclick="addCategory()">添加</button>
         <button class="btn btn-ghost" onclick="resetCategories()">恢复默认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 模板中心 ============ -->
+  <div class="tab-panel" id="panel-templates">
+    <div class="card">
+      <h2>🧩 模板中心</h2>
+      <p style="font-size:13px;color:#94a3b8;margin-bottom:14px;line-height:1.7">
+        在这里建好可复用的写作模板，前台「发帖 / 写博客 / 分享游戏」时能一键套用，标题、分类、正文自动填好。
+        模板只是纯文本，不会执行任何 HTML。最多 100 个。
+      </p>
+      <div class="filter-bar">
+        <select id="tplScopeFilter" onchange="renderTemplates()">
+          <option value="">全部场景</option>
+          <option value="post">📝 论坛帖子</option>
+          <option value="blog">✍️ 博客文章</option>
+          <option value="game">🎮 游戏分享</option>
+        </select>
+        <button class="btn btn-primary" onclick="openTplEditor()">＋ 新建模板</button>
+        <button class="btn btn-ghost" onclick="seedTemplates()">✨ 载入推荐模板</button>
+      </div>
+      <div id="tplList"><div class="empty">加载中…</div></div>
+    </div>
+
+    <!-- 模板编辑弹窗 -->
+    <div class="pe-mask" id="tplEditMask" onclick="closeTplOnMask(event)">
+      <div class="pe-box" role="dialog" aria-modal="true">
+        <div class="pe-head">
+          <span id="tplEditHead">新建模板</span>
+          <button class="btn btn-ghost" onclick="closeTplEditor()">✕</button>
+        </div>
+        <div class="pe-body">
+          <label class="pe-lb" for="tplName">模板名称 *</label>
+          <input id="tplName" type="text" maxlength="40" placeholder="例如：资源分享模板" />
+          <label class="pe-lb" for="tplScope">适用场景</label>
+          <select id="tplScope">
+            <option value="post">📝 论坛帖子</option>
+            <option value="blog">✍️ 博客文章</option>
+            <option value="game">🎮 游戏分享</option>
+          </select>
+          <label class="pe-lb" for="tplTitle">预填标题</label>
+          <input id="tplTitle" type="text" maxlength="120" placeholder="留空则不覆盖标题" />
+          <label class="pe-lb" for="tplCategory">预填分类</label>
+          <input id="tplCategory" type="text" maxlength="20" placeholder="留空则不覆盖分类" />
+          <label class="pe-lb" for="tplContent">预填正文</label>
+          <textarea id="tplContent" rows="10" placeholder="模板正文（支持 Markdown）"></textarea>
+          <div class="pe-tip">套用模板时会把这些内容填进编辑器，用户可以再改。</div>
+        </div>
+        <div class="pe-foot">
+          <button class="btn btn-ghost" onclick="closeTplEditor()">取消</button>
+          <button class="btn btn-primary" onclick="saveTpl()">保存模板</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 游戏站排布 ============ -->
+  <div class="tab-panel" id="panel-layout">
+    <div class="card">
+      <h2>🎮 面板顺序与显示</h2>
+      <p style="font-size:13px;color:#94a3b8;margin-bottom:14px">
+        用 ↑ ↓ 调整游戏站各区块的先后顺序，勾选框决定是否显示。改完记得点保存。
+      </p>
+      <div id="layoutOrder"></div>
+    </div>
+
+    <div class="card">
+      <h2>✏️ 标题文案</h2>
+      <div class="opt-group">
+        <label>顶部大标题</label>
+        <input id="gl-hero-title" type="text" maxlength="30" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:9px;font-size:14px;outline:none" />
+      </div>
+      <div class="opt-group">
+        <label>副标题</label>
+        <input id="gl-hero-sub" type="text" maxlength="60" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:9px;font-size:14px;outline:none" />
+      </div>
+      <div class="opt-group">
+        <label>精选推荐区块标题</label>
+        <input id="gl-featured-title" type="text" maxlength="20" style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:9px;font-size:14px;outline:none" />
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔗 快捷入口</h2>
+      <p style="font-size:13px;color:#94a3b8;margin-bottom:14px">
+        图标最多 4 个字符，名称最多 12 字，链接只允许站内路径（/xxx.html）或 http(s)。
+      </p>
+      <div id="glLinks"></div>
+      <button class="btn btn-ghost" style="margin-top:10px" onclick="addGameLink()">＋ 添加入口</button>
+    </div>
+
+    <div class="card">
+      <div class="settings-actions">
+        <button class="btn btn-primary" onclick="saveGameLayout()">💾 保存排布</button>
+        <button class="btn btn-ghost" onclick="resetGameLayout()">恢复默认</button>
       </div>
     </div>
   </div>
@@ -272,7 +404,7 @@
     <div class="card">
       <h2>⚙️ 开关与有效期</h2>
       <div class="opt-group">
-        <label>门禁开关</label>
+        <label>门禁开关（默认关闭，任何人可直接进入游戏站）</label>
         <div class="seg" id="seg-gate-enabled">
           <button data-v="1" onclick="setGateOpt('enabled', 1)">开启（需访问密码）</button>
           <button data-v="0" onclick="setGateOpt('enabled', 0)">关闭（自由进入）</button>
@@ -405,6 +537,6 @@
 
 <div id="toast"></div>
 
-<script type="module" src="admin.js?v=20261114"></script>
+<script type="module" src="admin.js?v=20261205"></script>
 </body>
 </html>
