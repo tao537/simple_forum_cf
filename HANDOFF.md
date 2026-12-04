@@ -13,7 +13,7 @@
 | 分支 | `main`，本地与 `origin/main` 一致 |
 | 站点 | 前端 `https://kuhai.de5.net`（Pages，push 后自动发布）　后端 `https://api.kuhai.de5.net`（Worker `forum-api`） |
 | 绑定 | D1 `DB = forum-db`、KV `IMG_KV`；`GAME_DB` 已注释停用（游戏库并入 forum-db） |
-| 后端部署状态 | **已上线**，当前代码已全部模块化；`d203594`（音乐/小说代理）已部署为 Version `e46e1755-2e95-4555-a594-d46052605577`，线上音乐搜索/封面/直链、小说回归、安全基线实测通过。**`729c436`（影视多源兜底）尚未用新代码部署**，详见第六节待办第 6 条 |
+| 后端部署状态 | **已上线**，当前代码已全部模块化；`d203594`（音乐/小说代理）与 `729c436`（影视多源兜底）均已部署，线上影视/音乐/小说/安全基线 2026-12-04 实测通过；Version ID 以 Mint 侧 `wrangler deployments list` 为准 |
 
 后端已按「共享内核 + 领域模块」拆完，总 2958 行：
 
@@ -119,11 +119,11 @@ cd backend && npx wrangler deploy --minify
 5. ~~**后端 media 代理改动待重新部署**（commit `d203594`）~~ **已部署上线**（Version `e46e1755-2e95-4555-a594-d46052605577`）：
    - 改动内容：音乐 `search`/`pic`/`url` 改走 Worker 代理转发解析站 `gdstudio`（新增 `GET /api/music/pic`；`/api/music/url` 503 降码率重试一次；解析站挂了回退 iTunes 30 秒预览）；影视代理补 12s 超时与非 JSON 识别；前端 `music.html`/`common.js`/`video.html` 不再直连第三方解析站，`common.js` 版本号 bump 到 `20261204`。
    - 线上实测：音乐搜索（晴天）1.5s 返回 20 首、封面 200、mp3 直链 200；小说（西游记）正常；安全基线 6 条全过。
-6. **影视多源兜底改动待重新部署**（commit `729c436`，前端 Pages 无需改动）：
+6. ~~**影视多源兜底改动待重新部署**（commit `729c436`）~~ **已上线实测通过**（2026-12-04）：
    - 背景：原唯一上游 `api.apibdzy.com` 被 Cloudflare 人机挑战拦截（`ac=list` 403、`ac=videolist` 返回 `Just a moment...` HTML 挑战页），Worker 无法通过，搜索 12s 超时返回空。
-   - 改动：`modules/media.ts` 的 `/api/video/search` 改为多源顺序兜底 `http://subocaiji.com` → `https://ffzy5.tv` → 旧 `apibdzy.com`；新增 `parseVideoLine`/`normalizePlayUrl` 解析 `$$$` 多线路，选 m3u8 直链占比最高线路，规整成前端可解析的 `剧名$url#...` 串；单源超时 12s、非 JSON/空列表返回 null 交下一个源；全失败返回友好提示。
-   - **当前线上后端仍是旧版**：影视搜索仍 12s 超时空列表。需在 Linux `git pull --rebase` 拉到 `729c436`、`grep -n VIDEO_SOURCES backend/src/modules/media.ts` 确认新代码已拉下后，再 `npx wrangler deploy --minify`。
-   - 部署后回归：`curl -s --max-time 15 "https://api.kuhai.de5.net/api/video/search?keyword=战狼"` → 12s 内返回 `list`（含 `playUrl` 且为 `.m3u8` 直链），不挂起、不返回挑战页；再搜一部电视剧确认分集串按 `#` 拆分正常。
+   - 改动：`modules/media.ts` 的 `/api/video/search` 改为多源顺序兜底 `http://subocaiji.com` → `https://ffzy5.tv` → 旧 `apibdzy.com`；新增 `parseVideoLine`/`normalizePlayUrl` 解析 `$$$` 多线路，选 m3u8 直链占比最高线路，规整成前端可解析的 `剧名$url#...` 串；单源超时 12s、非 JSON/空列表返回 null 交下一个源；全失败返回友好提示；响应带 `source` 字段标明命中源。
+   - 线上实测：`/api/video/search?keyword=战狼` 2.34s 返回 18 条，命中源 `subocaiji.com`，`playUrl` 全为 `.m3u8` 直链；抽验《战狼 2015》清单 HTTP 200、`application/vnd.apple.mpegurl`；电视剧分集串按 `#` 拆分正常。音乐（晴天 20 首 / 封面 / mp3 直链 320）、小说（西游记 20 条）、安全基线 6 条回归全过。
+   - **遗留现象（非代码 bug）**：① 音乐上游 gdstudio/iTunes 间歇限流，个别关键词偶发空结果（重搜即恢复）；② 影视源站搜索排序把大量同名短剧/爽剧排在前面，正版影片靠后；③ Mint 上第二次 `wrangler deploy` 曾报 `auth token has expired ... Cloudflare auth server could not be reached`（判为代理/IPv6 网络问题，凭证未变），但线上响应已带新代码特征；下次部署前若再报鉴权错，先查代理连通性，必要时 `npx wrangler login` 重登。Version ID 未在回报中给出，可在 Mint 上 `npx wrangler deployments list` 核对。
 
 ## 六之二、文档地图
 
