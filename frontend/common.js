@@ -868,3 +868,210 @@ export function initMusicPlayer(opts = {}) {
   document.addEventListener('touchstart', tryAutoPlay);
   document.addEventListener('keydown', tryAutoPlay);
 }
+
+// ================================================================
+//  AI 情绪点歌 DJ（全站悬浮，挂在页面最下方，和小播放器同级）
+//  --------------------------------------------------------------
+//  为什么放 common.js：用户要求每个页面底部都能调出这个助手，
+//  而 common.js 是全站共用模块，挂这里才能做到「一处实现，全站生效」。
+//  播放策略：页面上有大播放器（音乐页）时交给它；有小播放器时写 music_now
+//  让小播放器播；两者都没有时用自带的 <audio>。
+// ================================================================
+export function initDjAssistant() {
+  if (document.getElementById('djAssist')) return;
+
+  const btn = document.createElement('button');
+  btn.id = 'djAssist';
+  btn.className = 'dj-assist-btn';
+  btn.type = 'button';
+  btn.title = 'AI 电台 DJ';
+  btn.textContent = '🎧';
+
+  const panel = document.createElement('section');
+  panel.className = 'dj-assist-panel';
+  panel.id = 'djAssistPanel';
+  panel.hidden = true;
+  panel.innerHTML = `
+    <header class="dj-assist-head">
+      <span>🎧 苦海电台 · AI DJ</span>
+      <button type="button" class="dj-assist-close" title="收起">✕</button>
+    </header>
+    <div class="dj-assist-body" id="djAssistBody">
+      <div class="dj-assist-msg bot">今天什么心情？说一句，我给你配一首。</div>
+    </div>
+    <div class="dj-assist-songs" id="djAssistSongs"></div>
+    <div class="dj-assist-foot">
+      <input id="djAssistInput" type="text" maxlength="120" placeholder="例如：今天加班好累" autocomplete="off" />
+      <button type="button" class="dj-assist-send" id="djAssistSend">发送</button>
+    </div>
+    <div class="dj-assist-quota" id="djAssistQuota"></div>`;
+
+  const audio = new Audio();
+  audio.preload = 'none';
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .dj-assist-btn { position: fixed; left: 22px; bottom: 22px; z-index: 100;
+      width: 52px; height: 52px; border-radius: 50%; cursor: pointer; font-size: 22px; line-height: 1;
+      border: 1px solid rgba(125,211,252,.35); color: #e8c37a;
+      background: linear-gradient(145deg,#1e3a8a,#0f2148);
+      box-shadow: 0 10px 26px rgba(8,20,45,.55);
+      transition: transform .18s ease, box-shadow .18s ease; }
+    .dj-assist-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(8,20,45,.7); }
+    .dj-assist-panel { position: fixed; left: 22px; bottom: 86px; z-index: 101;
+      width: min(360px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - 140px));
+      display: flex; flex-direction: column; border-radius: 16px; overflow: hidden;
+      background: linear-gradient(180deg, rgba(16,33,68,.98), rgba(10,21,44,.98));
+      border: 1px solid rgba(125,211,252,.22);
+      box-shadow: 0 24px 48px rgba(4,12,28,.68); backdrop-filter: blur(10px); }
+    .dj-assist-panel[hidden] { display: none; }
+    .dj-assist-head { display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-bottom: 1px solid rgba(125,211,252,.16);
+      background: rgba(30,58,138,.35); font-size: 13px; font-weight: 600; color: #e8c37a; }
+    .dj-assist-close { border: 0; background: transparent; color: #93a7c4; cursor: pointer;
+      font-size: 14px; padding: 2px 6px; border-radius: 6px; }
+    .dj-assist-close:hover { color: #fff; background: rgba(255,255,255,.08); }
+    .dj-assist-body { padding: 12px 14px; overflow-y: auto; flex: 1; min-height: 92px; }
+    .dj-assist-msg { font-size: 13.5px; line-height: 1.65; margin-bottom: 10px;
+      padding: 9px 12px; border-radius: 12px; max-width: 88%; word-break: break-word; }
+    .dj-assist-msg.bot { background: rgba(59,130,246,.16); color: #dbeafe; border: 1px solid rgba(59,130,246,.22); }
+    .dj-assist-msg.me { background: rgba(232,195,122,.14); color: #f5e7c8;
+      border: 1px solid rgba(232,195,122,.26); margin-left: auto; }
+    .dj-assist-msg.err { background: rgba(220,38,38,.16); color: #fecaca; border-color: rgba(220,38,38,.3); }
+    .dj-assist-songs { padding: 0 14px; }
+    .dj-assist-song { display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 8px 10px; margin-bottom: 8px; cursor: pointer; text-align: left;
+      background: rgba(255,255,255,.04); border: 1px solid rgba(125,211,252,.14);
+      border-radius: 10px; color: #e2e8f0; font-size: 13px; }
+    .dj-assist-song:hover { background: rgba(59,130,246,.18); border-color: rgba(125,211,252,.4); }
+    .dj-assist-song .pl { color: #7dd3fc; font-size: 12px; }
+    .dj-assist-song .meta { display: flex; flex-direction: column; min-width: 0; }
+    .dj-assist-song .nm { color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dj-assist-song .ar { color: #93a7c4; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dj-assist-empty { font-size: 12.5px; color: #93a7c4; padding: 4px 0 10px; }
+    .dj-assist-foot { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid rgba(125,211,252,.16); }
+    .dj-assist-foot input { flex: 1; min-width: 0; padding: 9px 12px; font-size: 13px;
+      background: rgba(8,18,38,.85); color: #e2e8f0; border: 1px solid rgba(125,211,252,.2);
+      border-radius: 10px; outline: none; }
+    .dj-assist-foot input:focus { border-color: rgba(125,211,252,.55); }
+    .dj-assist-send { padding: 9px 16px; font-size: 13px; cursor: pointer; border-radius: 10px; border: 0;
+      background: linear-gradient(135deg,#3b82f6,#1e3a8a); color: #fff; }
+    .dj-assist-send:disabled { opacity: .55; cursor: default; }
+    .dj-assist-quota { padding: 0 14px 10px; font-size: 11.5px; color: #6f84a3; text-align: right; }
+    @media (max-width: 720px) {
+      .dj-assist-btn { left: 14px; bottom: 14px; width: 46px; height: 46px; font-size: 19px; }
+      .dj-assist-panel { left: 10px; right: 10px; width: auto; bottom: 96px; max-height: 66vh; }
+    }`;
+  document.head.appendChild(style);
+  document.body.appendChild(btn);
+  document.body.appendChild(panel);
+
+  const body = panel.querySelector('#djAssistBody');
+  const songsBox = panel.querySelector('#djAssistSongs');
+  const input = panel.querySelector('#djAssistInput');
+  const send = panel.querySelector('#djAssistSend');
+  const quota = panel.querySelector('#djAssistQuota');
+  let busy = false;
+
+  const push = (text, who) => {
+    const div = document.createElement('div');
+    div.className = 'dj-assist-msg ' + who;
+    div.textContent = text;
+    body.appendChild(div);
+    body.scrollTop = body.scrollHeight;
+  };
+
+  const snap = (s) => ({
+    id: s.id || s.name, name: s.name || '', artist: s.artist || '',
+    artwork: s.artwork || '', preview: s.preview || '', urlId: s.urlId || '', source: s.source || '',
+  });
+
+  async function playSong(song) {
+    // 音乐页注册了 __djPlaySong（用大播放器），优先走它
+    if (typeof window.__djPlaySong === 'function') {
+      try { await window.__djPlaySong(song); return; } catch { /* 回落 */ }
+    }
+    const url = await resolveMusicUrl(song);
+    if (!url) { push('这首歌没有可用的播放地址', 'bot err'); return; }
+    if (document.getElementById('music-fab')) {
+      // 有小播放器：写共享状态让它播，避免两个 audio 同时出声
+      writeMusicNow({ src: 'dj', song: snap(song), url, playing: true, position: 0 });
+    } else {
+      audio.src = url;
+      audio.play().catch(() => push('浏览器拦了播放，点一下歌曲再试', 'bot err'));
+    }
+  }
+
+  function renderSongs(songs) {
+    if (!songs.length) { songsBox.innerHTML = '<div class="dj-assist-empty">没搜到合适的，换个说法试试</div>'; return; }
+    songsBox.innerHTML = songs.slice(0, 3).map((s, i) => `
+      <button class="dj-assist-song" type="button" data-i="${i}">
+        <span class="pl">▶</span>
+        <span class="meta">
+          <span class="nm">${escapeHtml(s.name || '未知歌曲')}</span>
+          <span class="ar">${escapeHtml(s.artist || '')}</span>
+        </span>
+      </button>`).join('');
+    songsBox.querySelectorAll('.dj-assist-song').forEach((el) => {
+      el.addEventListener('click', () => {
+        const s = songs[Number(el.dataset.i)];
+        if (s) playSong(s);
+      });
+    });
+  }
+
+  async function loadQuota() {
+    try {
+      const r = await fetch(API_BASE + '/api/ai/dj/usage');
+      const d = await r.json();
+      quota.textContent = `今日 AI 额度 ${d.used}/${d.limit}`;
+    } catch { quota.textContent = ''; }
+  }
+
+  async function ask() {
+    const mood = input.value.trim();
+    if (!mood || busy) return;
+    busy = true;
+    send.disabled = true;
+    push(mood, 'me');
+    input.value = '';
+    songsBox.innerHTML = '';
+    try {
+      const resp = await fetch(API_BASE + '/api/ai/dj', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ mood }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        push(data.message || 'DJ 暂时不在线，稍后再试', 'bot err');
+        if (data.limit) quota.textContent = `今日 AI 额度 ${data.used}/${data.limit}`;
+        return;
+      }
+      push(data.reply || '……', 'bot');
+      quota.textContent = `今日 AI 额度 ${data.used}/${data.limit}`;
+      if (data.keyword) {
+        const r2 = await fetch(API_BASE + '/api/music/search?keyword=' + encodeURIComponent(data.keyword));
+        const d2 = await r2.json().catch(() => ({}));
+        renderSongs(d2.songs || []);
+      }
+    } catch {
+      push('网络不太好，没连上电台', 'bot err');
+    } finally {
+      busy = false;
+      send.disabled = false;
+      input.focus();
+    }
+  }
+
+  btn.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) { input.focus(); loadQuota(); }
+  });
+  panel.querySelector('.dj-assist-close').addEventListener('click', () => { panel.hidden = true; });
+  send.addEventListener('click', ask);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') ask(); });
+}
+
+// 全站自动挂载：模块脚本本身是 defer 的，这里 body 已就绪
+initDjAssistant();
