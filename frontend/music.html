@@ -1584,20 +1584,27 @@ async function cuLoadCommu() {
 // 只有 oEmbed 核对过的那一条才带 sp 字段，其余走搜索页，链接永远不会失效。
 const CU_PLAYLIST = [
   { t: 'My Foolish Heart', a: 'Bill Evans Trio', al: 'Waltz for Debby', y: 1962,
+    q: 'My Foolish Heart',
     note: '1961 年 Village Vanguard 现场。听贝斯怎么在钢琴的缝里钻，Scott LaFaro 一走，这个三重奏就没了。' },
   { t: 'Waltz for Debby', a: 'Bill Evans Trio', al: 'Waltz for Debby', y: 1962,
+    q: 'Waltz for Debby Bill Evans',
     note: '同一场的同名曲，3/4 拍，慢到能听见每一次踏板。' },
   { t: 'Scenery', a: 'Ryo Fukui', al: 'Scenery', y: 1976,
+    q: 'Scenery Ryo Fukui',
     note: '福居良第一张专辑的同名曲。自学出身，触键偏硬，比封面看起来凶。' },
   { t: 'It Could Happen to You', a: 'Ryo Fukui', al: 'Scenery', y: 1976,
-    note: 'Scenery 里的标准曲，Jimmy Van Heusen 的调子，他弹得比原曲松弛得多。',
-    sp: '2fktrJuECcaRCgJuqwChL8' },
+    q: 'Ryo Fukui It Could Happen To You Scenery',
+    sp: '2fktrJuECcaRCgJuqwChL8',
+    note: 'Scenery 里的标准曲，Jimmy Van Heusen 的调子，他弹得比原曲松弛得多。' },
   { t: 'Early Summer', a: 'Ryo Fukui', al: 'Scenery', y: 1976,
+    q: 'Early Summer Ryo Fukui',
     note: 'Scenery 里最轻的一首，鼓刷铺底，夏天味道最重。' },
   { t: 'Choros das Águas', a: 'Ivan Lins', al: '', y: 0,
+    q: 'Choros das Aguas',
     note: '巴西 MPB。choros 本来是里约街头的器乐传统，用钢琴弹出来是另一回事。' },
   { t: 'Luv (sic.) pt.1', a: 'Nujabes', al: '', y: 0,
-    note: 'Nujabes 和 Shing02 那组六部曲的开头，鼓从爵士唱片里切出来，念白比旋律更抓人。' },
+    q: 'Nujabes Luv sic',
+    note: 'Nujabes 和 Shing02 那组六部曲的开头。站内曲库里这条只标到「Luv (Sic)」，没带 pt.1 编号，放出来若不是第一段就换 Spotify。' },
 ];
 
 var cuSeq = false;   // 是否在「顺序播放」里
@@ -1636,11 +1643,17 @@ function cuNorm(s) {
 }
 
 // 从搜索结果里挑最像的那一条；分数不够就认输，不硬塞一首错的
+function cuDigits(s) {
+  const m = String(s || '').match(/\d+/g);
+  return m ? m.map(Number) : [];
+}
+
 function cuPick(songs, t) {
   const want = cuNorm(t.t);
   const wantArtist = cuNorm(t.a);
   const wt = want.split(' ').filter(Boolean);
   const at = wantArtist.split(' ').filter(Boolean);
+  const wd = cuDigits(t.t);
   let best = null;
   let bestScore = -1;
   (songs || []).forEach((s) => {
@@ -1651,6 +1664,9 @@ function cuPick(songs, t) {
     else if (n.includes(want) || want.includes(n)) sc += 3;
     if (wt.length) sc += (wt.filter((w) => n.includes(w)).length / wt.length) * 3;
     if (at.length) sc += (at.filter((w) => ar.includes(w)).length / at.length) * 2;
+    // 编号必须对得上：想要 pt.1 就别放成 pt.2
+    const nd = cuDigits(s.name);
+    if (wd.length && nd.length && !nd.some((x) => wd.includes(x))) sc -= 4;
     if (sc > bestScore) { bestScore = sc; best = s; }
   });
   return bestScore >= 3 ? best : null;
@@ -1665,7 +1681,7 @@ async function cuPlPlayAt(i, auto) {
     el.classList.toggle('on', Number(el.dataset.i) === i);
   });
   try {
-    const resp = await fetch(`${resolveBaseUrl()}/api/music/search?keyword=${encodeURIComponent(t.t + ' ' + t.a)}`);
+    const resp = await fetch(`${resolveBaseUrl()}/api/music/search?keyword=${encodeURIComponent(t.q || (t.t + ' ' + t.a))}`);
     const d = await resp.json();
     const songs = (d?.songs || []).map((r) => ({
       id: r.id,
