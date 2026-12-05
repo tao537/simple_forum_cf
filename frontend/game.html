@@ -6,7 +6,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>娱乐游戏 · 二次元游戏分享站</title>
-<link rel="stylesheet" href="game.css?v=20261110">
+<link rel="stylesheet" href="game.css?v=20261206c">
 </head>
 <body>
 
@@ -94,6 +94,30 @@
         <span id="pageNow"></span>
         <button class="btn btn-ghost btn-sm" onclick="load(state.page+1)">下一页</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- 探索区：数据 / 最近分享者 / 随机翻一局
+     故意放在 #main 外面：它不参与后台「面板排布」，不会打乱 hero/快捷入口/精選/列表的顺序 -->
+<div class="container explore" id="explore">
+  <div class="exp-card">
+    <div class="exp-hd">📊 游戏站数据</div>
+    <div class="exp-stats">
+      <div><b id="exTotal">–</b><span>游戏总数</span></div>
+      <div><b id="exWeek">–</b><span>近 7 天新增</span></div>
+      <div><b id="exAuth">–</b><span>分享者</span></div>
+    </div>
+  </div>
+  <div class="exp-card">
+    <div class="exp-hd">👥 最近分享者</div>
+    <div class="exp-list" id="exAuthors"><div class="exp-empty">加载中…</div></div>
+  </div>
+  <div class="exp-card">
+    <div class="exp-hd">🎲 不知道玩什么</div>
+    <div class="exp-rand">
+      <p id="exRand">随机从站里翻一局，翻到哪个玩哪个。</p>
+      <button class="btn btn-primary" type="button" onclick="randomGame()">随机翻一局</button>
     </div>
   </div>
 </div>
@@ -645,6 +669,41 @@
     toast('已套用模板：' + t.name);
   };
   loadGameTemplates();
+
+  // ===== 探索区：站点数据 / 最近分享者 / 随机翻一局 =====
+  let exploreIds = [];
+  async function initExplore() {
+    try {
+      const d = await gameApi('/api/game/posts?page=1&size=50&sort=new');
+      const rows = d.rows || [];
+      exploreIds = rows.map((r) => r.id);
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('exTotal', Number(d.total) || rows.length);
+      const weekAgo = Date.now() - 7 * 86400000;
+      const week = rows.filter((r) => {
+        const t = Date.parse(String(r.created_at).replace(' ', 'T'));
+        return t && t >= weekAgo;
+      }).length;
+      set('exWeek', week);
+      const cnt = new Map();
+      rows.forEach((r) => { const n = r.author_name || '匿名'; cnt.set(n, (cnt.get(n) || 0) + 1); });
+      set('exAuth', cnt.size);
+      const top = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const box = document.getElementById('exAuthors');
+      box.innerHTML = top.length
+        ? top.map(([n, c]) => `<div class="exp-row"><span class="exp-name">${escapeHtml(n)}</span><span class="exp-cnt">${c} 个</span></div>`).join('')
+        : '<div class="exp-empty">还没有人分享</div>';
+    } catch (e) {
+      const box = document.getElementById('exAuthors');
+      if (box) box.innerHTML = '<div class="exp-empty">加载失败</div>';
+    }
+  }
+  window.randomGame = function () {
+    if (!exploreIds.length) { toast('还没有可翻的游戏', true); return; }
+    const id = exploreIds[Math.floor(Math.random() * exploreIds.length)];
+    location.href = '/game-post.html?id=' + encodeURIComponent(id);
+  };
+  initExplore();
 
   function renderPending() {
     document.getElementById('up-hint').textContent =

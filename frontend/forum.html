@@ -5,7 +5,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>苦海论坛</title>
-<link rel="stylesheet" href="forum.css?v=20261110">
+<link rel="stylesheet" href="forum.css?v=20261206c">
 </head>
 <body>
 
@@ -47,6 +47,9 @@
     <div class="section-title">⭐ 管理员精选 <span class="chip">编辑推荐</span></div>
     <div class="featured-scroll" id="featuredList"></div>
   </div>
+
+  <div class="forum-body">
+  <div class="forum-main">
 
   <div class="catbar" id="catbar">
     <button class="active" data-cat="" onclick="setCategory('')">全部</button>
@@ -96,6 +99,48 @@
       <button class="btn btn-ghost btn-sm" id="nextBtn" onclick="load(state.page+1)">下一页</button>
     </div>
   </div>
+
+  </div><!-- /forum-main -->
+
+  <aside class="forum-side">
+    <div class="side-card">
+      <div class="side-hd"><h3>🔥 热门帖子</h3><a href="javascript:setSort('hot')">更多</a></div>
+      <div class="side-hot" id="sideHot"><div class="side-skel"><i></i><i></i><i></i></div></div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-hd"><h3>📊 站点数据</h3><span class="side-live"><i></i>运行中</span></div>
+      <div class="side-stats">
+        <div><b id="stPosts">–</b><span>帖子</span></div>
+        <div><b id="stGames">–</b><span>游戏</span></div>
+        <div><b id="stBlogs">–</b><span>博客</span></div>
+        <div><b id="stUsers">–</b><span>活跃作者</span></div>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-hd"><h3>🏷 板块分类</h3></div>
+      <div class="side-chips" id="sideChips"></div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-hd"><h3>🧭 去别处逛</h3></div>
+      <div class="side-links">
+        <a href="/game.html"><span>◈</span>娱乐游戏<em>封面 / 资源</em></a>
+        <a href="/music.html"><span>🎵</span>音乐电台<em>点播 / 歌单</em></a>
+        <a href="/blog.html"><span>✍️</span>苦海博客<em>随笔 / 技术</em></a>
+        <a href="/novel.html"><span>📚</span>苦海书院<em>公版经典</em></a>
+        <a href="/tools.html"><span>⚡</span>工具箱<em>本地小工具</em></a>
+      </div>
+    </div>
+
+    <div class="side-card side-tip">
+      <div class="side-hd"><h3>💡 小提示</h3></div>
+      <p id="sideTip">发帖时套用模板可以一键填好标题和正文；搜索框支持即时联想。</p>
+    </div>
+  </aside>
+
+  </div><!-- /forum-body -->
 
   <footer class="site-footer" id="siteFooter" style="display:none"></footer>
 </div>
@@ -555,6 +600,43 @@
     if (e.target.id === 'overlay') closeModal();
   });
 
+  // ===== 侧栏：热门帖 / 站点数据 / 分类 =====
+  async function initSide() {
+    const hot = document.getElementById('sideHot');
+    const num = (v) => (Number(v) || 0).toLocaleString('zh-CN');
+    try {
+      const d = await api('/api/posts?page=1&size=5&sort=hot');
+      const rows = d.rows || [];
+      hot.innerHTML = rows.length ? rows.map((p, i) => `
+        <a class="sh-row" href="/post.html?id=${encodeURIComponent(p.id)}">
+          <span class="sh-rank${i < 3 ? ' hot' : ''}">${i + 1}</span>
+          <span class="sh-body">
+            <span class="sh-title">${escapeHtml(p.title || '无标题')}</span>
+            <span class="sh-meta">${p.category ? escapeHtml(p.category) + ' · ' : ''}${num(p.upvotes)} 赞 · ${num(p.views)} 阅</span>
+          </span>
+        </a>`).join('') : '<div class="side-empty">还没有帖子</div>';
+    } catch (e) {
+      hot.innerHTML = '<div class="side-empty">热门帖加载失败</div>';
+    }
+
+    const put = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = num(v); };
+    api('/api/posts?page=1&size=1').then(d => put('stPosts', d.total)).catch(() => {});
+    api('/api/game/posts?page=1&size=1').then(d => put('stGames', d.total)).catch(() => {});
+    api('/api/blogs?page=1&size=1').then(d => put('stBlogs', d.total)).catch(() => {});
+    api('/api/posts?page=1&size=20&sort=new').then(d => {
+      const set = new Set((d.rows || []).map(p => p.author_name || '匿名'));
+      put('stUsers', set.size);
+    }).catch(() => {});
+
+    try {
+      const d = await api('/api/site-content');
+      const box = document.getElementById('sideChips');
+      box.innerHTML = (d.categories || []).map(c =>
+        `<button class="side-chip" type="button" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+      box.querySelectorAll('.side-chip').forEach(b => { b.onclick = () => setCategory(b.dataset.cat); });
+    } catch (e) { /* 分类拿不到就留空 */ }
+  }
+
   // 首页分类标签跳转过来时带上 ?cat=壁纸，直接进对应分类
   const initCat = new URLSearchParams(location.search).get('cat');
   if (initCat) state.category = initCat;
@@ -563,6 +645,7 @@
   // 核心列表先加载；精选/站点文案延后 350ms，避免首屏请求同时挤占（代理弱网下更稳）
   load(1);
   setTimeout(() => { loadFeatured(); loadSiteContent(); }, 350);
+  setTimeout(initSide, 500);
 </script>
 </body>
 </html>
