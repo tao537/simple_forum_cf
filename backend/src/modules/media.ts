@@ -52,6 +52,79 @@ function mapGdRow(x: any) {
   };
 }
 
+// ---------------- 兜底源 A：Deezer（免 key，只给 30 秒试听直链） ----------------
+// 适用场景：解析站被限流时仍能搜到歌、能听 30 秒（猜歌名/试听足够），
+// 不适合当主播放器——完整音频需要 OAuth + DRM，拿不到。
+async function deezerSearch(keyword: string): Promise<any[]> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const resp = await fetch(
+      `https://api.deezer.com/search?q=${encodeURIComponent(keyword)}&limit=20`,
+      { headers: { 'User-Agent': GD_UA, Accept: 'application/json' }, signal: controller.signal }
+    );
+    if (!resp.ok) return [];
+    const data = (await resp.json()) as any;
+    return (data?.data || [])
+      .filter((t: any) => t?.title && t?.preview)
+      .map((t: any) => ({
+        id: 'dz' + t.id,
+        name: t.title_short || t.title,
+        artist: t.artist?.name || '',
+        album: t.album?.title || '',
+        artwork: t.album?.cover_medium || t.album?.cover || '',
+        picId: '',
+        urlId: String(t.id),
+        source: 'deezer',
+        preview: t.preview,
+        duration: Math.round(t.duration || 30),
+      }));
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ---------------- 兜底源 B：Audius（免 key，完整音频流，华语曲库很弱） ----------------
+// 只作为最后一道：欧美独立音乐为主，但直链稳定、完全合规、不会被 CF 共享 IP 牵连。
+const AUDIUS_APP = 'kuhai_radio';
+
+async function audiusSearch(keyword: string): Promise<any[]> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const resp = await fetch(
+      `https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(keyword)}&app_name=${AUDIUS_APP}&limit=20`,
+      { headers: { Accept: 'application/json' }, signal: controller.signal }
+    );
+    if (!resp.ok) return [];
+    const data = (await resp.json()) as any;
+    return (data?.data || [])
+      .filter((t: any) => t?.title && t?.id)
+      .map((t: any) => {
+        const art = t.artwork || {};
+        return {
+          id: 'au' + t.id,
+          name: t.title,
+          artist: t.user?.name || '',
+          album: t.album_backlink ? '' : '',
+          artwork: art['480x480'] || art['150x150'] || '',
+          picId: '',
+          urlId: String(t.id),
+          source: 'audius',
+          // 该地址 302 跳到音频节点，<audio> 可直接播，不需要再走 /api/music/url
+          preview: `https://api.audius.co/v1/tracks/${encodeURIComponent(t.id)}/stream?app_name=${AUDIUS_APP}`,
+          duration: Math.round(t.duration || 0),
+        };
+      });
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 routes.get('/api/music/search', async (c) => {
   const keyword = String(c.req.query('keyword') || '').trim();
   if (!keyword) return c.json({ songs: [] });
@@ -75,12 +148,26 @@ routes.get('/api/music/search', async (c) => {
     return c.json({ songs, source: 'netease' });
   }
 
-  // 2) 兜底：iTunes 30 秒预览（解析站不可用时仍能试听，preview 可直接播放）
+  // 2) 兜底 A：Deezer（免 key，30 秒试听直链）
+  const dz = await deezerSearch(keyword);
+  if (dz.length) {
+    try { await kv.put(cacheKey, JSON.stringify({ songs: dz, source: 'deezer' }), { expirationTtl: 1800 }); } catch { /* 忽略 */ }
+    return c.json({ songs: dz, source: 'deezer', note: '上游限流，当前为 Deezer 30 秒试听' });
+  }
+
+  // 3) 兜底 B：Audius（免 key，完整音频流）
+  const au = await audiusSearch(keyword);
+  if (au.length) {
+    try { await kv.put(cacheKey, JSON.stringify({ songs: au, source: 'audius' }), { expirationTtl: 1800 }); } catch { /* 忽略 */ }
+    return c.json({ songs: au, source: 'audius' });
+  }
+
+  // 4) 兜底 C：iTunes 30 秒预览（解析站不可用时仍能试听，preview 可直接播放）
   try {
     const resp = await fetch(
       `https://itunes.apple.com/search?term=${encodeURIComponent(keyword)}&media=music&limit=20`
     );
-    const data = await resp.json<any>();
+    const data = (await resp.json()) as any;
     const songs = (data?.results || []).map((item: any) => ({
       id: item.trackId,
       name: item.trackName,
@@ -115,6 +202,13 @@ routes.get('/api/music/url', async (c) => {
   const id = String(c.req.query('id') || '').trim();
   const source = String(c.req.query('source') || 'netease');
   if (!id) return c.json({ url: '' });
+
+  // Audius：直链可直接拼出来，不用打上游
+  if (source === 'audius') {
+    return c.json({ url: `https://api.audius.co/v1/tracks/${encodeURIComponent(id)}/stream?app_name=${AUDIUS_APP}` });
+  }
+  // Deezer：只有 30 秒 preview，前端搜索时已带 preview，这里拿不到不带 preview 时的直链
+  if (source === 'deezer') return c.json({ url: '' });
 
   // 解析站偶发 503，间隔后降码率重试一次
   let data = await gdstudioFetch({ types: 'url', source, id, br: '320' });
@@ -153,7 +247,7 @@ async function wsJson(c: any, params: Record<string, string>): Promise<any> {
       signal: controller.signal,
     });
     if (!resp.ok) throw new Error(`维基文库返回 ${resp.status}`);
-    const data = await resp.json<any>();
+    const data = (await resp.json()) as any;
     try {
       await c.env.IMG_KV.put(key, JSON.stringify(data), { expirationTtl: 86400 });
     } catch {
