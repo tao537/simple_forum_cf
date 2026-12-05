@@ -125,6 +125,88 @@ async function audiusSearch(keyword: string): Promise<any[]> {
   }
 }
 
+// ---------------- 兜底源 A：酷我（中文曲库完整，直链是整首 MP3） ----------------
+// 解析站被限流后，华语歌在 Deezer 几乎搜不到、Audius 只有翻唱，
+// 酷我搜索 + antiserver 转链能直接拿到完整 mp3，作为第一顺位兜底。
+const KUWO_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
+
+function kuwoText(s: any): string {
+  return String(s || '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/<[^>]+>/g, '')
+    .trim();
+}
+
+async function kuwoSearch(keyword: string): Promise<any[]> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const url =
+      `https://search.kuwo.cn/r.s?all=${encodeURIComponent(keyword)}` +
+      '&ft=music&itemset=web_2013&client=kt&pn=0&rn=20&rformat=json&encoding=utf8';
+    const resp = await fetch(url, {
+      headers: { 'User-Agent': KUWO_UA, Accept: '*/*' },
+      signal: controller.signal,
+    });
+    if (!resp.ok) return [];
+    const text = await resp.text();
+    // 上游返回的是单引号伪 JSON，先转双引号再解析
+    let data: any = null;
+    try {
+      data = JSON.parse(text.replace(/'/g, '"'));
+    } catch {
+      return [];
+    }
+    return (data?.abslist || [])
+      .filter((t: any) => t?.SONGNAME && (t?.MUSICRID || t?.DC_TARGETID))
+      // 原曲优先：DJ 版 / 伴奏 / KTV / 翻唱 / 铃声 排到后面，避免第一首就是混音
+      .sort((a: any, b: any) => {
+        const bad = (x: any) => (/DJ|dj版|伴奏|KTV|翻唱|remix|Remix|混音|铃声|片段|Live|live/.test(String(x.SONGNAME || '')) ? 1 : 0);
+        return bad(a) - bad(b);
+      })
+      .map((t: any) => {
+        const rid = String(t.MUSICRID || 'MUSIC_' + t.DC_TARGETID).replace(/^MUSIC_/, '');
+        const pic = String(t.web_albumpic_short || '');
+        return {
+          id: 'kw' + rid,
+          name: kuwoText(t.SONGNAME),
+          artist: kuwoText(t.ARTIST),
+          album: kuwoText(t.ALBUM),
+          artwork: pic ? (pic.startsWith('http') ? pic : 'https://img1.kuwo.cn/star/albumcover/' + pic.replace(/^\//, '')) : '',
+          picId: '',
+          urlId: rid,
+          source: 'kuwo',
+          duration: Math.round(Number(t.DURATION) || 0),
+        };
+      });
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** 酷我 rid → 整首 mp3 直链（antiserver 返回纯文本 URL） */
+async function kuwoUrl(rid: string): Promise<string> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const resp = await fetch(
+      `https://antiserver.kuwo.cn/anti.s?type=convert_url&format=mp3&response=url&rid=MUSIC_${encodeURIComponent(rid)}`,
+      { headers: { 'User-Agent': KUWO_UA }, signal: controller.signal }
+    );
+    if (!resp.ok) return '';
+    const text = (await resp.text()).trim();
+    return /^https?:\/\//i.test(text) ? text : '';
+  } catch {
+    return '';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 routes.get('/api/music/search', async (c) => {
   const keyword = String(c.req.query('keyword') || '').trim();
   if (!keyword) return c.json({ songs: [] });
@@ -148,7 +230,14 @@ routes.get('/api/music/search', async (c) => {
     return c.json({ songs, source: 'netease' });
   }
 
-  // 2) 兜底 A：Deezer（免 key，30 秒试听直链）
+  // 2) 兜底 A：酷我（华语曲库完整，直链整首 MP3）
+  const kwRows = await kuwoSearch(keyword);
+  if (kwRows.length) {
+    try { await kv.put(cacheKey, JSON.stringify({ songs: kwRows, source: 'kuwo' }), { expirationTtl: 1800 }); } catch { /* 忽略 */ }
+    return c.json({ songs: kwRows, source: 'kuwo', note: '解析站限流，已切到酷我音源' });
+  }
+
+  // 3) 兜底 B：Deezer（免 key，30 秒试听直链）
   const dz = await deezerSearch(keyword);
   if (dz.length) {
     try { await kv.put(cacheKey, JSON.stringify({ songs: dz, source: 'deezer' }), { expirationTtl: 1800 }); } catch { /* 忽略 */ }
@@ -209,6 +298,11 @@ routes.get('/api/music/url', async (c) => {
   }
   // Deezer：只有 30 秒 preview，前端搜索时已带 preview，这里拿不到不带 preview 时的直链
   if (source === 'deezer') return c.json({ url: '' });
+  // 酷我：rid 换整首直链
+  if (source === 'kuwo') {
+    const u = await kuwoUrl(id);
+    return c.json({ url: u });
+  }
 
   // 解析站偶发 503，间隔后降码率重试一次
   let data = await gdstudioFetch({ types: 'url', source, id, br: '320' });

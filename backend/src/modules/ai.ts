@@ -140,6 +140,7 @@ routes.post('/api/ai/dj', async (c) => {
   let reply = '';
   let keyword = '';
   let degraded = false;
+  let degradedReason = '';
 
   try {
     const ai = (c.env as any).AI;
@@ -166,6 +167,8 @@ routes.post('/api/ai/dj', async (c) => {
     reply = fb.reply;
     keyword = fb.keyword;
     degraded = true;
+    // 只回传简短原因，便于线上排查（额度/绑定/模型名问题一眼看出）
+    degradedReason = String(e?.message || e || 'unknown').slice(0, 160);
   }
 
   let used = 0;
@@ -179,6 +182,7 @@ routes.post('/api/ai/dj', async (c) => {
     reply,
     keyword,
     degraded,
+    degraded_reason: degraded ? degradedReason : undefined,
     used,
     limit: DAILY_LIMIT,
     remain: Math.max(0, DAILY_LIMIT - used),
