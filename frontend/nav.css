@@ -483,3 +483,5 @@ nav .inner {
 .nv-lock-ghost:hover { color: #e9f1ff; border-color: rgba(147, 197, 253, .5); }
 .nv-lock-go { color: #08172c; font-weight: 600; border: 0; background: linear-gradient(120deg, #e8c37a, #7dd3fc); }
 .nv-lock-go:disabled { opacity: .6; cursor: default; }
+/* 加密卡片用 button 承载，去掉浏览器默认边框与字体 */
+button.nv-share-go { width: 100%; border: 0; cursor: pointer; font-family: inherit; }
