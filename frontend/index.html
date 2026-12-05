@@ -288,8 +288,9 @@ async function initStats() {
 async function initPosts() {
   const box = $('postList');
   try {
-    const d = await getJson('/api/posts?page=1&size=6&sort=new');
-    const rows = d.rows || [];
+    const d = await getJson('/api/posts?page=1&size=12&sort=new');
+    // 导航「开放网站资源共享」的条目也存成帖子，但不算论坛内容，首页最新帖子里剔掉
+    const rows = (d.rows || []).filter((p) => String(p.category || '') !== '资源共享').slice(0, 6);
     if (!rows.length) {
       box.innerHTML = '<div class="empty">还没有帖子，<a href="/forum.html">去发第一帖</a></div>';
       return;

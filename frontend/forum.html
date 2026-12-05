@@ -197,6 +197,20 @@
   const state = { page: 1, size: 10, keyword: '', total: 0, sort: 'new', category: '' };
   let pendingImages = [];
 
+  // 导航页「开放网站资源共享」的条目也存成帖子（分类固定为它），
+  // 但它们只属于导航那个板块，论坛列表 / 精选 / 侧栏 / 统计都不该出现。
+  const SHARE_CAT = '资源共享';
+  const isShare = (p) => String((p && p.category) || '') === SHARE_CAT;
+  let shareTotalP = null;
+  function shareTotal() {
+    if (!shareTotalP) {
+      shareTotalP = api(`/api/posts?category=${encodeURIComponent(SHARE_CAT)}&size=1`)
+        .then((d) => Number(d.total) || 0)
+        .catch(() => 0);
+    }
+    return shareTotalP;
+  }
+
   // 启动动态背景 + 背景音乐
   initAnimatedBackground();
   initMusicPlayer({
@@ -269,14 +283,16 @@
       }
 
       const cats = Array.isArray(data.categories) ? data.categories.filter(Boolean) : [];
-      if (cats.length) {
+      // 资源共享是导航板块专用的分类，不放进论坛分类栏和发帖下拉
+      const forumCats = cats.filter((c) => String(c) !== SHARE_CAT);
+      if (forumCats.length) {
         const catbar = document.getElementById('catbar');
         const active = state.category;
         catbar.innerHTML = `<button class="${active ? '' : 'active'}" data-cat="" onclick="setCategory('')">全部</button>` +
-          cats.map((n) => `<button data-cat="${escapeHtml(n)}" class="${active === n ? 'active' : ''}" onclick="setCategory('${escapeHtml(n)}')">${escapeHtml(n)}</button>`).join('');
+          forumCats.map((n) => `<button data-cat="${escapeHtml(n)}" class="${active === n ? 'active' : ''}" onclick="setCategory('${escapeHtml(n)}')">${escapeHtml(n)}</button>`).join('');
         const sel = document.getElementById('f-category');
         sel.innerHTML = '<option value="">选择分类（可选）</option>' +
-          cats.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+          forumCats.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
       }
     } catch { /* 保留默认文案与分类 */ }
   }
@@ -326,10 +342,11 @@
   async function loadFeatured() {
     try {
       const data = await api(`${API}/featured`);
+      const feats = (data.rows || []).filter((p) => !isShare(p));
       const box = document.getElementById('featuredSection');
-      if (!data.rows?.length) { box.style.display = 'none'; return; }
+      if (!feats.length) { box.style.display = 'none'; return; }
       box.style.display = '';
-      document.getElementById('featuredList').innerHTML = data.rows.map(p => `
+      document.getElementById('featuredList').innerHTML = feats.map(p => `
         <div class="fcard" onclick="location.href='/post.html?id=${p.id}'">
           <div class="ft"><span class="star-badge">⭐ 精选</span>${escapeHtml(p.title)}</div>
           <div class="fs">${escapeHtml(p.summary || '')}</div>
@@ -354,8 +371,12 @@
     if (state.category) qs.set('category', state.category);
     try {
       const data = await api(`${API}?${qs}`);
-      state.total = data.total;
-      render(data.rows);
+      // 资源共享的帖子只在导航板块露出，这里一律过滤
+      const rows = (data.rows || []).filter((p) => !isShare(p));
+      state.total = state.category
+        ? Math.max(rows.length, data.total)
+        : Math.max(0, data.total - (await shareTotal()));
+      render(rows);
       renderPager();
       refreshUnread();
     } catch (e) {
@@ -605,8 +626,8 @@
     const hot = document.getElementById('sideHot');
     const num = (v) => (Number(v) || 0).toLocaleString('zh-CN');
     try {
-      const d = await api('/api/posts?page=1&size=5&sort=hot');
-      const rows = d.rows || [];
+      const d = await api('/api/posts?page=1&size=8&sort=hot');
+      const rows = (d.rows || []).filter((p) => !isShare(p)).slice(0, 5);
       hot.innerHTML = rows.length ? rows.map((p, i) => `
         <a class="sh-row" href="/post.html?id=${encodeURIComponent(p.id)}">
           <span class="sh-rank${i < 3 ? ' hot' : ''}">${i + 1}</span>
@@ -620,7 +641,7 @@
     }
 
     const put = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = num(v); };
-    api('/api/posts?page=1&size=1').then(d => put('stPosts', d.total)).catch(() => {});
+    api('/api/posts?page=1&size=1').then(async (d) => put('stPosts', Math.max(0, d.total - (await shareTotal())))).catch(() => {});
     api('/api/game/posts?page=1&size=1').then(d => put('stGames', d.total)).catch(() => {});
     api('/api/blogs?page=1&size=1').then(d => put('stBlogs', d.total)).catch(() => {});
     api('/api/posts?page=1&size=20&sort=new').then(d => {
@@ -631,8 +652,9 @@
     try {
       const d = await api('/api/site-content');
       const box = document.getElementById('sideChips');
-      box.innerHTML = (d.categories || []).map(c =>
-        `<button class="side-chip" type="button" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+      box.innerHTML = (d.categories || [])
+        .filter((c) => String(c) !== SHARE_CAT)
+        .map(c => `<button class="side-chip" type="button" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
       box.querySelectorAll('.side-chip').forEach(b => { b.onclick = () => setCategory(b.dataset.cat); });
     } catch (e) { /* 分类拿不到就留空 */ }
   }
