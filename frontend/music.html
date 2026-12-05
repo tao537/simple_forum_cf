@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>苦海音乐</title>
-<link rel="stylesheet" href="music.css?v=20261207d">
+<link rel="stylesheet" href="music.css?v=20261207e">
 </head>
 <body>
 <div class="container">
@@ -261,6 +261,38 @@
           <div class="cu-num"><b id="cuTags">0</b><span>种情绪</span></div>
         </div>
       </header>
+
+      <!-- 编辑精选：Spotify 歌单「爵士乐」
+           曲目 ID 取自官方内嵌页（open.spotify.com/embed/playlist/…）的 trackList，
+           不是猜的，每条「Spotify ↗」都直连这一首；站内试听另走酷我。 -->
+      <section class="cu-sp" id="cuSp">
+        <header class="cu-sp-head">
+          <div class="cu-sp-cover">
+            <span class="cu-sp-ph">爵</span>
+            <img id="cuSpCover" alt="" loading="lazy" referrerpolicy="no-referrer"
+                 onload="this.classList.add('ok')" onerror="this.remove()" />
+          </div>
+          <div class="cu-sp-info">
+            <span class="cu-sp-kicker"><i></i>SPOTIFY · 编辑精选</span>
+            <h3>爵士乐</h3>
+            <p>Tao 的 13 首歌单。东京事变一句黄昏开场，Nujabes 的 Luv(sic) 从 pt2 一路串到 pt5，最后落在 Bill Evans 的现场。</p>
+            <div class="cu-sp-meta"><span id="cuSpState">13 首 · 62:18 · 未播放</span></div>
+          </div>
+          <div class="cu-sp-acts">
+            <button class="cu-btn sp" id="cuSpPlay" type="button">▶ 顺序播放</button>
+            <button class="cu-btn ghost" id="cuSpEmbedBtn" type="button">▦ 内嵌整张</button>
+            <button class="cu-btn ghost" id="cuSpStop" type="button">■ 停</button>
+            <a class="cu-btn ghost" href="https://open.spotify.com/playlist/6p09dgDfNiN7vH1lWrhXLV" target="_blank" rel="noopener">Spotify ↗</a>
+          </div>
+        </header>
+        <div class="cu-sp-frame" id="cuSpFrame" hidden></div>
+        <ol class="cu-tracks cu-sp-tracks" id="cuSpTracks"></ol>
+        <p class="cu-sp-tip">
+          曲目 ID 来自 Spotify 官方内嵌页，所以每一行都能点开那首歌本身，不是搜索页。
+          顺序播放走站内的酷我解析，国内能放；连不上 Spotify 时内嵌会是黑的，点「Spotify ↗」用客户端听。
+          第 6、7 条在歌单里是同一首 Choro Das Aguas，原样保留，顺序播放会连放两遍。
+        </p>
+      </section>
 
       <!-- 摘歌单：粘贴 Spotify 链接就地内嵌，不上传、不改动别人的歌单 -->
       <div class="cu-embed">
@@ -899,6 +931,7 @@ document.getElementById('progressBar').addEventListener('click', (e) => {
 audio.addEventListener('ended', () => {
   console.log('[音乐模块] 播放结束，自动下一首');
   // 精选歌单在顺序播放时自己接下一首，别让本地歌单也插一脚
+  if (cuSpSeq) { cuSpNext(); return; }
   if (cuSeq) { cuPlNext(); return; }
   if (playlist.length) nextSong();
 });
@@ -1719,6 +1752,7 @@ function cuPlBindOnce() {
   cuPlRender();
   document.getElementById('cuPlPlay').addEventListener('click', () => {
     cuSeq = true;
+    cuSpSeq = false;               // 两个歌单不抢续播
     cuPlPlayAt(0, true);
   });
   document.getElementById('cuPlStop').addEventListener('click', () => {
@@ -1741,6 +1775,140 @@ function cuPlBindOnce() {
       cuLoad(b.dataset.sp);
     });
   }
+}
+
+// ==================== 编辑精选：Spotify 歌单「爵士乐」 ====================
+// 曲目 ID 来自 open.spotify.com/embed/playlist/6p09dgDfNiN7vH1lWrhXLV 的 trackList，
+// 官方数据，不是猜的；q 是站内酷我实测能命中的搜索词。
+const CU_SP = {
+  id: '6p09dgDfNiN7vH1lWrhXLV',
+  name: '爵士乐',
+  owner: 'Tao',
+  cover: 'https://mosaic.scdn.co/640/ab67616d00001e0228e6909795cc2c798fc9e1daab67616d00001e02386591bf95523466b29dade3ab67616d00001e024e336747444f9101b01b3f6bab67616d00001e02c9440d077157c91f30a58fb7',
+  tracks: [
+    { t: '黄昏泣き', a: 'Tokyo Incidents', d: '3:28', sp: '17OAQmU919MnDrmb8nDv7U', q: '黄昏泣き' },
+    { t: 'Luv (sic) pt2', a: 'Nujabes / Shing02', d: '4:35', sp: '0TQNxWHjajqnWAhvEt2xf6', q: 'Nujabes Luv sic pt2' },
+    { t: 'Luv (sic.) pt3', a: 'Nujabes / Shing02', d: '5:38', sp: '4uKHcHM23YxcZQcixLxjWZ', q: 'Luv sic pt3 Shing02' },
+    { t: 'Luv (sic) pt4', a: 'Nujabes / Shing02', d: '5:12', sp: '3LVcO0ptg4uIW5xCnxCs0Y', q: 'Nujabes Luv sic pt4' },
+    { t: 'Luv (sic) pt5', a: 'Nujabes / Shing02', d: '5:50', sp: '25yJoObJcet7h6fpLRmCPH', q: 'Nujabes Part 5 Shing02' },
+    { t: 'Choro Das Aguas', a: 'Ivan Lins', d: '2:39', sp: '3uhIYRwbQkZp3hzC9Fluh3', q: 'Choros das Aguas' },
+    { t: 'Choro Das Aguas', a: 'Ivan Lins', d: '2:39', sp: '3uhIYRwbQkZp3hzC9Fluh3', q: 'Choros das Aguas' },
+    { t: 'Early Summer (Remastered 2025)', a: 'Ryo Fukui', d: '10:44', sp: '2xzrgKFxv7uoqLwWYNUnVd', q: 'Early Summer Ryo Fukui' },
+    { t: 'It Could Happen To You', a: 'Ryo Fukui', d: '4:17', sp: '2fktrJuECcaRCgJuqwChL8', q: 'Ryo Fukui It Could Happen To You Scenery' },
+    { t: 'Scenery (Remastered 2025)', a: 'Ryo Fukui', d: '5:29', sp: '2LCTHWATy1yzWjdsuRFwdc', q: 'Scenery Ryo Fukui' },
+    { t: 'Scenery', a: 'Ryo Fukui', d: '5:32', sp: '2Uk4xYpKI1WIOtWqS6fs62', q: 'Scenery Ryo Fukui' },
+    { t: 'Waltz For Debby', a: 'Bill Evans', d: '1:18', sp: '7bMrdOiYdHjz5dplqSxj8r', q: 'Waltz for Debby Bill Evans' },
+    { t: 'My Foolish Heart', a: 'Bill Evans Trio', d: '4:57', sp: '6yKkA8HzwWTZ5taIMaG4Nm', q: 'My Foolish Heart' },
+  ],
+};
+
+var cuSpSeq = false;
+var cuSpAt = -1;
+let cuSpBound = false;
+
+function cuSpState(txt) {
+  const el = document.getElementById('cuSpState');
+  if (el) el.textContent = txt;
+}
+
+function cuSpRender() {
+  const box = document.getElementById('cuSpTracks');
+  if (!box) return;
+  box.innerHTML = CU_SP.tracks.map((t, i) => `
+    <li class="cu-tr cu-sp-tr" data-i="${i}">
+      <span class="cu-tr-no">${String(i + 1).padStart(2, '0')}</span>
+      <div class="cu-tr-main">
+        <div class="cu-tr-title">${cuEsc(t.t)}</div>
+        <div class="cu-tr-sub"><span>${cuEsc(t.a.split(' / ').join(' · '))}</span><span class="cu-sp-dur">${cuEsc(t.d)}</span></div>
+      </div>
+      <div class="cu-tr-acts">
+        <button class="cu-btn" type="button" data-act="sp-play" data-i="${i}">▶ 试听</button>
+        <a class="cu-btn ghost" href="https://open.spotify.com/track/${t.sp}" target="_blank" rel="noopener">Spotify ↗</a>
+      </div>
+    </li>`).join('');
+}
+
+async function cuSpPlayAt(i, auto) {
+  const t = CU_SP.tracks[i];
+  if (!t) return;
+  cuSpAt = i;
+  const no = String(i + 1).padStart(2, '0');
+  const all = CU_SP.tracks.length;
+  cuSpState(`正在检索 ${no}/${all} · ${t.t}…`);
+  document.querySelectorAll('#cuSpTracks .cu-tr').forEach((el) => {
+    el.classList.toggle('on', Number(el.dataset.i) === i);
+  });
+  try {
+    const resp = await fetch(`${resolveBaseUrl()}/api/music/search?keyword=${encodeURIComponent(t.q || (t.t + ' ' + t.a))}`);
+    const d = await resp.json();
+    const songs = (d?.songs || []).map((r) => ({
+      id: r.id,
+      name: r.name || '未知歌曲',
+      artist: r.artist || '未知歌手',
+      album: r.album || '',
+      artwork: r.artwork || '',
+      preview: r.preview || '',
+      picId: r.picId || '',
+      urlId: r.urlId || r.id,
+      source: r.source || 'netease',
+      duration: r.duration || 0,
+    }));
+    window._searchResults = songs;
+    const pick = cuPick(songs, t);
+    if (!pick) {
+      cuSpState(`站内没搜到 ${no}/${all} · ${t.t}，去 Spotify 听`);
+      if (auto) setTimeout(() => { if (cuSpSeq) cuSpNext(); }, 1500);
+      return;
+    }
+    cuSpState(`播放中 ${no}/${all} · ${pick.name} — ${pick.artist}`);
+    playSong(pick);
+  } catch (e) {
+    cuSpState(`第 ${no} 首搜索失败，跳过`);
+    if (auto) setTimeout(() => { if (cuSpSeq) cuSpNext(); }, 1600);
+  }
+}
+
+function cuSpNext() {
+  if (!CU_SP.tracks.length) return;
+  cuSpPlayAt((cuSpAt + 1) % CU_SP.tracks.length, true);
+}
+
+function cuSpBindOnce() {
+  if (cuSpBound) return;
+  cuSpBound = true;
+  cuSpRender();
+
+  const cov = document.getElementById('cuSpCover');
+  if (cov) cov.src = CU_SP.cover;
+
+  document.getElementById('cuSpPlay').addEventListener('click', () => {
+    cuSpSeq = true;
+    cuSeq = false;                 // 两个歌单不抢续播
+    cuSpPlayAt(0, true);
+  });
+  document.getElementById('cuSpStop').addEventListener('click', () => {
+    cuSpSeq = false;
+    try { audio.pause(); } catch { /* 忽略 */ }
+    cuSpState(`已停止 · ${CU_SP.tracks.length} 首`);
+  });
+  document.getElementById('cuSpTracks').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act="sp-play"]');
+    if (!b) return;
+    cuSpSeq = false;
+    cuSpPlayAt(Number(b.dataset.i), false);
+  });
+  document.getElementById('cuSpEmbedBtn').addEventListener('click', () => {
+    const frame = document.getElementById('cuSpFrame');
+    const btn = document.getElementById('cuSpEmbedBtn');
+    if (frame.hidden) {
+      if (!frame.dataset.built) { frame.innerHTML = cuEmbedHtml({ type: 'playlist', id: CU_SP.id }); frame.dataset.built = '1'; }
+      frame.hidden = false;
+      btn.textContent = '▲ 收起内嵌';
+    } else {
+      frame.hidden = true;
+      btn.textContent = '▦ 内嵌整张';
+    }
+  });
 }
 
 function cuInitOnce() {
@@ -1808,6 +1976,7 @@ function cuInitOnce() {
   if (!document.getElementById('cuCommuList').children.length) cuLoadCommu();
   // 歌单只绑一次；渲染在函数内部做，切回来也不会重绑
   if (!document.getElementById('cuTracks').children.length) cuPlBindOnce();
+  cuSpBindOnce();
 }
 
 // ==================== 右侧栏：正在播 / 最近搜索 / 歌单速览 ====================

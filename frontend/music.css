@@ -1392,3 +1392,63 @@ body::after {
   .cu-tr-acts { width: 100%; padding-left: 34px; }
   .cu-tr-acts .cu-btn { flex: 1; }
 }
+/* ================================================================
+   优质鉴赏 · 编辑精选（Spotify 歌单「爵士乐」）
+   #1ed760 是 Spotify 品牌色，只在这个区块用，和全站深蓝/金区分开。
+   ================================================================ */
+.cu-sp {
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  background: linear-gradient(168deg, rgba(14, 42, 30, .55), rgba(8, 17, 30, .95) 58%);
+  border: 1px solid rgba(30, 215, 96, .18);
+  box-shadow: 0 18px 44px rgba(2, 8, 20, .42);
+}
+.cu-sp-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-bottom: 1px solid rgba(30, 215, 96, .12);
+  background:
+    radial-gradient(420px 170px at 82% -40%, rgba(30, 215, 96, .18), transparent 70%),
+    rgba(30, 215, 96, .03);
+}
+.cu-sp-cover {
+  position: relative;
+  flex: none;
+  width: 76px; height: 76px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 32% 26%, #1f7a4d, #08160f 72%);
+  box-shadow: 0 10px 24px rgba(2, 8, 20, .55), inset 0 0 0 1px rgba(30, 215, 96, .3);
+}
+.cu-sp-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s ease; }
+.cu-sp-cover img.ok { opacity: 1; }
+.cu-sp-ph { font-size: 27px; font-weight: 700; color: #8ef0b7; letter-spacing: .04em; }
+.cu-sp-info { flex: 1; min-width: 0; }
+.cu-sp-kicker { display: inline-flex; align-items: center; gap: 7px; font-size: 10px; letter-spacing: .22em; color: #1ed760; }
+.cu-sp-kicker i { width: 6px; height: 6px; border-radius: 50%; background: #1ed760; box-shadow: 0 0 9px rgba(30, 215, 96, .9); }
+.cu-sp-info h3 { margin: 4px 0 3px; font-size: 19px; letter-spacing: .05em; color: #eef4ff; }
+.cu-sp-info p { font-size: 12px; line-height: 1.68; color: #93b0a2; max-width: 62ch; }
+.cu-sp-meta { margin-top: 7px; font-size: 11px; color: #6ee79b; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.cu-sp-acts { flex: none; display: flex; flex-direction: column; gap: 7px; min-width: 130px; }
+.cu-sp-acts .cu-btn { justify-content: center; text-align: center; }
+.cu-btn.sp { background: linear-gradient(120deg, #1ed760, #35e57a); color: #04170c; font-weight: 700; border-color: transparent; }
+.cu-btn.sp:hover { filter: brightness(1.06); }
+.cu-sp-frame { padding: 14px 18px 0; }
+.cu-sp-tracks { padding: 0; }
+.cu-sp-tr { align-items: center; }
+.cu-sp-tr .cu-tr-sub { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.cu-sp-dur { flex: none; color: #52657a; font-variant-numeric: tabular-nums; }
+.cu-sp-tr.on { background: linear-gradient(90deg, rgba(30, 215, 96, .14), rgba(30, 215, 96, 0) 72%); box-shadow: inset 3px 0 0 #1ed760; }
+.cu-sp-tr.on .cu-tr-no, .cu-sp-tr.on .cu-tr-title { color: #6ee79b; }
+.cu-sp-tip { padding: 12px 18px 15px; font-size: 11px; line-height: 1.8; color: #64748b; border-top: 1px dashed rgba(30, 215, 96, .14); }
+
+@media (max-width: 700px) {
+  .cu-sp-head { flex-wrap: wrap; }
+  .cu-sp-acts { width: 100%; flex-direction: row; flex-wrap: wrap; }
+  .cu-sp-acts .cu-btn { flex: 1 1 auto; }
+  .cu-sp-tr .cu-tr-sub { flex-wrap: wrap; gap: 4px 12px; }
+}
