@@ -399,11 +399,13 @@ export function renderNav(elId = 'navRight', opts = {}) {
   const cross = opts.site === 'game'
     ? `<a class="link" href="/forum.html">⌬ 苦海</a>`
     : `<a class="link" href="/game.html">◈ 娱乐</a>`;
+  // 站内导航页（本站入口 + 常用站点索引），所有带顶栏的页面都能一键到
+  const navEntry = `<a class="link" href="/nav.html">🧭 导航</a>`;
 
   const box = document.getElementById(elId);
   if (!auth.isLoggedIn()) {
     const here = encodeURIComponent(location.pathname + location.search);
-    box.innerHTML = `${cross}<a class="link" href="/login.html?redirect=${here}">登录 / 注册</a>`;
+    box.innerHTML = `${cross}${navEntry}<a class="link" href="/login.html?redirect=${here}">登录 / 注册</a>`;
     return;
   }
   const u = auth.getUser();
@@ -416,6 +418,7 @@ export function renderNav(elId = 'navRight', opts = {}) {
     ? `<a class="link" href="/admin.html">⚙️ 管理</a>` : '';
   box.innerHTML = `
     ${cross}
+    ${navEntry}
     ${bell}
     ${admin}
     <a class="user-chip" href="/user.html?id=${u.id}">

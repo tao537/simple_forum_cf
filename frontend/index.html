@@ -21,6 +21,7 @@
       <a href="/music.html">音乐</a>
       <a href="/tools.html">工具</a>
       <a href="/blog.html">博客</a>
+      <a href="/nav.html">导航</a>
     </nav>
     <span class="year" id="clockText">丙午年 · 秋</span>
   </div>
@@ -203,7 +204,7 @@
 </div>
 
 <script type="module">
-import { API_BASE, escapeHtml, parseImages, readMusicNow, onMusicNow } from './common.js?v=20261205d';
+import { API_BASE, escapeHtml, parseImages, readMusicNow, onMusicNow } from './common.js?v=20261207a';
 
 const $ = (id) => document.getElementById(id);
 const getJson = (p) => fetch(API_BASE + p, { cache: 'no-store' }).then((r) => {

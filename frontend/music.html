@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>苦海音乐</title>
-<link rel="stylesheet" href="music.css?v=20261207a">
+<link rel="stylesheet" href="music.css?v=20261207b">
 </head>
 <body>
 <div class="container">
@@ -23,6 +23,7 @@
     <button class="mz-tab" data-view="rank" type="button">🔥 今日榜单</button>
     <button class="mz-tab" data-view="guess" type="button">🎮 猜歌名</button>
     <button class="mz-tab" data-view="spotify" type="button">🎧 歌单广场</button>
+    <button class="mz-tab" data-view="curate" type="button">💎 优质鉴赏</button>
   </nav>
 
   <section id="viewPlayer">
@@ -243,13 +244,70 @@
       <div class="spz-list" id="spzList"><div class="spz-empty">正在加载…</div></div>
     </div>
   </section>
+
+  <!-- ==================== 优质鉴赏：精选专辑 + 摘进来的歌单 ==================== -->
+  <section id="viewCurate" hidden>
+    <div class="cu-wrap">
+
+      <header class="cu-hero">
+        <div class="cu-hero-main">
+          <span class="cu-kicker">KUHAI · CURATED</span>
+          <h2>优质音乐鉴赏</h2>
+          <p>不是排行榜，是「为什么值得听」。一张一张给理由，顺耳与否你自己判断。</p>
+        </div>
+        <div class="cu-hero-side">
+          <div class="cu-num"><b id="cuCount">0</b><span>张精选</span></div>
+          <div class="cu-num"><b id="cuCommu">0</b><span>张社区</span></div>
+          <div class="cu-num"><b id="cuTags">0</b><span>种情绪</span></div>
+        </div>
+      </header>
+
+      <!-- 摘歌单：粘贴 Spotify 链接就地内嵌，不上传、不改动别人的歌单 -->
+      <div class="cu-embed">
+        <div class="cu-embed-head">
+          <b>摘一张歌单进来</b>
+          <span>支持 playlist / album / track 链接，只在你这台浏览器里记住最近 3 条</span>
+        </div>
+        <div class="cu-embed-row">
+          <input id="cuUrl" type="text" spellcheck="false" autocomplete="off"
+                 placeholder="https://open.spotify.com/playlist/… 或 spotify:track:…" />
+          <button id="cuLoad" class="cu-btn primary" type="button">内嵌</button>
+          <a class="cu-btn ghost" id="cuOpen" href="https://open.spotify.com" target="_blank" rel="noopener">去网页版 ↗</a>
+        </div>
+        <div class="cu-msg" id="cuMsg">没有链接也行，下面 12 张够听一阵。</div>
+        <div class="cu-recent" id="cuRecent"></div>
+        <div class="cu-frame" id="cuFrame" hidden></div>
+      </div>
+
+      <!-- 场景筛选 -->
+      <div class="cu-filter">
+        <button class="cu-chip on" type="button" data-mood="">全部</button>
+        <button class="cu-chip" type="button" data-mood="深夜">深夜</button>
+        <button class="cu-chip" type="button" data-mood="通勤">通勤</button>
+        <button class="cu-chip" type="button" data-mood="专注">专注</button>
+        <button class="cu-chip" type="button" data-mood="雨天">雨天</button>
+        <button class="cu-chip" type="button" data-mood="入门">入门</button>
+      </div>
+
+      <div class="cu-grid" id="cuGrid"></div>
+
+      <!-- 社区里已经贴过的歌单，挑最新的摆出来 -->
+      <section class="cu-commu">
+        <div class="cu-commu-head">
+          <b>大家在听</b>
+          <a href="#" id="cuGoPlaza">去歌单广场看全部 →</a>
+        </div>
+        <div class="cu-commu-list" id="cuCommuList"><div class="cu-empty">正在加载…</div></div>
+      </section>
+    </div>
+  </section>
 </div>
 
 <audio id="audio"></audio>
 
 <script type="module">
 // 导入工具函数
-import { escapeHtml, writeMusicNow, readMusicNow, onMusicNow, resolveBaseUrl, api, gameApi, auth } from '/common.js?v=20261205d';
+import { escapeHtml, writeMusicNow, readMusicNow, onMusicNow, resolveBaseUrl, api, gameApi, auth } from '/common.js?v=20261207a';
 import { mountSpotify } from '/spotify.js?v=20261109';
 import { Playlists, mountPlaylistPanel } from '/music-playlists.js?v=20261112';
 
@@ -398,19 +456,23 @@ function switchTab(view) {
   const rank = document.getElementById('viewRank');
   const guess = document.getElementById('viewGuess');
   const spotify = document.getElementById('viewSpotify');
+  const curate = document.getElementById('viewCurate');
   document.querySelectorAll('.mz-tab').forEach((b) => {
     b.classList.toggle('active', b.dataset.view === view);
   });
   const showRank = view === 'rank';
   const showGuess = view === 'guess';
   const showSpotify = view === 'spotify';
-  player.hidden = showRank || showGuess || showSpotify;
+  const showCurate = view === 'curate';
+  player.hidden = showRank || showGuess || showSpotify || showCurate;
   rank.hidden = !showRank;
   guess.hidden = !showGuess;
   spotify.hidden = !showSpotify;
+  curate.hidden = !showCurate;
   if (showRank) loadRankOnce();
   if (showGuess) guessInitOnce();
   if (showSpotify) spzLoadOnce();
+  if (showCurate) curateInitOnce();
   if (!showGuess) gsStopSnippet();
 }
 
@@ -1329,6 +1391,231 @@ function spzLoadOnce() {
   spzLoad(false);
 }
 
+// ==================== 优质鉴赏：精选专辑 + 摘进来的 Spotify 歌单 ====================
+// 12 张是编辑手记，只有标题/艺人/风格/一句理由，全部外链走 Spotify 搜索页，
+// 不硬编码任何 playlist id（那种 id 一旦失效就是死链）。
+// 想听整张专辑就点「站内找」，走的是同一个 /api/music/search 接口。
+
+const CURATE = [
+  { t: 'OK Computer', a: 'Radiohead', g: '另类摇滚', tags: ['深夜', '专注'], q: 'Radiohead OK Computer', note: '九十年代最不肯讨好耳朵的一张，把焦虑做成了精密的建筑。' },
+  { t: '冀西南林路行', a: '万能青年旅店', g: '独立摇滚', tags: ['通勤', '深夜'], q: '万能青年旅店 冀西南林路行', note: '铜管、口语、太行山，一首歌能装下一个省的沉默。' },
+  { t: 'async', a: '坂本龍一', g: '环境 / 现代古典', tags: ['专注', '雨天'], q: '坂本龙一 async', note: '生病之后写的声音，安静到能听见空气在响，别当背景乐放。' },
+  { t: 'Kind of Blue', a: 'Miles Davis', g: '爵士', tags: ['入门', '深夜'], q: 'Miles Davis Kind of Blue', note: '爵士入门绕不开的一扇门，调式即兴从这里开始。' },
+  { t: 'Waltz for Debby', a: 'Bill Evans Trio', g: '爵士钢琴', tags: ['雨天', '专注'], q: 'Bill Evans Waltz for Debby', note: '一张现场录音，杯碟声都在，像坐在最靠后的那张桌子。' },
+  { t: 'Random Access Memories', a: 'Daft Punk', g: '电子 / 放克', tags: ['通勤'], q: 'Daft Punk Random Access Memories', note: '用真乐手录的电子乐，复古不是滤镜，是执念。' },
+  { t: 'Homogenic', a: 'Björk', g: '电子 / 实验', tags: ['专注', '深夜'], q: 'Bjork Homogenic', note: '弦乐围着一颗心跳，二十多年过去还是没人追上这张的音色。' },
+  { t: '黑梦', a: '窦唯', g: '摇滚', tags: ['深夜'], q: '窦唯 黑梦', note: '一张把「地下」两个字唱清楚的专辑，鼓和贝斯压得极低。' },
+  { t: 'Blonde', a: 'Frank Ocean', g: 'R&B / 独立', tags: ['深夜', '雨天'], q: 'Frank Ocean Blonde', note: '声音被处理得像隔着一层纱，适合凌晨三点不想说话的时候。' },
+  { t: 'Modal Soul', a: 'Nujabes', g: '爵士嘻哈', tags: ['专注', '通勤'], q: 'Nujabes Modal Soul', note: '采样拼出的暖，写东西时放着不会抢走注意力。' },
+  { t: '寓言', a: '王菲', g: '华语流行', tags: ['入门', '通勤'], q: '王菲 寓言', note: '前五首是一个完整的概念套曲，华语流行里少见的野心。' },
+  { t: '千与千寻 原声', a: '久石让', g: '影视配乐', tags: ['入门', '雨天'], q: '久石让 千与千寻 原声', note: '钢琴一响就有画面，是很多人第一张「会完整听完」的原声。' },
+];
+
+let cuBound = false;
+let cuFilter = '';
+let cuCommuRows = [];
+
+const CU_KEY = 'cu_recent_embed_v1';
+
+function cuEsc(s) { return escapeHtml(s); }
+
+function cuSpotifySearch(q) {
+  return 'https://open.spotify.com/search/' + encodeURIComponent(q);
+}
+
+function cuRender() {
+  const grid = document.getElementById('cuGrid');
+  if (!grid) return;
+  const list = CURATE.filter((c) => !cuFilter || c.tags.includes(cuFilter));
+  document.getElementById('cuCount').textContent = CURATE.length;
+  document.getElementById('cuTags').textContent = new Set(CURATE.flatMap((c) => c.tags)).size;
+
+  if (!list.length) {
+    grid.innerHTML = '<div class="cu-empty">这个情绪下还没有推荐。</div>';
+    return;
+  }
+  grid.innerHTML = list.map((c, i) => `
+    <article class="cu-card">
+      <div class="cu-cover"><span>${cuEsc(c.t[0])}</span></div>
+      <div class="cu-body">
+        <h3>${cuEsc(c.t)}</h3>
+        <div class="cu-artist">${cuEsc(c.a)}</div>
+        <div class="cu-tags">
+          <span class="cu-genre">${cuEsc(c.g)}</span>
+          ${c.tags.map((x) => `<span class="cu-mood">${cuEsc(x)}</span>`).join('')}
+        </div>
+        <p class="cu-note">${cuEsc(c.note)}</p>
+        <div class="cu-acts">
+          <button class="cu-btn" type="button" data-act="find" data-i="${i}">站内找这首</button>
+          <a class="cu-btn ghost" href="${cuSpotifySearch(c.q)}" target="_blank" rel="noopener">Spotify ↗</a>
+        </div>
+      </div>
+    </article>`).join('');
+}
+
+// 点卡片上的「站内找这首」→ 搜索并切回点播页
+function cuFind(i) {
+  const list = CURATE.filter((c) => !cuFilter || c.tags.includes(cuFilter));
+  const c = list[i];
+  if (!c) return;
+  switchTab('player');
+  searchMusic(c.t + ' ' + c.a);
+}
+
+// ---------- Spotify 内嵌 ----------
+function cuParse(url) {
+  const s = String(url || '').trim();
+  let m = s.match(/spotify:(track|album|playlist|artist|episode|show):([A-Za-z0-9]+)/);
+  if (m) return { type: m[1], id: m[2] };
+  m = s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]+)/);
+  if (m) return { type: m[1], id: m[2] };
+  return null;
+}
+
+function cuEmbedHtml(p) {
+  const h = (p.type === 'track' || p.type === 'episode') ? 152 : 352;
+  const src = `https://open.spotify.com/embed/${encodeURIComponent(p.type)}/${encodeURIComponent(p.id)}?utm_source=generator&theme=0`;
+  return `<iframe src="${src}" width="100%" height="${h}" frameborder="0"
+    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+    loading="lazy" title="Spotify 内嵌播放"></iframe>
+    <div class="cu-frame-tip">播放器一直是黑的？当前网络大概率连不上 Spotify，点「去网页版」试试。</div>`;
+}
+
+function cuSay(msg, err) {
+  const el = document.getElementById('cuMsg');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle('err', !!err);
+}
+
+function cuReadRecent() {
+  try {
+    const a = JSON.parse(localStorage.getItem(CU_KEY) || '[]');
+    return Array.isArray(a) ? a.filter((x) => x && x.type && x.id).slice(0, 3) : [];
+  } catch { return []; }
+}
+
+function cuRenderRecent() {
+  const box = document.getElementById('cuRecent');
+  if (!box) return;
+  const a = cuReadRecent();
+  if (!a.length) { box.innerHTML = ''; return; }
+  box.innerHTML = a.map((p, i) => `
+    <button type="button" class="cu-rc" data-i="${i}">${p.type === 'track' ? '♪' : '≡'} ${cuEsc(p.type)} · ${cuEsc(p.id.slice(0, 6))}</button>`).join('');
+}
+
+function cuLoad(url) {
+  const p = cuParse(url);
+  if (!p) { cuSay('这条链接没认出来，要 open.spotify.com/playlist/… 这种', true); return; }
+  const frame = document.getElementById('cuFrame');
+  frame.innerHTML = cuEmbedHtml(p);
+  frame.hidden = false;
+  const a = cuReadRecent().filter((x) => !(x.type === p.type && x.id === p.id));
+  a.unshift(p);
+  try { localStorage.setItem(CU_KEY, JSON.stringify(a.slice(0, 3))); } catch { /* 忽略 */ }
+  cuRenderRecent();
+  document.getElementById('cuOpen').href = `https://open.spotify.com/${p.type}/${p.id}`;
+  cuSay('已内嵌，滚动看看能不能放出来。');
+}
+
+// ---------- 社区歌单（只读 D1 里已有的，挑最新 3 条） ----------
+async function cuLoadCommu() {
+  const box = document.getElementById('cuCommuList');
+  if (!box) return;
+  try {
+    const d = await api('/api/spotify?size=6');
+    cuCommuRows = (d.rows || []).slice(0, 3);
+    document.getElementById('cuCommu').textContent = (d.total || cuCommuRows.length);
+    if (!cuCommuRows.length) {
+      box.innerHTML = '<div class="cu-empty">广场还空着，去「歌单广场」贴第一条吧。</div>';
+      return;
+    }
+    box.innerHTML = cuCommuRows.map((r, i) => `
+      <article class="cu-cc" data-i="${i}">
+        <div class="cu-cc-cover">${r.cover
+          ? `<img src="${cuEsc(r.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
+          : '<span>♫</span>'}</div>
+        <div class="cu-cc-body">
+          <h4>${cuEsc(r.title || '未命名')}</h4>
+          <div class="cu-cc-meta">${cuEsc(r.author_nickname || r.author_name || '匿名')} · ${cuEsc(String(r.stype || 'playlist'))}</div>
+          ${r.note ? `<p class="cu-cc-note">${cuEsc(r.note)}</p>` : ''}
+          <div class="cu-cc-acts">
+            <button class="cu-btn" type="button" data-act="cc-play" data-i="${i}">▶ 站内试听</button>
+            <a class="cu-btn ghost" href="${cuEsc(r.url)}" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+          <div class="cu-cc-frame" hidden></div>
+        </div>
+      </article>`).join('');
+  } catch (e) {
+    box.innerHTML = `<div class="cu-empty">社区歌单加载失败：${cuEsc(e.message || '稍后再试')}</div>`;
+  }
+}
+
+function cuInitOnce() {
+  if (!cuBound) {
+    cuBound = true;
+    cuRender();
+    cuRenderRecent();
+    cuLoadCommu();
+
+    document.getElementById('cuLoad').addEventListener('click', () => cuLoad(document.getElementById('cuUrl').value));
+    document.getElementById('cuUrl').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); cuLoad(e.target.value); }
+    });
+
+    document.getElementById('cuRecent').addEventListener('click', (e) => {
+      const b = e.target.closest('.cu-rc');
+      if (!b) return;
+      const p = cuReadRecent()[Number(b.dataset.i)];
+      if (!p) return;
+      const frame = document.getElementById('cuFrame');
+      frame.innerHTML = cuEmbedHtml(p);
+      frame.hidden = false;
+      document.getElementById('cuOpen').href = `https://open.spotify.com/${p.type}/${p.id}`;
+      frame.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    document.getElementById('cuGrid').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act="find"]');
+      if (b) cuFind(Number(b.dataset.i));
+    });
+
+    document.querySelector('.cu-filter').addEventListener('click', (e) => {
+      const b = e.target.closest('.cu-chip');
+      if (!b) return;
+      cuFilter = b.dataset.mood || '';
+      document.querySelectorAll('.cu-chip').forEach((x) => x.classList.toggle('on', x === b));
+      cuRender();
+    });
+
+    document.getElementById('cuCommuList').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act="cc-play"]');
+      if (!b) return;
+      const card = b.closest('.cu-cc');
+      const row = cuCommuRows[Number(b.dataset.i)];
+      if (!row) return;
+      const frame = card.querySelector('.cu-cc-frame');
+      if (frame.hidden) {
+        if (!frame.dataset.built) { frame.innerHTML = cuEmbedHtml(row); frame.dataset.built = '1'; }
+        frame.hidden = false;
+        b.textContent = '■ 收起';
+      } else {
+        frame.hidden = true;
+        frame.innerHTML = '';
+        frame.dataset.built = '';
+        b.textContent = '▶ 站内试听';
+      }
+    });
+
+    document.getElementById('cuGoPlaza').addEventListener('click', (e) => {
+      e.preventDefault();
+      switchTab('spotify');
+    });
+  }
+  cuRender();
+  if (!document.getElementById('cuCommuList').children.length) cuLoadCommu();
+}
+
 // ==================== 右侧栏：正在播 / 最近搜索 / 歌单速览 ====================
 // 三张卡都只读现成的状态（nowSong / Playlists / localStorage），不发任何新请求，
 // 所以加多少张都不会拖慢首屏。
@@ -1486,7 +1773,7 @@ renderOverview();
 
 // 放在脚本最后：此时所有 DOM 常量都已初始化，?tab=guess 才能安全触发
 const tabParam = new URLSearchParams(location.search).get('tab');
-if (tabParam === 'rank' || tabParam === 'guess' || tabParam === 'spotify') switchTab(tabParam);
+if (tabParam === 'rank' || tabParam === 'guess' || tabParam === 'spotify' || tabParam === 'curate') switchTab(tabParam);
 </script>
 </body>
 </html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2316324f'/%3E%3Ctext x='50' y='71' font-size='54' text-anchor='middle' fill='%23e8d5a0' font-family='serif'%3E%E6%B5%B7%3C/text%3E%3C/svg%3E">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>苦海导航</title>
+<link rel="stylesheet" href="nav.css?v=20261207a">
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <a href="/index.html" class="brand"><span class="logo">⌬</span><b>苦海</b></a>
+    <div class="nav-right" id="navRight"></div>
+  </div>
+</nav>
+
+<div class="nv-wrap">
+
+  <header class="nv-hero">
+    <span class="nv-kicker">KUHAI · INDEX</span>
+    <h1>苦海导航</h1>
+    <p>一个页面装下这个站，以及我常去的那些地方。搜一下，或者直接点。</p>
+    <div class="nv-search">
+      <input id="nvKw" type="text" placeholder="搜站点：豆瓣、GitHub、音乐、工具…" autocomplete="off" spellcheck="false" />
+      <button id="nvClear" type="button">清空</button>
+    </div>
+    <div class="nv-stat" id="nvStat"></div>
+  </header>
+
+  <section class="nv-block">
+    <div class="nv-block-head">
+      <h2>本站</h2>
+      <span>同一个站里的八个入口</span>
+    </div>
+    <div class="nv-grid nv-grid-in" id="nvIn"></div>
+  </section>
+
+  <section class="nv-block">
+    <div class="nv-block-head">
+      <h2>常用站点</h2>
+      <span>全部新窗口打开</span>
+    </div>
+    <div class="nv-chips" id="nvGroups"></div>
+    <div class="nv-grid" id="nvOut"></div>
+  </section>
+
+  <section class="nv-block" id="nvRecentBlock" hidden>
+    <div class="nv-block-head">
+      <h2>最近打开</h2>
+      <button class="nv-mini" id="nvRcClear" type="button">清空记录</button>
+    </div>
+    <div class="nv-chips" id="nvRecent"></div>
+  </section>
+
+  <footer class="nv-foot">
+    外链都指向公开站点，由浏览器直接访问；本站只做索引，不代理、不缓存第三方页面的任何内容。
+  </footer>
+</div>
+
+<script type="module">
+  import { renderNav, escapeHtml } from './common.js?v=20261207a';
+
+  renderNav();
+
+  // ---------------- 站内入口 ----------------
+  const SITE = [
+    { icon: '🏠', name: '首页', desc: '公告、最新帖子、最新游戏', href: '/index.html' },
+    { icon: '📋', name: '论坛', desc: '发帖、分类、搜索、置顶', href: '/forum.html' },
+    { icon: '📝', name: '博客', desc: '长文、影评、带目录和进度', href: '/blog.html' },
+    { icon: '◈', name: '游戏站', desc: '二次元游戏分享与检索', href: '/game.html' },
+    { icon: '🎵', name: '音乐', desc: '点播 / 榜单 / 猜歌 / 鉴赏', href: '/music.html' },
+    { icon: '📚', name: '书院', desc: '小说阅读', href: '/novel.html' },
+    { icon: '🎬', name: '影视', desc: '片单与推荐', href: '/video.html' },
+    { icon: '🧰', name: '工具箱', desc: '常用小工具合集', href: '/tools.html' },
+  ];
+
+  // ---------------- 站外索引 ----------------
+  const OUT = [
+    { g: '影音', icon: '📺', name: '哔哩哔哩', desc: '长视频、教程、二创', url: 'https://www.bilibili.com' },
+    { g: '影音', icon: '🎧', name: 'Spotify', desc: '歌单、专辑、播客', url: 'https://open.spotify.com' },
+    { g: '影音', icon: '☁️', name: '网易云音乐', desc: '国内曲库、评论区', url: 'https://music.163.com' },
+    { g: '影音', icon: '🎬', name: '豆瓣电影', desc: '评分、影评、片单', url: 'https://movie.douban.com' },
+    { g: '影音', icon: '🎼', name: 'QQ 音乐', desc: '华语曲库', url: 'https://y.qq.com' },
+
+    { g: '阅读', icon: '❓', name: '知乎', desc: '问答与长文', url: 'https://www.zhihu.com' },
+    { g: '阅读', icon: '📖', name: '豆瓣读书', desc: '书评与书单', url: 'https://book.douban.com' },
+    { g: '阅读', icon: '🛠', name: 'MDN', desc: '前端与 Web 标准文档', url: 'https://developer.mozilla.org/zh-CN/' },
+    { g: '阅读', icon: '💡', name: '少数派', desc: '效率工具与方法', url: 'https://sspai.com' },
+    { g: '阅读', icon: '📰', name: '36 氪', desc: '商业与科技新闻', url: 'https://36kr.com' },
+
+    { g: '工具', icon: '🐙', name: 'GitHub', desc: '代码、开源项目、Issue', url: 'https://github.com' },
+    { g: '工具', icon: '🧪', name: 'regex101', desc: '正则调试与解释', url: 'https://regex101.com' },
+    { g: '工具', icon: '🗜', name: 'TinyPNG', desc: '图片压缩', url: 'https://tinypng.com' },
+    { g: '工具', icon: '📐', name: 'Can I use', desc: '浏览器特性兼容查询', url: 'https://caniuse.com' },
+    { g: '工具', icon: '☁️', name: 'Cloudflare', desc: 'Workers / Pages 控制台', url: 'https://dash.cloudflare.com' },
+
+    { g: '社区', icon: '🧭', name: 'V2EX', desc: '技术与生活节点', url: 'https://www.v2ex.com' },
+    { g: '社区', icon: '📕', name: '小红书', desc: '生活方式与笔记', url: 'https://www.xiaohongshu.com' },
+    { g: '社区', icon: '💬', name: '微博', desc: '热点与关注流', url: 'https://weibo.com' },
+    { g: '社区', icon: '🔍', name: 'Stack Overflow', desc: '报错与答案', url: 'https://stackoverflow.com' },
+  ];
+
+  const GROUPS = ['全部', ...new Set(OUT.map((x) => x.g))];
+  const RC_KEY = 'nav_recent_v1';
+  let kw = '';
+  let group = '全部';
+
+  const $ = (id) => document.getElementById(id);
+  const esc = escapeHtml;
+
+  function card(it, external) {
+    const tag = external ? 'a' : 'a';
+    const attrs = external ? ' target="_blank" rel="noopener"' : '';
+    return `<${tag} class="nv-card" href="${esc(it.href || it.url)}"${attrs} data-name="${esc(it.name)}" data-url="${esc(it.href || it.url)}"${external ? ' data-ext="1"' : ''}>
+      <span class="nv-ico">${it.icon || '🔗'}</span>
+      <span class="nv-main">
+        <b>${esc(it.name)}</b>
+        <em>${esc(it.desc || '')}</em>
+      </span>
+      ${external ? '<span class="nv-arrow">↗</span>' : ''}
+    </a>`;
+  }
+
+  function renderIn() {
+    $('nvIn').innerHTML = SITE.map((x) => card(x, false)).join('');
+  }
+
+  function renderGroups() {
+    $('nvGroups').innerHTML = GROUPS.map((g) =>
+      `<button type="button" class="nv-chip ${g === group ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
+  }
+
+  function renderOut() {
+    const list = OUT.filter((x) => (group === '全部' || x.g === group) &&
+      (!kw || (x.name + x.desc + x.g).toLowerCase().includes(kw)));
+    $('nvOut').innerHTML = list.length
+      ? list.map((x) => card(x, true)).join('')
+      : '<div class="nv-empty">没搜到，换个词试试。</div>';
+    $('nvStat').textContent = kw
+      ? `“${kw}” 命中 ${list.length} 个站外站点`
+      : `本站 ${SITE.length} 个入口 · 站外 ${OUT.length} 个站点`;
+  }
+
+  // ---------------- 最近打开 ----------------
+  function readRecent() {
+    try {
+      const a = JSON.parse(localStorage.getItem(RC_KEY) || '[]');
+      return Array.isArray(a) ? a.filter((x) => x && x.url && x.name).slice(0, 10) : [];
+    } catch { return []; }
+  }
+
+  function pushRecent(name, url) {
+    const a = readRecent().filter((x) => x.url !== url);
+    a.unshift({ name, url, t: Date.now() });
+    try { localStorage.setItem(RC_KEY, JSON.stringify(a.slice(0, 10))); } catch { /* 隐私模式忽略 */ }
+    renderRecent();
+  }
+
+  function renderRecent() {
+    const a = readRecent();
+    $('nvRecentBlock').hidden = !a.length;
+    $('nvRecent').innerHTML = a.map((x, i) =>
+      `<a class="nv-chip ghost" href="${esc(x.url)}" data-rc="${i}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join('');
+  }
+
+  // ---------------- 事件 ----------------
+  $('nvKw').addEventListener('input', (e) => {
+    kw = e.target.value.trim().toLowerCase();
+    renderOut();
+  });
+  $('nvClear').addEventListener('click', () => {
+    kw = '';
+    $('nvKw').value = '';
+    $('nvKw').focus();
+    renderOut();
+  });
+
+  $('nvGroups').addEventListener('click', (e) => {
+    const b = e.target.closest('.nv-chip');
+    if (!b) return;
+    group = b.dataset.g;
+    renderGroups();
+    renderOut();
+  });
+
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('.nv-card, .nv-chip[href]');
+    if (!a) return;
+    const name = a.dataset.name || a.textContent.trim();
+    const url = a.dataset.url || a.getAttribute('href');
+    if (url && !url.startsWith('#')) pushRecent(name, url);
+  });
+
+  $('nvRcClear').addEventListener('click', () => {
+    try { localStorage.removeItem(RC_KEY); } catch { /* 忽略 */ }
+    renderRecent();
+  });
+
+  renderIn();
+  renderGroups();
+  renderOut();
+  renderRecent();
+</script>
+</body>
+</html>
