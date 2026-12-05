@@ -179,7 +179,8 @@
 
 <script type="module">
   import { gameAuth, gameApi, escapeHtml, parseImages, initAnimatedBackground,
-           initMusicPlayer, processImageForUpload, GAME_WALLPAPERS, setGateWallpaper } from './common.js?v=20261205d';
+           initMusicPlayer, processImageForUpload, GAME_WALLPAPERS, setGateWallpaper,
+           API_BASE } from './common.js?v=20261205d';
 
   const API = '/api/game/posts';
   const state = { page: 1, size: 12, total: 0, sort: 'new', keyword: '' };
@@ -216,7 +217,7 @@
 
   async function applyGameLayout() {
     try {
-      const r = await fetch('/api/game/layout', { cache: 'no-store' });
+      const r = await fetch(`${API_BASE}/api/game/layout`, { cache: 'no-store' });
       if (!r.ok) return;
       const d = await r.json();
       const layout = d && d.layout;
@@ -624,7 +625,7 @@
   let gameTemplates = [];
   async function loadGameTemplates() {
     try {
-      const r = await fetch('/api/templates?scope=game', { cache: 'no-store' });
+      const r = await fetch(`${API_BASE}/api/templates?scope=game`, { cache: 'no-store' });
       const d = await r.json();
       gameTemplates = d.templates || [];
       const sel = document.getElementById('f-template');

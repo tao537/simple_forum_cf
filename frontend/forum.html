@@ -555,6 +555,10 @@
     if (e.target.id === 'overlay') closeModal();
   });
 
+  // 首页分类标签跳转过来时带上 ?cat=壁纸，直接进对应分类
+  const initCat = new URLSearchParams(location.search).get('cat');
+  if (initCat) state.category = initCat;
+
   renderNav();
   // 核心列表先加载；精选/站点文案延后 350ms，避免首屏请求同时挤占（代理弱网下更稳）
   load(1);

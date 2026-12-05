@@ -4,8 +4,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2316324f'/%3E%3Ctext x='50' y='71' font-size='54' text-anchor='middle' fill='%23e8d5a0' font-family='serif'%3E%E6%B5%B7%3C/text%3E%3C/svg%3E">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>苦海 · 入口</title>
-<link rel="stylesheet" href="index.css?v=20261205">
+<title>苦海 · 门户</title>
+<link rel="stylesheet" href="index.css?v=20261206b">
 </head>
 <body>
 <div class="shell">
@@ -15,7 +15,21 @@
     <span class="brand-zh"><span class="sym">⌬</span><b>苦海</b></span>
     <span class="divider">｜</span>
     <span class="sub">门户 · 论道 · 游戏</span>
-    <span class="year">丙午年 · 秋</span>
+    <nav class="top-nav">
+      <a href="/forum.html">论坛</a>
+      <a href="/game.html">游戏</a>
+      <a href="/music.html">音乐</a>
+      <a href="/tools.html">工具</a>
+      <a href="/blog.html">博客</a>
+    </nav>
+    <span class="year" id="clockText">丙午年 · 秋</span>
+  </div>
+
+  <!-- 公告跑马灯 -->
+  <div class="ticker" aria-label="站内公告">
+    <span class="ticker-label">公告</span>
+    <div class="ticker-view"><div class="ticker-track" id="tickerTrack"></div></div>
+    <a class="ticker-more" href="/forum.html?cat=资源">更多 →</a>
   </div>
 
   <div class="split">
@@ -46,22 +60,361 @@
 
   </div>
 
-  <!-- 更多板块入口 -->
-  <div class="more-grid">
-    <a class="more-card" href="/blog.html"><span class="m-ico">✍️</span><span class="m-name">苦海博客</span><span class="m-desc">随笔 · 技术 · 影评书评</span></a>
-    <a class="more-card" href="/music.html"><span class="m-ico">🎵</span><span class="m-name">苦海音乐</span><span class="m-desc">网易云点播 · 歌单</span></a>
-    <a class="more-card" href="/novel.html"><span class="m-ico">📚</span><span class="m-name">小说阅读</span><span class="m-desc">公版经典 · 在线夜读</span></a>
-    <a class="more-card" href="/video.html"><span class="m-ico">🎬</span><span class="m-name">影视</span><span class="m-desc">片库浏览 · 剧集播放</span></a>
-    <a class="more-card" href="/tools.html"><span class="m-ico">🧰</span><span class="m-name">工具箱</span><span class="m-desc">本地小工具 · 免安装</span></a>
+  <!-- 数据条 -->
+  <div class="stats" id="statsBar">
+    <a class="stat" href="/forum.html">
+      <span class="stat-ico">⌬</span>
+      <b class="stat-num" data-k="posts">–</b>
+      <span class="stat-lab">帖子</span>
+    </a>
+    <a class="stat" href="/game.html">
+      <span class="stat-ico">◈</span>
+      <b class="stat-num" data-k="games">–</b>
+      <span class="stat-lab">游戏</span>
+    </a>
+    <a class="stat" href="/blog.html">
+      <span class="stat-ico">✍️</span>
+      <b class="stat-num" data-k="blogs">–</b>
+      <span class="stat-lab">博客</span>
+    </a>
+    <a class="stat" href="/music.html?tab=spotify">
+      <span class="stat-ico">🎧</span>
+      <b class="stat-num" data-k="spz">–</b>
+      <span class="stat-lab">歌单</span>
+    </a>
   </div>
 
-  <!-- 底栏 -->
-  <div class="bottom-bar">
-    <span class="motto">苦海无涯 · 回头是岸</span>
-    <span class="copy">© KUHAI PROJECT</span>
-  </div>
+  <!-- 主内容：最新动态 + 侧栏 -->
+  <section class="deck">
+
+    <div class="deck-main">
+      <div class="panel">
+        <div class="panel-hd">
+          <h2>最新帖子</h2>
+          <a class="panel-more" href="/forum.html">全部 →</a>
+        </div>
+        <div class="post-list" id="postList">
+          <div class="skel-row"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">
+          <h2>最新游戏</h2>
+          <a class="panel-more" href="/game.html">全部 →</a>
+        </div>
+        <div class="game-grid" id="gameList">
+          <div class="skel-row"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="deck-side">
+
+      <!-- 正在播放 -->
+      <div class="panel now-panel" id="nowPanel">
+        <div class="panel-hd"><h2>正在播放</h2><a class="panel-more" href="/music.html">电台 →</a></div>
+        <div class="now-body" id="nowBody">
+          <div class="now-empty">还没有播放中的歌曲<br><a href="/music.html">去音乐电台挑一首</a></div>
+        </div>
+      </div>
+
+      <!-- 分类 -->
+      <div class="panel">
+        <div class="panel-hd"><h2>板块分类</h2></div>
+        <div class="chip-row" id="catRow"></div>
+      </div>
+
+      <!-- 快捷工具 -->
+      <div class="panel">
+        <div class="panel-hd"><h2>常用入口</h2></div>
+        <div class="mini-list">
+          <a href="/tools.html"><span>⚡</span>黑客工具箱<em>JSON / 编码 / 哈希</em></a>
+          <a href="/music.html?tab=rank"><span>🔥</span>今日榜单<em>热歌试听</em></a>
+          <a href="/music.html?tab=guess"><span>🎮</span>猜歌名<em>听前奏抢答</em></a>
+          <a href="/novel.html"><span>📚</span>苦海书院<em>公版经典</em></a>
+          <a href="/video.html"><span>🎬</span>苦海影视<em>片库浏览</em></a>
+        </div>
+      </div>
+
+      <!-- 今日一签 -->
+      <div class="panel sign-panel">
+        <div class="panel-hd"><h2>今日一签</h2><button class="sign-btn" id="signBtn" type="button">换一签</button></div>
+        <div class="sign-body" id="signBody">苦海无涯，回头是岸。</div>
+      </div>
+
+    </aside>
+  </section>
+
+  <!-- 全部板块 -->
+  <section class="more-section">
+    <div class="sec-hd">
+      <h2>全部板块</h2>
+      <span class="sec-line"></span>
+      <span class="sec-sub">五个站点 · 一条动线</span>
+    </div>
+    <div class="more-grid">
+      <a class="more-card" href="/blog.html"><span class="m-ico">✍️</span><span class="m-name">苦海博客</span><span class="m-desc">随笔 · 技术 · 影评书评</span></a>
+      <a class="more-card" href="/music.html"><span class="m-ico">🎵</span><span class="m-name">苦海音乐</span><span class="m-desc">点播 · 榜单 · 歌单广场</span></a>
+      <a class="more-card" href="/novel.html"><span class="m-ico">📚</span><span class="m-name">小说阅读</span><span class="m-desc">公版经典 · 在线夜读</span></a>
+      <a class="more-card" href="/video.html"><span class="m-ico">🎬</span><span class="m-name">影视</span><span class="m-desc">片库浏览 · 剧集播放</span></a>
+      <a class="more-card" href="/tools.html"><span class="m-ico">🧰</span><span class="m-name">工具箱</span><span class="m-desc">本地小工具 · 免安装</span></a>
+      <a class="more-card" href="/game.html"><span class="m-ico">◈</span><span class="m-name">娱乐游戏</span><span class="m-desc">封面截图 · 资源下载</span></a>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="site-foot">
+    <div class="foot-cols">
+      <div class="foot-col brand-col">
+        <div class="foot-brand"><span class="sym">⌬</span><b>苦海</b></div>
+        <p>一个自己写的角落：论坛论道、游戏分享、电台听歌、书院夜读。没有算法，只有人和内容。</p>
+        <div class="foot-tags"><span>无广告</span><span>无算法推荐</span><span>纯手写</span></div>
+      </div>
+      <div class="foot-col">
+        <h3>内容</h3>
+        <a href="/forum.html">苦海论坛</a>
+        <a href="/game.html">娱乐游戏</a>
+        <a href="/blog.html">苦海博客</a>
+        <a href="/novel.html">小说阅读</a>
+      </div>
+      <div class="foot-col">
+        <h3>娱乐</h3>
+        <a href="/music.html">音乐电台</a>
+        <a href="/music.html?tab=rank">今日榜单</a>
+        <a href="/music.html?tab=guess">猜歌名</a>
+        <a href="/music.html?tab=spotify">歌单广场</a>
+      </div>
+      <div class="foot-col">
+        <h3>工具</h3>
+        <a href="/tools.html">工具箱</a>
+        <a href="/video.html">影视</a>
+        <a href="/notifications.html">消息通知</a>
+        <a href="/login.html">登录 / 注册</a>
+      </div>
+    </div>
+    <div class="bottom-bar">
+      <span class="motto">苦海无涯 · 回头是岸</span>
+      <span class="foot-status"><i class="dot"></i>服务运行中</span>
+      <span class="copy">© KUHAI PROJECT</span>
+    </div>
+  </footer>
 
 </div>
-<script type="module">import './common.js?v=20261205d';</script>
+
+<script type="module">
+import { API_BASE, escapeHtml, parseImages, readMusicNow, onMusicNow } from './common.js?v=20261205d';
+
+const $ = (id) => document.getElementById(id);
+const getJson = (p) => fetch(API_BASE + p, { cache: 'no-store' }).then((r) => {
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+});
+
+function fmtDate(s) {
+  if (!s) return '';
+  const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return '';
+  const d = new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T00:00:00');
+  const days = Math.floor((Date.now() - d.getTime()) / 86400000);
+  if (days <= 0) return '今天';
+  if (days === 1) return '昨天';
+  if (days < 30) return days + ' 天前';
+  return m[2] + '-' + m[3];
+}
+const nf = (n) => (Number(n) || 0).toLocaleString('zh-CN');
+
+/* ===== 时钟 ===== */
+(function clock() {
+  const el = $('clockText');
+  const tick = () => {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    el.textContent = `${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${hh}:${mm}`;
+  };
+  tick();
+  setInterval(tick, 30000);
+})();
+
+/* ===== 公告跑马灯 ===== */
+const TICKER = [
+  '🎧 音乐电台新增「歌单广场」：登录后可分享你的 Spotify 歌单，全站可见可试听',
+  '🎮 游戏站面板支持后台自定义排布：顺序、显隐、文案、快捷入口都能调',
+  '🤖 右下角 AI 电台助手全站在线，每天 300 次额度，说心情就给你点歌',
+  '✍️ 发帖支持模板套用，标题和正文一键填充',
+];
+async function initTicker() {
+  let items = TICKER.slice();
+  try {
+    const d = await getJson('/api/site-content');
+    const c = d.content || {};
+    if (c.announcement) items.unshift('📌 ' + c.announcement);
+    if (c.bannerSubtitle) items.push('🌊 ' + c.bannerSubtitle);
+  } catch (e) { /* 拿不到公告就用默认文案 */ }
+  const line = items.map((t) => `<span class="ticker-item">${escapeHtml(t)}</span>`).join('');
+  $('tickerTrack').innerHTML = line + line;
+}
+
+/* ===== 数据条 ===== */
+function countUp(el, to) {
+  const dur = 900;
+  const start = performance.now();
+  const step = (t) => {
+    const p = Math.min(1, (t - start) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = nf(Math.round(to * eased));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+async function initStats() {
+  const set = (k, v) => {
+    const el = document.querySelector(`.stat-num[data-k="${k}"]`);
+    if (el) countUp(el, v);
+  };
+  const safe = (p, pick) => getJson(p).then(pick).catch(() => 0);
+  const [posts, games, blogs, spz] = await Promise.all([
+    safe('/api/posts?page=1&size=1', (d) => d.total),
+    safe('/api/game/posts?page=1&size=1', (d) => d.total),
+    safe('/api/blogs?page=1&size=1', (d) => d.total),
+    safe('/api/spotify?page=1&size=1', (d) => d.total),
+  ]);
+  set('posts', posts); set('games', games); set('blogs', blogs); set('spz', spz);
+}
+
+/* ===== 最新帖子 ===== */
+async function initPosts() {
+  const box = $('postList');
+  try {
+    const d = await getJson('/api/posts?page=1&size=6&sort=new');
+    const rows = d.rows || [];
+    if (!rows.length) {
+      box.innerHTML = '<div class="empty">还没有帖子，<a href="/forum.html">去发第一帖</a></div>';
+      return;
+    }
+    box.innerHTML = rows.map((p, i) => `
+      <a class="post-row" href="/post.html?id=${encodeURIComponent(p.id)}">
+        <span class="rank${i < 3 ? ' hot' : ''}">${i + 1}</span>
+        <span class="post-main">
+          <span class="post-title">${escapeHtml(p.title || '无标题')}${p.pinned ? '<i class="pin">置顶</i>' : ''}${p.featured ? '<i class="fst">精选</i>' : ''}</span>
+          <span class="post-meta">
+            ${p.category ? `<span class="cat">${escapeHtml(p.category)}</span>` : ''}
+            <span>${escapeHtml(p.author_name || '匿名')}</span>
+            <span>${nf(p.views)} 浏览</span>
+            <span>${nf(p.comment_count)} 评论</span>
+            <span class="time">${fmtDate(p.created_at)}</span>
+          </span>
+        </span>
+      </a>`).join('');
+  } catch (e) {
+    box.innerHTML = '<div class="empty">帖子加载失败，<a href="/forum.html">前往论坛</a></div>';
+  }
+}
+
+/* ===== 最新游戏 ===== */
+async function initGames() {
+  const box = $('gameList');
+  const merge = (a, b) => {
+    const seen = new Set(), out = [];
+    for (const x of [...a, ...b]) {
+      if (!x || seen.has(x.id)) continue;
+      seen.add(x.id); out.push(x);
+    }
+    return out;
+  };
+  try {
+    const [hot, fresh] = await Promise.all([
+      getJson('/api/game/posts?page=1&size=4&sort=hot').then((d) => d.rows || []).catch(() => []),
+      getJson('/api/game/posts?page=1&size=4&sort=new').then((d) => d.rows || []).catch(() => []),
+    ]);
+    const rows = merge(hot, fresh).slice(0, 4);
+    if (!rows.length) {
+      box.innerHTML = '<div class="empty">还没有人分享游戏，<a href="/game.html">去分享</a></div>';
+      return;
+    }
+    box.innerHTML = rows.map((g) => {
+      const imgs = parseImages(g.images);
+      const cover = imgs[0] ? `<img src="${escapeHtml(imgs[0])}" alt="" loading="lazy">` : '<span class="ph"></span>';
+      return `
+      <a class="game-card" href="/game-post.html?id=${encodeURIComponent(g.id)}">
+        <span class="gc-cover">${cover}</span>
+        <span class="gc-body">
+          <span class="gc-title">${escapeHtml(g.title || '未命名')}</span>
+          <span class="gc-meta">${nf(g.views)} 浏览 · ${nf(g.comment_count)} 评论</span>
+        </span>
+      </a>`;
+    }).join('');
+  } catch (e) {
+    box.innerHTML = '<div class="empty">游戏加载失败，<a href="/game.html">前往游戏站</a></div>';
+  }
+}
+
+/* ===== 分类 ===== */
+async function initCats() {
+  const box = $('catRow');
+  try {
+    const d = await getJson('/api/site-content');
+    const cats = (d.categories || []).slice(0, 10);
+    box.innerHTML = `<a class="chip" href="/forum.html">全部</a>` +
+      cats.map((c) => `<a class="chip" href="/forum.html?cat=${encodeURIComponent(c)}">${escapeHtml(c)}</a>`).join('');
+  } catch (e) {
+    box.innerHTML = ['壁纸', '资源', '求助', '闲聊']
+      .map((c) => `<a class="chip" href="/forum.html?cat=${encodeURIComponent(c)}">${c}</a>`).join('');
+  }
+}
+
+/* ===== 正在播放 ===== */
+function renderNow(now) {
+  const box = $('nowBody');
+  const s = now && now.song;
+  if (!s || !s.name) {
+    box.innerHTML = '<div class="now-empty">还没有播放中的歌曲<br><a href="/music.html">去音乐电台挑一首</a></div>';
+    return;
+  }
+  const art = s.artwork
+    ? `<img class="now-art" src="${escapeHtml(s.artwork)}" alt="" loading="lazy">`
+    : '<span class="now-art ph">♪</span>';
+  box.innerHTML = `
+    <div class="now-row">
+      ${art}
+      <div class="now-info">
+        <div class="now-name">${escapeHtml(s.name)}</div>
+        <div class="now-artist">${escapeHtml(s.artist || '未知歌手')}</div>
+        <div class="now-flag">${now.playing ? '<i class="eq"><b></b><b></b><b></b></i> 播放中' : '已暂停'}</div>
+      </div>
+    </div>
+    <a class="now-go" href="/music.html">打开播放器 →</a>`;
+}
+function initNow() {
+  renderNow(readMusicNow());
+  onMusicNow((s) => renderNow(s));
+}
+
+/* ===== 今日一签 ===== */
+const SIGNS = [
+  '苦海无涯，回头是岸。',
+  '学海作舟，乾坤未定，你我皆是黑马。',
+  '今日宜：听一首老歌，写一段废话。',
+  '万事尽头，终将如意；若不如意，说明还没到尽头。',
+  '不必着急，好游戏都藏在后面。',
+  '把今天的难，写成明天的帖子。',
+  '风浪越大，鱼越贵；心越静，路越宽。',
+  '你不是在摸鱼，你是在给灵魂充电。',
+];
+function rollSign() {
+  $('signBody').textContent = SIGNS[Math.floor(Math.random() * SIGNS.length)];
+}
+
+/* ===== 启动 ===== */
+initTicker();
+initStats();
+initPosts();
+initGames();
+initCats();
+initNow();
+rollSign();
+$('signBtn').addEventListener('click', rollSign);
+</script>
 </body>
 </html>
