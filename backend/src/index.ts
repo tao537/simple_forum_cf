@@ -20,6 +20,7 @@ import postRoutes from './modules/posts';
 import gamePostRoutes from './modules/game-posts';
 import blogRoutes from './modules/blogs';
 import templateRoutes from './modules/templates';
+import aiRoutes from './modules/ai';
 import siteRoutes from './modules/site';
 import reportRoutes from './modules/reports';
 
@@ -43,6 +44,7 @@ app.route('/', postRoutes);
 app.route('/', gamePostRoutes);
 app.route('/', blogRoutes);
 app.route('/', templateRoutes);
+app.route('/', aiRoutes);
 app.route('/', siteRoutes);
 app.route('/', reportRoutes);
 

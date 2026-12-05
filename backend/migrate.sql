@@ -68,3 +68,9 @@ CREATE TABLE IF NOT EXISTS blogs (
 );
 CREATE INDEX IF NOT EXISTS idx_blogs_category ON blogs(category);
 CREATE INDEX IF NOT EXISTS idx_blogs_updated ON blogs(updated_at);
+
+-- ==================== AI 每日额度（音乐页「情绪点歌 DJ」）====================
+CREATE TABLE IF NOT EXISTS ai_usage (
+  day  TEXT PRIMARY KEY,
+  used INTEGER NOT NULL DEFAULT 0
+);

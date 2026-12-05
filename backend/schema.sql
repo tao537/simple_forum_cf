@@ -99,3 +99,10 @@ CREATE TABLE IF NOT EXISTS site_settings (
   updated_at TEXT    NOT NULL DEFAULT (datetime('now','localtime'))
 );
 INSERT OR IGNORE INTO site_settings (id, data) VALUES (1, '{}');
+
+-- ==================== AI 每日额度（音乐页「情绪点歌 DJ」）====================
+-- 按北京时间日期计数，每天上限 300；只存计数，不存对话内容
+CREATE TABLE IF NOT EXISTS ai_usage (
+  day  TEXT PRIMARY KEY,
+  used INTEGER NOT NULL DEFAULT 0
+);

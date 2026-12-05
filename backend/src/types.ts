@@ -7,6 +7,10 @@ export type Bindings = {
   JWT_SECRET: string;
   // 图片存储（Cloudflare KV）
   IMG_KV: KVNamespace;
+  // Workers AI（情绪点歌 DJ 用；未绑定时模块自动走本地兜底）
+  AI?: {
+    run: (model: string, input: unknown) => Promise<any>;
+  };
 };
 
 export type Variables = {
