@@ -483,6 +483,10 @@
   renderCats();
   loadList();
   loadBlogTemplates();
+
+  // 支持从别处直接打开某篇：/blog.html?id=12（导航热榜、站内分享都走这个）
+  const deepBlogId = Number(new URLSearchParams(location.search).get('id'));
+  if (deepBlogId) openBlog(deepBlogId);
 </script>
 </body>
 </html>

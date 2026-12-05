@@ -5,7 +5,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>苦海导航</title>
-<link rel="stylesheet" href="nav.css?v=20261207d">
+<link rel="stylesheet" href="nav.css?v=20261207e">
 </head>
 <body>
 
@@ -65,6 +65,28 @@
     </div>
     <div class="nv-share-msg" id="nvShareMsg"></div>
     <div class="nv-share-grid" id="nvShareGrid"><div class="nv-empty">正在加载…</div></div>
+  </section>
+
+  <!-- 内容广场：直接拉站内三个接口的热门数据，不写死任何一条 -->
+  <section class="nv-block nv-hot" id="nvHotBlock">
+    <div class="nv-block-head">
+      <h2>内容广场 <i class="nv-live">实时</i></h2>
+      <span>论坛热帖 / 游戏热门 / 最新博客，都是现拉的</span>
+    </div>
+    <div class="nv-hot-grid">
+      <div class="nv-hot-col">
+        <div class="nv-hot-head"><b>🔥 论坛热帖</b><a href="/forum.html">全部 →</a></div>
+        <div class="nv-hot-list" id="nvHotForum"><div class="nv-empty">加载中…</div></div>
+      </div>
+      <div class="nv-hot-col">
+        <div class="nv-hot-head"><b>◈ 游戏热门</b><a href="/game.html">全部 →</a></div>
+        <div class="nv-hot-list" id="nvHotGame"><div class="nv-empty">加载中…</div></div>
+      </div>
+      <div class="nv-hot-col">
+        <div class="nv-hot-head"><b>📝 最新博客</b><a href="/blog.html">全部 →</a></div>
+        <div class="nv-hot-list" id="nvHotBlog"><div class="nv-empty">加载中…</div></div>
+      </div>
+    </div>
   </section>
 
   <section class="nv-block">
@@ -158,6 +180,8 @@
   const RC_KEY = 'nav_recent_v1';
   let kw = '';
   let group = '全部';
+  let counts = {};        // 站内内容实时计数：{ forum, game, blog }
+  let shareTotal = 0;     // 「资源共享」帖子数，用于从论坛总数里扣掉
 
   const $ = (id) => document.getElementById(id);
   const esc = escapeHtml;
@@ -168,15 +192,23 @@
     return `<${tag} class="nv-card" href="${esc(it.href || it.url)}"${attrs} data-name="${esc(it.name)}" data-url="${esc(it.href || it.url)}"${external ? ' data-ext="1"' : ''}>
       <span class="nv-ico">${it.icon || '🔗'}</span>
       <span class="nv-main">
-        <b>${esc(it.name)}</b>
+        <b>${esc(it.name)}${it.badge ? `<i class="nv-badge">${esc(it.badge)}</i>` : ''}</b>
         <em>${esc(it.desc || '')}</em>
       </span>
       ${external ? '<span class="nv-arrow">↗</span>' : ''}
     </a>`;
   }
 
+  // 入口卡上的实时数字（帖子/游戏/博客总数），拿不到就不显示
+  const BADGE_KEY = { '论坛': 'forum', '博客': 'blog', '游戏站': 'game' };
+  const BADGE_UNIT = { forum: '帖', blog: '篇', game: '款' };
+
   function renderIn() {
-    $('nvIn').innerHTML = SITE.map((x) => card(x, false)).join('');
+    $('nvIn').innerHTML = SITE.map((x) => {
+      const k = BADGE_KEY[x.name];
+      const n = k === 'forum' ? forumCount() : (k ? counts[k] : null);
+      return card({ ...x, badge: n == null ? '' : `${n} ${BADGE_UNIT[k]}` }, false);
+    }).join('');
   }
 
   function renderGroups() {
@@ -192,8 +224,95 @@
       : '<div class="nv-empty">没搜到，换个词试试。</div>';
     $('nvStat').textContent = kw
       ? `“${kw}” 命中 ${list.length} 个站外站点`
-      : `本站 ${SITE.length} 个入口 · 站外 ${OUT.length} 个站点`;
+      : statText();
     renderShare();          // 顶部搜索框也顺带过滤共享资源
+  }
+
+  function forumCount() {
+    return counts.posts == null ? null : Math.max(0, counts.posts - shareTotal);
+  }
+
+  function statText() {
+    const base = `本站 ${SITE.length} 个入口 · 站外 ${OUT.length} 个站点`;
+    const bits = [];
+    const f = forumCount();
+    if (f != null) bits.push(`帖子 ${f}`);
+    if (counts.game != null) bits.push(`游戏 ${counts.game}`);
+    if (counts.blog != null) bits.push(`博客 ${counts.blog}`);
+    return bits.length ? `${base} · ${bits.join(' · ')}` : base;
+  }
+
+  // ---------------- 内容广场：拉站内接口的热门 ----------------
+  function timeAgo(s) {
+    const t = Date.parse(String(s || '').replace(' ', 'T'));
+    if (!t) return String(s || '').slice(0, 10);
+    const d = Math.floor((Date.now() - t) / 86400000);
+    if (d <= 0) return '今天';
+    if (d === 1) return '昨天';
+    if (d < 30) return `${d} 天前`;
+    return String(s).slice(0, 10);
+  }
+
+  function hotRow(it, i) {
+    const lead = it.thumb
+      ? `<span class="nv-hot-thumb"><img src="${esc(it.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" /></span>`
+      : `<span class="nv-hot-rk${i < 3 ? ' top' : ''}">${i + 1}</span>`;
+    return `<a class="nv-hot-row${it.thumb ? ' media' : ''}" href="${esc(it.href)}" data-name="${esc(it.title)}" data-url="${esc(it.href)}">
+      ${lead}
+      <span class="nv-hot-tx"><b>${esc(it.title)}</b><em>${esc(it.meta)}</em></span>
+    </a>`;
+  }
+
+  function fillHot(id, rows, emptyText) {
+    $(id).innerHTML = rows.length
+      ? rows.map(hotRow).join('')
+      : `<div class="nv-empty">${esc(emptyText)}</div>`;
+  }
+
+  async function loadHot() {
+    const safe = (p) => p.catch(() => null);
+    const [pf, pg, pb] = await Promise.all([
+      safe(api('/api/posts?sort=hot&size=12')),
+      safe(api('/api/game/posts?sort=hot&size=6')),
+      safe(api('/api/blogs?sort=new&size=4')),
+    ]);
+
+    // 论坛热帖：排除「资源共享」（那是导航置顶板块的内容，不算论坛帖）
+    const forum = ((pf && pf.rows) || [])
+      .filter((p) => p.category !== SHARE_CAT)
+      .slice(0, 6)
+      .map((p) => ({
+        href: `/post.html?id=${p.id}`,
+        title: p.title,
+        meta: [p.category || '帖子', `🔥 ${p.views || 0}`, `💬 ${p.comment_count || 0}`].join(' · '),
+        thumb: '',
+      }));
+
+    // 游戏热门：带封面缩略图
+    const game = ((pg && pg.rows) || []).slice(0, 4).map((p) => ({
+      href: `/game-post.html?id=${p.id}`,
+      title: p.title,
+      meta: [`🔥 ${p.views || 0}`, `💬 ${p.comment_count || 0}`].join(' · '),
+      thumb: parseImages(p.images)[0] || '',
+    }));
+
+    // 最新博客
+    const blog = ((pb && pb.rows) || []).slice(0, 3).map((b) => ({
+      href: `/blog.html?id=${b.id}`,
+      title: b.title,
+      meta: [b.category || '随笔', `👁 ${b.views || 0}`, timeAgo(b.created_at)].filter(Boolean).join(' · '),
+      thumb: b.cover || '',
+    }));
+
+    fillHot('nvHotForum', forum, '论坛还没有帖子');
+    fillHot('nvHotGame', game, '游戏站还没有内容');
+    fillHot('nvHotBlog', blog, '还没有人写文章');
+
+    if (pf) counts.posts = pf.total || 0;
+    if (pg) counts.game = pg.total || 0;
+    if (pb) counts.blog = pb.total || 0;
+    renderIn();
+    renderOut();
   }
 
   // ---------------- 最近打开 ----------------
@@ -374,6 +493,7 @@
     try {
       const d = await api(`/api/posts?category=${encodeURIComponent(SHARE_CAT)}&size=${SHARE_MAX}&sort=new`);
       const rows = Array.isArray(d.rows) ? d.rows : [];
+      shareTotal = Number(d.total) || rows.length;
       const seen = new Set();
       const next = [];
       const me = auth.getUser() || {};
@@ -401,6 +521,7 @@
       shareRows = next;
       shareLoaded = true;
       renderShare();
+      if (counts.posts != null) { renderIn(); renderOut(); }   // 论坛帖数要扣掉共享资源
     } catch (e) {
       if (box) box.innerHTML = `<div class="nv-empty">资源列表加载失败：${esc(e.message || '稍后再试')}</div>`;
     }
@@ -595,6 +716,7 @@
   renderOut();
   renderRecent();
   loadShare();
+  loadHot();
 </script>
 </body>
 </html>
