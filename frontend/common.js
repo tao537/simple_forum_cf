@@ -1,4 +1,4 @@
-// 共享的登录态管理：localStorage 存储 token 与用户信息
+﻿// 共享的登录态管理：localStorage 存储 token 与用户信息
 const TOKEN_KEY = 'forum_token';
 const USER_KEY = 'forum_user';
 
@@ -960,7 +960,7 @@ export function initDjAssistant() {
     .dj-assist-quota { padding: 0 14px 10px; font-size: 11.5px; color: #6f84a3; text-align: right; }
     @media (max-width: 720px) {
       .dj-assist-btn { left: 14px; bottom: 14px; width: 46px; height: 46px; font-size: 19px; }
-      .dj-assist-panel { left: 10px; right: 10px; width: auto; bottom: 96px; max-height: 66vh; }
+      .dj-assist-panel { left: 10px; right: 10px; width: auto; bottom: 112px; max-height: 66vh; }
     }`;
   document.head.appendChild(style);
   document.body.appendChild(btn);
@@ -1004,12 +1004,16 @@ export function initDjAssistant() {
 
   function renderSongs(songs) {
     if (!songs.length) { songsBox.innerHTML = '<div class="dj-assist-empty">没搜到合适的，换个说法试试</div>'; return; }
+    // 上游曲库名里常带 &apos; / &nbsp; 之类实体，先还原再转义，避免页面显示成 "Annie&apos;s"
+    const clean = (v) => String(v || '')
+      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'");
     songsBox.innerHTML = songs.slice(0, 3).map((s, i) => `
       <button class="dj-assist-song" type="button" data-i="${i}">
         <span class="pl">▶</span>
         <span class="meta">
-          <span class="nm">${escapeHtml(s.name || '未知歌曲')}</span>
-          <span class="ar">${escapeHtml(s.artist || '')}</span>
+          <span class="nm">${escapeHtml(clean(s.name) || '未知歌曲')}</span>
+          <span class="ar">${escapeHtml(clean(s.artist))}</span>
         </span>
       </button>`).join('');
     songsBox.querySelectorAll('.dj-assist-song').forEach((el) => {
