@@ -56,10 +56,23 @@ routes.get('/api/music/search', async (c) => {
   const keyword = String(c.req.query('keyword') || '').trim();
   if (!keyword) return c.json({ songs: [] });
 
+  // 0) KV 缓存：解析站按出口 IP 限流（返回 "Rate limit"），
+  //    同一关键词 30 分钟内只打一次上游，首页热门 + 猜歌名会反复查同一批词。
+  const cacheKey = 'msearch:v1:' + keyword.toLowerCase();
+  const kv = c.env.IMG_KV;
+  try {
+    const hit = await kv.get(cacheKey, 'json');
+    if (hit && Array.isArray((hit as any).songs) && (hit as any).songs.length) {
+      return c.json({ songs: (hit as any).songs, source: (hit as any).source, cached: true });
+    }
+  } catch { /* 缓存读失败不影响主流程 */ }
+
   // 1) 网易云解析站
   const rows = await gdstudioFetch({ types: 'search', source: 'netease', name: keyword, count: '20', pages: '1' });
   if (Array.isArray(rows) && rows.length) {
-    return c.json({ songs: rows.map(mapGdRow), source: 'netease' });
+    const songs = rows.map(mapGdRow);
+    try { await kv.put(cacheKey, JSON.stringify({ songs, source: 'netease' }), { expirationTtl: 1800 }); } catch { /* 忽略 */ }
+    return c.json({ songs, source: 'netease' });
   }
 
   // 2) 兜底：iTunes 30 秒预览（解析站不可用时仍能试听，preview 可直接播放）
@@ -80,6 +93,9 @@ routes.get('/api/music/search', async (c) => {
       preview: item.previewUrl || '',
       duration: Math.round(item.trackTimeMillis / 1000),
     }));
+    if (songs.length) {
+      try { await kv.put(cacheKey, JSON.stringify({ songs, source: 'itunes' }), { expirationTtl: 1800 }); } catch { /* 忽略 */ }
+    }
     return c.json({ songs, source: 'itunes' });
   } catch (e: any) {
     console.error('音乐搜索兜底失败:', e);

@@ -948,8 +948,11 @@ djInput.addEventListener('keydown', (e) => {
 // ==================== 猜歌名小游戏 ====================
 // 只播放前 10 秒，不做频谱分析——第三方音频源没有 CORS 头，
 // AnalyserNode 拿不到有效数据，所以这里刻意避开 Web Audio，只用一个独立 <audio>。
-const GS_KEYS = ['周杰伦', '林俊杰', '陈奕迅', '邓紫棋', '热门 流行', '粤语 金曲'];
+const GS_KEYS = ['周杰伦', '陈奕迅', '邓紫棋', '林俊杰'];
 const GS_ROUND_SEC = 10;
+// 解析站并发一多就返回 "Rate limit"，所以：串行请求 + 重试 + 缓存 12 小时
+const GS_CACHE_KEY = 'kuhai_guess_pool_v1';
+const GS_CACHE_TTL = 12 * 3600 * 1000;
 
 const gsAudio = document.getElementById('gsAudio');
 const gsOptions = document.getElementById('gsOptions');
@@ -980,36 +983,80 @@ function gsShuffle(arr) {
   return a;
 }
 
+function gsReadCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(GS_CACHE_KEY) || 'null');
+    if (c && Array.isArray(c.songs) && c.songs.length >= 8 && Date.now() - c.t < GS_CACHE_TTL) return c.songs;
+  } catch { /* 忽略 */ }
+  return null;
+}
+
+function gsWriteCache(songs) {
+  try { localStorage.setItem(GS_CACHE_KEY, JSON.stringify({ t: Date.now(), songs })); } catch { /* 忽略 */ }
+}
+
 async function gsBuildPool() {
   if (gsLoadingPool) return;
   gsLoadingPool = true;
   gsLoading.hidden = false;
   gsLoading.textContent = '正在准备曲库…';
+
+  // 1) 有缓存先用缓存，秒开，不打扰解析站
+  const cached = gsReadCache();
+  if (cached) {
+    gsPool = cached;
+    gsLoading.hidden = true;
+    gsLoadingPool = false;
+    gsNewRound();
+    return;
+  }
+
   try {
-    const lists = await Promise.all(GS_KEYS.map((k) =>
-      fetch(`${resolveBaseUrl()}/api/music/search?keyword=${encodeURIComponent(k)}`)
-        .then((r) => r.json())
-        .then((d) => d.songs || [])
-        .catch(() => [])
-    ));
     const seen = new Set();
     const pool = [];
-    for (const s of lists.flat()) {
-      const name = String(s.name || '').trim();
-      if (!name || (!s.urlId && !s.preview)) continue;
-      const key = name + '|' + (s.artist || '');
-      if (seen.has(key)) continue;
-      seen.add(key);
-      pool.push(s);
+    const push = (list) => {
+      for (const s of list) {
+        const name = String(s.name || '').trim();
+        if (!name || (!s.urlId && !s.preview)) continue;
+        const key = name;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        pool.push(s);
+      }
+    };
+
+    // 2) 先吃已有的热门缓存（loadHotTracks 已经拉过，通常现成）
+    try {
+      const hot = JSON.parse(localStorage.getItem(HOT_CACHE_KEY) || 'null');
+      if (hot && Array.isArray(hot.songs)) push(hot.songs);
+    } catch { /* 忽略 */ }
+
+    // 3) 串行搜，每个关键词失败重试一次，凑够 16 首就停手
+    for (const k of GS_KEYS) {
+      if (pool.length >= 16) break;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const r = await fetch(`${resolveBaseUrl()}/api/music/search?keyword=${encodeURIComponent(k)}`);
+          const d = await r.json();
+          const songs = d.songs || [];
+          if (songs.length) { push(songs); break; }
+        } catch { /* 重试一次 */ }
+        await sleep(400);
+      }
+      await sleep(400);
     }
+
     gsPool = pool;
-    if (!gsPool.length) {
-      gsLoading.textContent = '曲库没准备好（搜索接口不可用），稍后点“换一首”重试';
-      return;
+    if (gsPool.length >= 4) {
+      gsWriteCache(gsPool);
+      gsLoading.hidden = true;
+      gsNewRound();
+    } else {
+      gsLoading.hidden = false;
+      gsLoading.textContent = '曲库暂时拉不到（解析站限流），等一会儿点“换一首”再试';
     }
-    gsLoading.hidden = true;
-    gsNewRound();
   } catch (e) {
+    gsLoading.hidden = false;
     gsLoading.textContent = '曲库加载失败：' + e.message;
   } finally {
     gsLoadingPool = false;
@@ -1150,7 +1197,10 @@ gsPlayBtn.addEventListener('click', () => {
   else gsStopSnippet();
 });
 gsNext.addEventListener('click', () => { gsNewRound(); });
-gsSkip.addEventListener('click', () => { gsNewRound(); });
+gsSkip.addEventListener('click', () => {
+  if (gsPool.length < 4) { gsBuildPool(); return; }
+  gsNewRound();
+});
 
 function guessInitOnce() {
   if (gsInit) return;
