@@ -5,7 +5,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>苦海博客</title>
-<link rel="stylesheet" href="blog.css?v=20261205b">
+<link rel="stylesheet" href="blog.css?v=20261207a">
 </head>
 <body>
 
@@ -46,8 +46,16 @@
 
   <!-- 详情视图 -->
   <section id="detailView" hidden>
+    <div class="read-progress" aria-hidden="true"><i id="readFill"></i></div>
     <button class="back-link" type="button" onclick="backToList()">← 返回博客列表</button>
-    <article id="detail"></article>
+    <div class="detail-wrap">
+      <article id="detail"></article>
+      <aside class="detail-toc" id="detailToc" hidden>
+        <div class="toc-head">目录<span id="tocCount"></span></div>
+        <nav class="toc-list" id="tocList"></nav>
+        <button class="toc-top" type="button" id="tocTop">↑ 回到顶部</button>
+      </aside>
+    </div>
   </section>
 </div>
 
@@ -197,6 +205,8 @@
       document.getElementById('listView').hidden = true;
       document.getElementById('detailView').hidden = false;
       window.scrollTo({ top: 0 });
+      buildToc();
+      updateReadProgress();
     } catch (e) {
       console.error('[博客模块] 详情加载失败:', e);
       alert('加载失败：' + e.message);
@@ -211,6 +221,8 @@
   function renderDetail(b) {
     const author = b.author_nickname || b.author_name;
     const cover = b.cover ? `<img class="detail-cover" src="${escapeHtml(b.cover)}" alt="" />` : '';
+    const chars = (b.content || '').replace(/\s+/g, '').length;
+    const mins = Math.max(1, Math.round(chars / 380));
     const actions = canEdit(b)
       ? `<div class="detail-actions">
            <button class="btn" type="button" onclick="editBlog()">✏️ 编辑</button>
@@ -223,6 +235,7 @@
         <span>👤 ${escapeHtml(author || '佚名')}</span>
         <span>👁 ${b.views || 0}</span>
         <span>${escapeHtml((b.created_at || '').slice(0, 10))}</span>
+        <span>📝 ${chars} 字 · 约 ${mins} 分钟</span>
         ${b.category ? `<span class="cat">${escapeHtml(b.category)}</span>` : ''}
       </div>
       ${cover}
@@ -233,8 +246,104 @@
   window.backToList = function() {
     document.getElementById('detailView').hidden = true;
     document.getElementById('listView').hidden = false;
+    document.body.classList.remove('reading');
+    document.getElementById('detailToc').hidden = true;
+    document.getElementById('readFill').style.width = '0%';
+    tocHeads = [];
     loadList();
   };
+
+  // ---------- 目录 + 阅读进度 ----------
+  // 目录由正文里的 h2/h3/h4 现算，标题少于两个就不摆（短文给了也是占地方）；
+  // 进度条读的是 #detailView 的滚动区间，不是整页高度，所以页脚不会把进度拖到 100%。
+  let tocHeads = [];
+
+  function buildToc() {
+    const box = document.getElementById('detailToc');
+    const list = document.getElementById('tocList');
+    const content = document.querySelector('#detail .detail-content');
+    document.body.classList.remove('reading');
+    box.hidden = true;
+    list.innerHTML = '';
+    if (!content) { tocHeads = []; return; }
+
+    tocHeads = Array.from(content.querySelectorAll('h2, h3, h4'));
+    tocHeads.forEach((h, i) => {
+      if (!h.id) h.id = 'sec-' + (i + 1);
+    });
+
+    if (tocHeads.length < 2) { tocHeads = []; return; }
+
+    list.innerHTML = tocHeads.map((h) => {
+      const lv = h.tagName.toLowerCase();
+      return `<button type="button" class="toc-item lv-${lv}" data-id="${h.id}" title="${escapeHtml(h.textContent.trim())}">${escapeHtml(h.textContent.trim())}</button>`;
+    }).join('');
+    document.getElementById('tocCount').textContent = tocHeads.length + ' 节';
+    box.hidden = false;
+    document.body.classList.add('reading');
+    markTocActive();
+  }
+
+  function markTocActive() {
+    const list = document.getElementById('tocList');
+    if (!tocHeads.length || !list) return;
+    let cur = tocHeads[0];
+    for (const h of tocHeads) {
+      if (h.getBoundingClientRect().top <= 120) cur = h;
+      else break;
+    }
+    const items = list.querySelectorAll('.toc-item');
+    items.forEach((b) => b.classList.toggle('on', b.dataset.id === cur.id));
+  }
+
+  function updateReadProgress() {
+    const dv = document.getElementById('detailView');
+    const fill = document.getElementById('readFill');
+    if (!dv || !fill) return;
+    if (dv.hidden) { fill.style.width = '0%'; return; }
+    const rect = dv.getBoundingClientRect();
+    const start = window.scrollY + rect.top;
+    const end = start + rect.height - window.innerHeight;
+    // 正文比一屏还短就没有"进度"可言，整条藏起来，别一进页面就顶满
+    const scroller = fill.parentElement;
+    if (end <= start) {
+      fill.style.width = '0%';
+      if (scroller) scroller.style.opacity = '0';
+      return;
+    }
+    if (scroller) scroller.style.opacity = '1';
+    const p = (window.scrollY - start) / (end - start);
+    const clamped = Math.max(0, Math.min(1, p));
+    fill.style.width = (clamped * 100).toFixed(2) + '%';
+  }
+
+  let readTick = 0;
+  function onReadScroll() {
+    if (readTick) return;
+    readTick = requestAnimationFrame(() => {
+      readTick = 0;
+      updateReadProgress();
+      if (!document.getElementById('detailView').hidden) markTocActive();
+    });
+  }
+
+  window.addEventListener('scroll', onReadScroll, { passive: true });
+  window.addEventListener('resize', onReadScroll);
+
+  document.getElementById('tocList').addEventListener('click', (e) => {
+    const b = e.target.closest('.toc-item');
+    if (!b) return;
+    const el = document.getElementById(b.dataset.id);
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY - 78;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    document.getElementById('tocList').querySelectorAll('.toc-item')
+      .forEach((x) => x.classList.toggle('on', x === b));
+  });
+
+  document.getElementById('tocTop').addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 
   // ---------- 编辑器 ----------
   window.setCategory = function(c) { state.category = c; state.page = 1; renderCats(); loadList(); };

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>苦海音乐</title>
-<link rel="stylesheet" href="music.css?v=20261206a">
+<link rel="stylesheet" href="music.css?v=20261207a">
 </head>
 <body>
 <div class="container">
@@ -91,6 +91,48 @@
   </main>
 
   <aside class="mz-side">
+    <!-- 正在播放：与大播放器共用一份状态，换个更小的视角，滚到下面也知道在放什么 -->
+    <section class="np-card" id="npCard">
+      <div class="np-head">
+        <span class="np-kicker">NOW PLAYING</span>
+        <span class="np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="np-body">
+        <div class="np-cover" id="npCover">♫</div>
+        <div class="np-meta">
+          <div class="np-name" id="npName">还没开始听</div>
+          <div class="np-artist" id="npArtist">点热门试听或搜一首</div>
+          <div class="np-src" id="npSrc">—</div>
+        </div>
+      </div>
+      <div class="np-bar"><i id="npBarFill"></i></div>
+      <div class="np-acts">
+        <button type="button" id="npToggle" disabled>▶ 播放</button>
+        <button type="button" id="npAdd" disabled>＋ 收藏</button>
+      </div>
+    </section>
+
+    <!-- 最近搜索 -->
+    <section class="sd-card">
+      <div class="sd-head"><b>最近搜索</b><button type="button" id="rsClear">清空</button></div>
+      <div class="rs-list" id="rsList"><span class="sd-empty">还没有搜索记录</span></div>
+    </section>
+
+    <!-- 歌单速览 -->
+    <section class="sd-card">
+      <div class="sd-head"><b>歌单速览</b><span class="sd-note">存在本机</span></div>
+      <div class="ov-stats">
+        <div class="ov-cell"><b id="ovLists">0</b><span>张歌单</span></div>
+        <div class="ov-cell"><b id="ovSongs">0</b><span>首歌</span></div>
+        <div class="ov-cell"><b id="ovPlayed">0</b><span>播放过</span></div>
+      </div>
+      <div class="ov-now">当前歌单：<b id="ovActive">我的收藏</b></div>
+      <div class="ov-acts">
+        <button type="button" id="ovShuffle">🎲 随机播一首</button>
+        <button type="button" id="ovGo">🎧 歌单广场</button>
+      </div>
+    </section>
+
     <div class="pl-panel" id="playlistPanel"></div>
     <div class="mz-tip">
       歌单存在这台浏览器里，清缓存会丢；换设备不会同步。
@@ -521,6 +563,7 @@ window.searchMusic = async function(keyword) {
   }
   
   document.getElementById('searchInput').value = kw;
+  pushRecent(kw);
   const list = document.getElementById('searchList');
   list.innerHTML = '<div class="empty">搜索中...</div>';
   document.getElementById('searchResult').style.display = 'block';
@@ -696,6 +739,9 @@ async function playSong(song) {
   
   playBtn.textContent = '⏸';
   player.classList.add('playing');
+  bumpPlayCount();
+  renderNowCard();
+  renderOverview();
   renderPlaylist();
   } catch (e) {
     console.error('[音乐模块] 播放失败:', e);
@@ -771,11 +817,13 @@ audio.addEventListener('ended', () => {
 audio.addEventListener('play', () => {
   playBtn.textContent = '⏸';
   player.classList.add('playing');
+  renderNowCard();
   if (nowSong) writeMusicNow({ src: 'big', song: snapMusic(nowSong), url: audio.src, playing: true, position: audio.currentTime || 0 });
 });
 audio.addEventListener('pause', () => {
   playBtn.textContent = '▶';
   player.classList.remove('playing');
+  renderNowCard();
   if (nowSong) writeMusicNow({ src: 'big', song: snapMusic(nowSong), url: audio.src, playing: false, position: audio.currentTime || 0 });
 });
 let lastSyncAt = 0;
@@ -1280,6 +1328,161 @@ function spzLoadOnce() {
   spzBindOnce();
   spzLoad(false);
 }
+
+// ==================== 右侧栏：正在播 / 最近搜索 / 歌单速览 ====================
+// 三张卡都只读现成的状态（nowSong / Playlists / localStorage），不发任何新请求，
+// 所以加多少张都不会拖慢首屏。
+
+const RS_KEY = 'music_recent_search_v1';
+const PC_KEY = 'music_play_count_v1';
+
+const SRC_LABEL = { netease: '网易云', kuwo: '酷我', tencent: 'QQ音乐', spotify: 'Spotify', migu: '咪咕' };
+
+const npCard = document.getElementById('npCard');
+const npCover = document.getElementById('npCover');
+const npName = document.getElementById('npName');
+const npArtist = document.getElementById('npArtist');
+const npSrc = document.getElementById('npSrc');
+const npBar = document.getElementById('npBarFill');
+const npToggle = document.getElementById('npToggle');
+const npAdd = document.getElementById('npAdd');
+
+/** 把当前曲目 + 播放状态画到「正在播放」卡上 */
+function renderNowCard() {
+  if (!npCard) return;
+  const playing = !!audio.src && !audio.paused;
+  npCard.classList.toggle('playing', playing);
+
+  // 顶部那行小字和卡片保持一致，别一个说「还没开始听」一个说「晴天」
+  const hint = document.getElementById('mzNowHint');
+  if (hint) {
+    hint.textContent = !nowSong ? '还没开始听'
+      : `${playing ? '正在播放' : '待播放'} · ${nowSong.name}${nowSong.artist ? ' — ' + nowSong.artist : ''}`;
+  }
+
+  if (!nowSong) {
+    npCover.innerHTML = '♫';
+    npName.textContent = '还没开始听';
+    npArtist.textContent = '点热门试听或搜一首';
+    npSrc.textContent = '—';
+    npToggle.textContent = '▶ 播放';
+    npToggle.disabled = true;
+    npAdd.disabled = true;
+    npBar.style.width = '0%';
+    return;
+  }
+
+  npCover.innerHTML = nowSong.artwork
+    ? `<img src="${escapeHtml(nowSong.artwork)}" alt="" referrerpolicy="no-referrer">`
+    : '♫';
+  npName.textContent = nowSong.name || '未知歌曲';
+  npName.title = nowSong.name || '';
+  npArtist.textContent = nowSong.artist || '未知歌手';
+  npSrc.textContent = SRC_LABEL[nowSong.source] || '在线';
+  npToggle.textContent = playing ? '⏸ 暂停' : '▶ 播放';
+  npToggle.disabled = false;
+  npAdd.disabled = false;
+  const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+  npBar.style.width = pct.toFixed(2) + '%';
+}
+
+// ---------- 最近搜索（只在关键词非空时记一条，最多 12 条） ----------
+function readRecent() {
+  try {
+    const a = JSON.parse(localStorage.getItem(RS_KEY) || '[]');
+    return Array.isArray(a) ? a.filter((x) => typeof x === 'string' && x) : [];
+  } catch { return []; }
+}
+
+function pushRecent(kw) {
+  const k = String(kw || '').trim();
+  if (!k) return;
+  const a = readRecent().filter((x) => x !== k);
+  a.unshift(k);
+  try { localStorage.setItem(RS_KEY, JSON.stringify(a.slice(0, 12))); } catch { /* 隐私模式忽略 */ }
+  renderRecent();
+}
+
+function renderRecent() {
+  const box = document.getElementById('rsList');
+  if (!box) return;
+  const a = readRecent();
+  if (!a.length) {
+    box.innerHTML = '<span class="sd-empty">还没有搜索记录</span>';
+    return;
+  }
+  box.innerHTML = a.map((k, i) => `
+    <button type="button" class="rs-chip" data-i="${i}" title="再搜一次：${escapeHtml(k)}">${escapeHtml(k)}</button>
+  `).join('');
+}
+
+// ---------- 播放计数（存本机，只用来给速览卡一个数字） ----------
+function readPlayCount() {
+  const n = Number(localStorage.getItem(PC_KEY) || 0);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+function bumpPlayCount() {
+  try { localStorage.setItem(PC_KEY, String(readPlayCount() + 1)); } catch { /* 忽略 */ }
+}
+
+// ---------- 歌单速览 ----------
+function renderOverview() {
+  if (!document.getElementById('ovLists')) return;
+  const lists = Playlists.all();
+  const total = lists.reduce((n, l) => n + l.songs.length, 0);
+  document.getElementById('ovLists').textContent = lists.length;
+  document.getElementById('ovSongs').textContent = total;
+  document.getElementById('ovPlayed').textContent = readPlayCount();
+  document.getElementById('ovActive').textContent = Playlists.active().name;
+}
+
+document.getElementById('rsList').addEventListener('click', (e) => {
+  const b = e.target.closest('.rs-chip');
+  if (!b) return;
+  const kw = readRecent()[Number(b.dataset.i)];
+  if (kw) searchMusic(kw);
+});
+
+document.getElementById('rsClear').addEventListener('click', () => {
+  try { localStorage.removeItem(RS_KEY); } catch { /* 忽略 */ }
+  renderRecent();
+  toastMsg('搜索记录已清空');
+});
+
+npToggle.addEventListener('click', () => togglePlay());
+
+npAdd.addEventListener('click', () => {
+  if (!nowSong) return;
+  const r = Playlists.addSong(nowSong);
+  if (r === 'duplicate') return toastMsg('已经在「' + Playlists.active().name + '」里了', true);
+  if (r === 'added') toastMsg('已加入「' + Playlists.active().name + '」：' + nowSong.name);
+});
+
+document.getElementById('ovShuffle').addEventListener('click', () => {
+  const songs = Playlists.songs();
+  if (!songs.length) { toastMsg('当前歌单还是空的，先在搜索结果上点 ＋', true); return; }
+  const i = Math.floor(Math.random() * songs.length);
+  currentIndex = i;
+  toastMsg('随机到：' + (songs[i].name || '一首歌'));
+  playSong(songs[i]);
+});
+
+document.getElementById('ovGo').addEventListener('click', () => switchTab('spotify'));
+
+// 进度条跟随播放刷新（只改宽度，不重画封面，避免图片闪）
+audio.addEventListener('timeupdate', () => {
+  if (!npBar) return;
+  const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+  npBar.style.width = pct.toFixed(2) + '%';
+});
+
+// 歌单增删/切歌单时同步速览角标
+Playlists.onChange(() => renderOverview());
+
+renderNowCard();
+renderRecent();
+renderOverview();
 
 // 放在脚本最后：此时所有 DOM 常量都已初始化，?tab=guess 才能安全触发
 const tabParam = new URLSearchParams(location.search).get('tab');

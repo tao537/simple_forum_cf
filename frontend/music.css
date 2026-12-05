@@ -881,3 +881,180 @@ body::after {
   .spz-list { grid-template-columns: 1fr; }
 }
 .spz-tip { padding: 7px 10px; font-size: 11.5px; line-height: 1.6; color: #93a5bd; background: rgba(12,22,38,.92); }
+
+/* ================================================================
+   2026-12-07 右侧栏三卡：正在播 / 最近搜索 / 歌单速览
+   ----------------------------------------------------------------
+   侧栏变成可滚动的竖排卡片列，内容再多也不会把底部裁掉；
+   配色继续深蓝 + 青 + 暖金，不用紫色。
+   ================================================================ */
+.mz-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  padding-right: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(147,197,253,.3) transparent;
+}
+.mz-side::-webkit-scrollbar { width: 6px; }
+.mz-side::-webkit-scrollbar-thumb { background: rgba(147,197,253,.26); border-radius: 99px; }
+.mz-side::-webkit-scrollbar-track { background: transparent; }
+.mz-side > * { flex: none; }
+
+/* ---------- 正在播放 ---------- */
+.np-card {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 14px 12px;
+  border-radius: 18px;
+  background: linear-gradient(158deg, rgba(30,58,138,.62), rgba(10,21,38,.95) 64%);
+  border: 1px solid rgba(147,197,253,.22);
+  box-shadow: 0 18px 46px rgba(2,8,20,.5), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.np-card::after {
+  content: '';
+  position: absolute;
+  top: -70px; right: -60px;
+  width: 190px; height: 190px;
+  background: radial-gradient(circle, rgba(232,195,122,.22), transparent 68%);
+  pointer-events: none;
+}
+.np-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 11px; }
+.np-kicker { font-size: 10px; letter-spacing: .28em; color: var(--mz-gold); opacity: .85; }
+.np-eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 14px; }
+.np-eq i {
+  width: 3px; height: 4px; border-radius: 2px;
+  background: linear-gradient(180deg, #e8c37a, #3b82f6);
+  opacity: .4;
+}
+.np-card.playing .np-eq i { opacity: 1; animation: npEq .92s ease-in-out infinite; }
+.np-card.playing .np-eq i:nth-child(2) { animation-delay: .16s; }
+.np-card.playing .np-eq i:nth-child(3) { animation-delay: .32s; }
+.np-card.playing .np-eq i:nth-child(4) { animation-delay: .48s; }
+@keyframes npEq {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+.np-body { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.np-cover {
+  flex: none;
+  width: 62px; height: 62px;
+  display: grid; place-items: center;
+  border-radius: 14px;
+  overflow: hidden;
+  font-size: 24px;
+  color: #bfdbfe;
+  background: linear-gradient(145deg, #1e3a8a, #0b1728);
+  box-shadow: inset 0 0 0 1px rgba(147,197,253,.22), 0 8px 22px rgba(2,8,20,.5);
+}
+.np-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.np-meta { min-width: 0; flex: 1; }
+.np-name {
+  font-size: 14.5px; font-weight: 700; color: #eaf2ff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.np-artist {
+  margin-top: 2px; font-size: 12px; color: #93a5bd;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.np-src {
+  display: inline-block; margin-top: 6px;
+  padding: 1px 8px; border-radius: 99px;
+  font-size: 10.5px; letter-spacing: .08em;
+  color: #7dd3fc;
+  border: 1px solid rgba(125,211,252,.35);
+  background: rgba(125,211,252,.07);
+}
+.np-bar {
+  height: 3px; margin: 12px 0 10px;
+  border-radius: 99px;
+  background: rgba(147,197,253,.16);
+  overflow: hidden;
+}
+.np-bar i {
+  display: block; height: 100%; width: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #3b82f6, #7dd3fc 62%, #e8c37a);
+  transition: width .25s linear;
+}
+.np-acts { display: flex; gap: 8px; }
+.np-acts button {
+  flex: 1;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #dbeafe;
+  border: 1px solid rgba(147,197,253,.26);
+  background: rgba(147,197,253,.08);
+  transition: background .16s ease, border-color .16s ease;
+}
+.np-acts button:hover:not(:disabled) { background: rgba(147,197,253,.18); border-color: rgba(147,197,253,.45); }
+.np-acts button:disabled { opacity: .42; cursor: not-allowed; }
+
+/* ---------- 通用小卡（最近搜索 / 歌单速览） ---------- */
+.sd-card {
+  padding: 12px 14px 14px;
+  border-radius: 16px;
+  background: rgba(11,23,40,.86);
+  border: 1px solid rgba(147,197,253,.14);
+  box-shadow: 0 14px 34px rgba(2,8,20,.4);
+}
+.sd-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.sd-head b { font-size: 13px; font-weight: 600; letter-spacing: .06em; color: #e2ecff; }
+.sd-head button {
+  padding: 2px 4px; border: 0; background: none;
+  font-size: 11.5px; color: #7d8ea8; cursor: pointer;
+}
+.sd-head button:hover { color: var(--mz-gold); }
+.sd-note { font-size: 10.5px; color: #64748b; }
+.sd-empty { font-size: 11.5px; color: #6f819b; }
+
+.rs-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.rs-chip {
+  max-width: 100%;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 99px;
+  cursor: pointer;
+  color: #c7dcf7;
+  border: 1px solid rgba(147,197,253,.22);
+  background: rgba(147,197,253,.07);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: .15s ease;
+}
+.rs-chip:hover { color: var(--mz-gold); border-color: rgba(232,195,122,.5); background: rgba(232,195,122,.08); }
+
+.ov-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.ov-cell {
+  padding: 9px 4px;
+  text-align: center;
+  border-radius: 12px;
+  background: rgba(147,197,253,.06);
+  border: 1px solid rgba(147,197,253,.1);
+}
+.ov-cell b { display: block; font-size: 17px; color: #eaf2ff; font-variant-numeric: tabular-nums; }
+.ov-cell span { font-size: 10.5px; color: #7d8ea8; }
+.ov-now { margin: 10px 0; font-size: 11.5px; color: #8ba0bb; }
+.ov-now b { color: var(--mz-gold); font-weight: 600; }
+.ov-acts { display: flex; gap: 8px; }
+.ov-acts button {
+  flex: 1;
+  padding: 8px 6px;
+  font-size: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #dbeafe;
+  border: 1px solid rgba(147,197,253,.22);
+  background: rgba(59,130,246,.12);
+  transition: .16s ease;
+}
+.ov-acts button:hover { background: rgba(59,130,246,.24); }
+
+/* 窄屏：侧栏回到正文下方，「正在播」交给大播放器，不再重复占屏 */
+@media (max-width: 900px) {
+  .mz-side { order: 0; max-height: none; overflow: visible; padding-right: 0; }
+  .np-card { display: none; }
+}
