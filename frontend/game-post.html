@@ -87,7 +87,7 @@
 <div id="lightbox"><img id="lightboxImg" alt="" /></div>
 
 <!-- 密码门禁 -->
-<div class="gate" id="gate">
+<div class="gate" id="gate" style="display:none">
   <div class="card">
     <div class="em">🔐</div>
     <h2>进入游戏站</h2>
@@ -244,17 +244,35 @@
     return true;
   }
 
-  if (!gameAuth.isEntered()) {
-    document.getElementById('main').style.display = 'none';
-    document.getElementById('gate-pw').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') submitGate();
-    });
-  } else {
-    ensureEntered().then((ok) => {
-      if (ok) { document.getElementById('gate').style.display = 'none'; renderNav(); load(); refreshAuthUI(); }
-      else document.getElementById('main').style.display = 'none';
-    });
+  // 门禁启动：先问后端开没开；后台把门禁关了就直接进，不弹密码框
+  async function boot() {
+    let gateInfo = null;
+    try { gateInfo = await gameApi('/api/game/gate'); } catch { /* 接口异常时按「门禁开启」处理 */ }
+
+    if (gateInfo && gateInfo.enabled === false) {
+      document.getElementById('gate').style.display = 'none';
+      document.getElementById('main').style.display = '';
+      renderNav();
+      refreshAuthUI();
+      load();
+      return;
+    }
+
+    if (!gameAuth.isEntered()) {
+      document.getElementById('main').style.display = 'none';
+      document.getElementById('gate').style.display = 'flex';
+      document.getElementById('gate-pw').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitGate();
+      });
+      return;
+    }
+
+    const ok = await ensureEntered();
+    if (ok) { document.getElementById('gate').style.display = 'none'; renderNav(); load(); refreshAuthUI(); }
+    else document.getElementById('main').style.display = 'none';
   }
+
+  boot();
 
   function openImg(src) {
     document.getElementById('lightboxImg').src = src;
