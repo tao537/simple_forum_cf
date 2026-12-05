@@ -21,7 +21,15 @@ const routes = new Hono<Env>();
 
 const DAILY_LIMIT = 300;
 const MAX_MOOD_LEN = 200;
-const MODEL = '@cf/meta/llama-3.1-8b-instruct';
+// 模型按顺序尝试：上游会下架模型（llama-3.1-8b 已被标记 deprecated），
+// 所以不在代码里写死单一模型，任一条成功就用它，并把实际模型名回传方便排查。
+const MODELS = [
+  '@cf/qwen/qwen3.8-27b',
+  '@cf/zai-org/glm-4.7-flash',
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  '@cf/meta/llama-3.1-8b-instruct-fp8',
+];
+const MODEL_TIMEOUT_MS = 15000;
 
 // AI 不可用（未绑定 / 超时 / 报错）时的兜底：本地关键词映射，
 // 保证功能在免费额度耗尽或模型故障时依然能给出可用结果。
@@ -95,11 +103,45 @@ function parseModelText(text: string): { reply: string; keyword: string } {
   if (kw) {
     reply = raw.slice(0, kw.index ?? 0).trim();
   }
-  const sentence = reply.split('\n').filter((l) => l.trim())[0] || '';
+  const sentence = reply.split('\n').filter((l) => l.trim() && !/^(思考|分析|Thinking|Note)[:：]/i.test(l.trim())).pop() || '';
   return {
     reply: (sentence || FALLBACK_DEFAULT.reply).slice(0, 120),
     keyword: (kw ? kw[1] : '').replace(/["'“”「」]/g, '').trim().slice(0, 20) || FALLBACK_DEFAULT.keyword,
   };
+}
+
+/** 从不同模型的返回结构里取正文：llama 用 response，部分新模型走 OpenAI 风格 choices */
+function pickText(out: any): string {
+  if (!out) return '';
+  if (typeof out === 'string') return out;
+  if (typeof out.response === 'string') return out.response;
+  if (typeof out.result?.response === 'string') return out.result.response;
+  const c = out.choices?.[0]?.message?.content;
+  if (typeof c === 'string') return c;
+  return '';
+}
+
+/** 单次模型调用，超时或报错都返回 null，让上层换下一个模型 */
+async function runModel(ai: any, model: string, mood: string): Promise<string | null> {
+  const call = ai.run(model, {
+    messages: [
+      {
+        role: 'system',
+        content:
+          '你是中文音乐电台 DJ，语气温和、不说教、不卖惨。用户说一句心情，你先共情一句（不超过 40 字），' +
+          '再给一个 2-6 个字的中文搜歌关键词。只输出两行，不要任何解释、不要 Markdown：\n第一行：回复\n第二行：关键词：xxx',
+      },
+      { role: 'user', content: mood },
+    ],
+    max_tokens: 220,
+    temperature: 0.7,
+  });
+  const out = await Promise.race([
+    call,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('model timeout')), MODEL_TIMEOUT_MS)),
+  ]);
+  const text = pickText(out);
+  return text || null;
 }
 
 function fallbackFor(mood: string): { reply: string; keyword: string } {
@@ -142,23 +184,25 @@ routes.post('/api/ai/dj', async (c) => {
   let degraded = false;
   let degradedReason = '';
 
+  let modelUsed = '';
+  const errors: string[] = [];
   try {
     const ai = (c.env as any).AI;
     if (!ai || typeof ai.run !== 'function') throw new Error('AI binding 未配置');
-    const out: any = await ai.run(MODEL, {
-      messages: [
-        {
-          role: 'system',
-          content:
-            '你是中文音乐电台 DJ，语气温和、不说教、不卖惨。用户说一句心情，你先共情一句（不超过 40 字），' +
-            '再给一个 2-6 个字的中文搜歌关键词。严格按两行输出：\n第一行：回复\n第二行：关键词：xxx',
-        },
-        { role: 'user', content: mood },
-      ],
-      max_tokens: 220,
-      temperature: 0.7,
-    });
-    const parsed = parseModelText(out?.response ?? out?.result?.response ?? '');
+
+    let text = '';
+    for (const model of MODELS) {
+      try {
+        const out = await runModel(ai, model, mood);
+        if (out) { text = out; modelUsed = model; break; }
+        errors.push(`${model}: empty`);
+      } catch (e: any) {
+        errors.push(`${model}: ${String(e?.message || e).slice(0, 80)}`);
+      }
+    }
+    if (!text) throw new Error(errors.join(' | ').slice(0, 240));
+
+    const parsed = parseModelText(text);
     reply = parsed.reply;
     keyword = parsed.keyword;
   } catch (e: any) {
@@ -183,6 +227,7 @@ routes.post('/api/ai/dj', async (c) => {
     keyword,
     degraded,
     degraded_reason: degraded ? degradedReason : undefined,
+    model: modelUsed || undefined,
     used,
     limit: DAILY_LIMIT,
     remain: Math.max(0, DAILY_LIMIT - used),

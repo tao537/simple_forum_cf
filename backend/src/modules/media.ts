@@ -161,10 +161,17 @@ async function kuwoSearch(keyword: string): Promise<any[]> {
     }
     return (data?.abslist || [])
       .filter((t: any) => t?.SONGNAME && (t?.MUSICRID || t?.DC_TARGETID))
-      // 原曲优先：DJ 版 / 伴奏 / KTV / 翻唱 / 铃声 排到后面，避免第一首就是混音
+      // 原曲优先：DJ 版 / 伴奏 / KTV / 翻唱 / 现场 / 串烧 排到后面；
+      // 名字特别长的多半是拼盘或串烧，再降一档，避免第一首是演唱会大杂烩。
       .sort((a: any, b: any) => {
-        const bad = (x: any) => (/DJ|dj版|伴奏|KTV|翻唱|remix|Remix|混音|铃声|片段|Live|live/.test(String(x.SONGNAME || '')) ? 1 : 0);
-        return bad(a) - bad(b);
+        const score = (x: any) => {
+          const name = String(x.SONGNAME || '');
+          let s = 0;
+          if (/DJ|dj版|伴奏|KTV|翻唱|remix|Remix|混音|铃声|片段|live|Live|现场|演唱会|串烧|音乐节/i.test(name)) s += 2;
+          if (name.length > 14) s += 1;
+          return s;
+        };
+        return score(a) - score(b);
       })
       .map((t: any) => {
         const rid = String(t.MUSICRID || 'MUSIC_' + t.DC_TARGETID).replace(/^MUSIC_/, '');
