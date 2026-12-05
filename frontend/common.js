@@ -887,8 +887,9 @@ export function initDjAssistant() {
   btn.id = 'djAssist';
   btn.className = 'dj-assist-btn';
   btn.type = 'button';
-  btn.title = 'AI 电台 DJ';
-  btn.textContent = '🎧';
+  btn.title = 'AI 电台 DJ · 说一句心情，给你配歌';
+  btn.setAttribute('aria-label', '打开 AI 心情点歌');
+  btn.innerHTML = '<span class="dj-ai-ic">🎧</span><span class="dj-ai-tx"><b>AI 点歌</b><i>说句心情就开播</i></span>';
 
   const panel = document.createElement('section');
   panel.className = 'dj-assist-panel';
@@ -915,12 +916,43 @@ export function initDjAssistant() {
   const style = document.createElement('style');
   style.textContent = `
     .dj-assist-btn { position: fixed; left: 22px; bottom: 22px; z-index: 100;
-      width: 52px; height: 52px; border-radius: 50%; cursor: pointer; font-size: 22px; line-height: 1;
-      border: 1px solid rgba(125,211,252,.35); color: #e8c37a;
-      background: linear-gradient(145deg,#1e3a8a,#0f2148);
-      box-shadow: 0 10px 26px rgba(8,20,45,.55);
+      display: inline-flex; align-items: center; gap: 9px; height: 54px; padding: 0 18px 0 7px;
+      border-radius: 999px; cursor: pointer; border: 1px solid rgba(125,211,252,.5);
+      background: linear-gradient(120deg,#1e3a8a 0%,#2f62bd 46%,#16295c 100%);
+      color: #fff; box-shadow: 0 12px 30px rgba(8,20,45,.62), inset 0 0 0 1px rgba(232,195,122,.18);
       transition: transform .18s ease, box-shadow .18s ease; }
-    .dj-assist-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(8,20,45,.7); }
+    /* 一圈缓慢旋转的渐变光晕，让它在深色底上先被眼睛抓到 */
+    .dj-assist-btn::after { content: ''; position: absolute; inset: -4px; border-radius: 999px;
+      background: conic-gradient(from 0deg, rgba(125,211,252,0), rgba(125,211,252,.6), rgba(232,195,122,.8), rgba(125,211,252,0));
+      filter: blur(7px); opacity: .9; z-index: -1; animation: djSpin 6s linear infinite; }
+    .dj-assist-btn:hover { transform: translateY(-2px); box-shadow: 0 18px 38px rgba(8,20,45,.72), inset 0 0 0 1px rgba(232,195,122,.3); }
+    .dj-assist-btn:active { transform: translateY(0) scale(.98); }
+    .dj-ai-ic { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 19px; line-height: 1; background: radial-gradient(circle at 35% 30%, #7dd3fc, #1e3a8a 68%);
+      box-shadow: 0 0 14px rgba(125,211,252,.6), inset 0 0 0 1px rgba(255,255,255,.3); }
+    .dj-ai-tx { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; white-space: nowrap; }
+    .dj-ai-tx b { font-size: 13px; letter-spacing: .14em; color: #e8c37a; }
+    .dj-ai-tx i { font-style: normal; font-size: 11px; color: #cfe2ff; opacity: .92; }
+    .dj-assist-btn.awake .dj-ai-ic { animation: djPulse 1.9s ease-in-out infinite; }
+    @keyframes djSpin { to { transform: rotate(360deg); } }
+    @keyframes djPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(125,211,252,.45), inset 0 0 0 1px rgba(255,255,255,.3); }
+      50% { box-shadow: 0 0 22px rgba(125,211,252,.95), 0 0 42px rgba(232,195,122,.42), inset 0 0 0 1px rgba(255,255,255,.45); }
+    }
+    /* 一次性引导气泡：每个会话只弹一次，点它就开面板 */
+    .dj-ai-nudge { position: fixed; left: 22px; bottom: 92px; z-index: 100; max-width: 236px;
+      padding: 10px 13px; border-radius: 14px 14px 14px 4px; font-size: 12.5px; line-height: 1.55;
+      color: #e8eefb; background: rgba(16,33,68,.97); border: 1px solid rgba(125,211,252,.34);
+      box-shadow: 0 14px 32px rgba(4,12,28,.62); cursor: pointer; animation: djPop .36s ease both; }
+    .dj-ai-nudge[hidden] { display: none; }
+    .dj-ai-nudge b { color: #e8c37a; font-weight: 600; }
+    .dj-ai-nudge::after { content: ''; position: absolute; left: 20px; bottom: -6px; width: 10px; height: 10px;
+      background: inherit; border-right: 1px solid rgba(125,211,252,.34);
+      border-bottom: 1px solid rgba(125,211,252,.34); transform: rotate(45deg); }
+    @keyframes djPop { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .dj-assist-btn::after, .dj-assist-btn.awake .dj-ai-ic, .dj-ai-nudge { animation: none; }
+    }
     .dj-assist-panel { position: fixed; left: 22px; bottom: 86px; z-index: 101;
       width: min(360px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - 140px));
       display: flex; flex-direction: column; border-radius: 16px; overflow: hidden;
@@ -962,7 +994,11 @@ export function initDjAssistant() {
     .dj-assist-send:disabled { opacity: .55; cursor: default; }
     .dj-assist-quota { padding: 0 14px 10px; font-size: 11.5px; color: #6f84a3; text-align: right; }
     @media (max-width: 720px) {
-      .dj-assist-btn { left: 14px; bottom: 14px; width: 46px; height: 46px; font-size: 19px; }
+      .dj-assist-btn { left: 12px; bottom: 12px; height: 48px; padding: 0 14px 0 6px; gap: 8px; }
+      .dj-ai-ic { width: 36px; height: 36px; font-size: 17px; }
+      .dj-ai-tx b { font-size: 12px; }
+      .dj-ai-tx i { font-size: 10.5px; }
+      .dj-ai-nudge { left: 12px; bottom: 82px; max-width: 196px; font-size: 12px; }
       .dj-assist-panel { left: 10px; right: 10px; width: auto; bottom: 112px; max-height: 66vh; }
     }`;
   document.head.appendChild(style);
@@ -975,6 +1011,32 @@ export function initDjAssistant() {
   const send = panel.querySelector('#djAssistSend');
   const quota = panel.querySelector('#djAssistQuota');
   let busy = false;
+
+  // 引导气泡：新会话第一次来，2.6s 后浮出来点明这里能点；15s 自动收，点开过就记住
+  const NUDGE_KEY = 'dj_nudge_seen_v1';
+  const nudge = document.createElement('div');
+  nudge.className = 'dj-ai-nudge';
+  nudge.hidden = true;
+  nudge.innerHTML = '不知道听什么？<b>跟我说一句心情</b>，我给你配三首。';
+  document.body.appendChild(nudge);
+
+  let nudgeSeen = false;
+  try { nudgeSeen = sessionStorage.getItem(NUDGE_KEY) === '1'; } catch { /* 隐私模式下忽略 */ }
+  const markSeen = () => {
+    nudge.hidden = true;
+    try { sessionStorage.setItem(NUDGE_KEY, '1'); } catch { /* 忽略 */ }
+  };
+  if (nudgeSeen) {
+    btn.classList.add('awake');
+  } else {
+    setTimeout(() => {
+      if (!panel.hidden) return;
+      btn.classList.add('awake');
+      nudge.hidden = false;
+    }, 2600);
+    setTimeout(() => { nudge.hidden = true; }, 15000);
+  }
+  nudge.addEventListener('click', () => { markSeen(); btn.click(); });
 
   const push = (text, who) => {
     const div = document.createElement('div');
@@ -1073,7 +1135,7 @@ export function initDjAssistant() {
 
   btn.addEventListener('click', () => {
     panel.hidden = !panel.hidden;
-    if (!panel.hidden) { input.focus(); loadQuota(); }
+    if (!panel.hidden) { markSeen(); btn.classList.add('awake'); input.focus(); loadQuota(); }
   });
   panel.querySelector('.dj-assist-close').addEventListener('click', () => { panel.hidden = true; });
   send.addEventListener('click', ask);
