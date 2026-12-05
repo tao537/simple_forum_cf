@@ -39,8 +39,7 @@ const FALLBACK_DEFAULT = { reply: '收到。先给你一首合适的，边听边
 
 type AiUsageRow = { used: number };
 
-async function ensureUsageTable(db: D1Database): Promise<void> {
-  // 线上 D1 可能还没跑迁移，这里兜一层，缺表自动补，避免接口直接 500
+async function createTable(db: D1Database): Promise<void> {
   await db
     .prepare('CREATE TABLE IF NOT EXISTS ai_usage (day TEXT PRIMARY KEY, used INTEGER NOT NULL DEFAULT 0)')
     .run();
@@ -52,20 +51,39 @@ function todayKey(): string {
   return now.toISOString().slice(0, 10);
 }
 
+/**
+ * 读当天计数。
+ * 线上 D1 可能还没跑迁移，第一次查询会因缺表报错——此时补建表再查一次。
+ * 正常路径只有一条 SELECT，不会每次请求都执行 DDL。
+ */
 async function readUsed(db: D1Database, day: string): Promise<number> {
-  const row = await db.prepare('SELECT used FROM ai_usage WHERE day = ?').bind(day).first<AiUsageRow>();
-  return Number(row?.used || 0);
+  const sql = 'SELECT used FROM ai_usage WHERE day = ?';
+  try {
+    const row = await db.prepare(sql).bind(day).first<AiUsageRow>();
+    return Number(row?.used || 0);
+  } catch {
+    await createTable(db);
+    const row = await db.prepare(sql).bind(day).first<AiUsageRow>();
+    return Number(row?.used || 0);
+  }
 }
 
 /** 只有真正调用模型的请求才计数，超限的直接拒掉不消耗额度 */
 async function reserve(db: D1Database, day: string): Promise<number> {
-  await db
-    .prepare(
-      'INSERT INTO ai_usage (day, used) VALUES (?, 1) ' +
-        'ON CONFLICT(day) DO UPDATE SET used = used + 1'
-    )
-    .bind(day)
-    .run();
+  const bump = async () =>
+    db
+      .prepare(
+        'INSERT INTO ai_usage (day, used) VALUES (?, 1) ' +
+          'ON CONFLICT(day) DO UPDATE SET used = used + 1'
+      )
+      .bind(day)
+      .run();
+  try {
+    await bump();
+  } catch {
+    await createTable(db);
+    await bump();
+  }
   return readUsed(db, day);
 }
 
@@ -107,7 +125,6 @@ routes.post('/api/ai/dj', async (c) => {
   const day = todayKey();
 
   try {
-    await ensureUsageTable(db);
     const used = await readUsed(db, day);
     if (used >= DAILY_LIMIT) {
       return c.json(
@@ -172,7 +189,6 @@ routes.post('/api/ai/dj', async (c) => {
 routes.get('/api/ai/dj/usage', async (c) => {
   try {
     const db = c.env.DB;
-    await ensureUsageTable(db);
     const used = await readUsed(db, todayKey());
     return c.json({ used, limit: DAILY_LIMIT, remain: Math.max(0, DAILY_LIMIT - used) });
   } catch (e: any) {
