@@ -23,6 +23,7 @@ import templateRoutes from './modules/templates';
 import aiRoutes from './modules/ai';
 import siteRoutes from './modules/site';
 import reportRoutes from './modules/reports';
+import spotifyRoutes from './modules/spotify';
 
 const app = new Hono<Env>();
 
@@ -47,6 +48,7 @@ app.route('/', templateRoutes);
 app.route('/', aiRoutes);
 app.route('/', siteRoutes);
 app.route('/', reportRoutes);
+app.route('/', spotifyRoutes);
 
 // 健康检查
 app.get('/', (c) => c.json({ ok: true, service: 'forum-api' }));

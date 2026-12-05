@@ -804,3 +804,80 @@ body::after {
   .gs-options { grid-template-columns: 1fr; }
   .gs-head { align-items: flex-start; }
 }
+
+/* ================================================================
+   歌单广场（全站共享的 Spotify 歌单）
+   ----------------------------------------------------------------
+   与上面「本机 Spotify 卡片」区分：这里的数据来自后端 D1，所有访客可见。
+   配色沿用深蓝 + 暖金，Spotify 绿只用在主按钮和外链上做功能区分。
+   ================================================================ */
+.spz-wrap { display: flex; flex-direction: column; gap: 18px; }
+.spz-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.spz-head h2 { font-size: 20px; letter-spacing: .04em; color: var(--mz-text); margin-bottom: 6px; }
+.spz-head p { font-size: 13px; color: var(--mz-dim); line-height: 1.7; }
+.spz-ext {
+  flex: none; font-size: 12.5px; text-decoration: none; padding: 7px 12px; border-radius: 999px;
+  color: #9ef0bb; border: 1px solid rgba(30,215,96,.4); background: rgba(30,215,96,.10);
+}
+.spz-ext:hover { background: rgba(30,215,96,.2); color: #d7ffe4; }
+
+.spz-share {
+  display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 14px;
+  background: rgba(18,35,58,.72); border: 1px solid var(--mz-line);
+}
+.spz-share input {
+  width: 100%; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-family: inherit;
+  background: rgba(8,18,38,.85); color: var(--mz-text);
+  border: 1px solid rgba(147,197,253,.22); outline: none;
+}
+.spz-share input:focus { border-color: rgba(147,197,253,.6); }
+.spz-share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.spz-share-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.spz-msg { font-size: 12px; color: var(--mz-dim); }
+.spz-msg.err { color: #fca5a5; }
+
+.spz-btn {
+  padding: 8px 14px; font-size: 12.5px; border-radius: 9px; cursor: pointer; font-family: inherit;
+  border: 1px solid rgba(147,197,253,.28); background: rgba(59,130,246,.16);
+  color: #dbeafe; text-decoration: none; white-space: nowrap;
+}
+.spz-btn:hover { border-color: rgba(147,197,253,.6); background: rgba(59,130,246,.26); }
+.spz-btn.primary {
+  border: 0; background: linear-gradient(135deg, #1ed760, #0d7a37);
+  color: #06240f; font-weight: 800;
+}
+.spz-btn.primary:disabled { opacity: .6; cursor: default; }
+.spz-btn.ghost { background: transparent; color: #9ef0bb; border-color: rgba(30,215,96,.35); }
+.spz-btn.danger { background: transparent; color: #fca5a5; border-color: rgba(248,113,113,.35); }
+
+.spz-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 14px; align-items: start; }
+.spz-card {
+  display: flex; gap: 12px; padding: 14px; border-radius: 14px; min-width: 0;
+  background: rgba(18,35,58,.72); border: 1px solid var(--mz-line);
+}
+/* 展开内嵌播放器时占满整行，352px 高的播放器在窄卡片里会挤成一列 */
+.spz-card.expanded { grid-column: 1 / -1; }
+.spz-cover {
+  flex: none; width: 56px; height: 56px; border-radius: 10px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; font-size: 11px; color: #9ef0bb;
+  background: linear-gradient(145deg, #0d1f36, #0b1626); border: 1px solid rgba(147,197,253,.18);
+}
+.spz-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.spz-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.spz-title { font-size: 14px; color: var(--mz-text); line-height: 1.45; word-break: break-word; }
+.spz-meta { font-size: 11.5px; color: #7f93ad; }
+.spz-note { font-size: 12.5px; color: #b7c7dc; line-height: 1.6; word-break: break-word; }
+.spz-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.spz-frame { margin-top: 10px; border-radius: 12px; overflow: hidden; background: #000; }
+.spz-frame iframe { display: block; border: 0; }
+.spz-empty {
+  grid-column: 1 / -1; padding: 34px 16px; text-align: center; font-size: 13px; color: var(--mz-dim);
+  border: 1px dashed rgba(147,197,253,.25); border-radius: 14px;
+}
+
+@media (max-width: 640px) {
+  .spz-head { flex-direction: column; }
+  .spz-share-grid { grid-template-columns: 1fr; }
+  .spz-list { grid-template-columns: 1fr; }
+}
+.spz-tip { padding: 7px 10px; font-size: 11.5px; line-height: 1.6; color: #93a5bd; background: rgba(12,22,38,.92); }

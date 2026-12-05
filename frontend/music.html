@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>苦海音乐</title>
-<link rel="stylesheet" href="music.css?v=20261205d">
+<link rel="stylesheet" href="music.css?v=20261206a">
 </head>
 <body>
 <div class="container">
@@ -22,6 +22,7 @@
     <button class="mz-tab active" data-view="player" type="button">🎵 音乐点播</button>
     <button class="mz-tab" data-view="rank" type="button">🔥 今日榜单</button>
     <button class="mz-tab" data-view="guess" type="button">🎮 猜歌名</button>
+    <button class="mz-tab" data-view="spotify" type="button">🎧 歌单广场</button>
   </nav>
 
   <section id="viewPlayer">
@@ -173,13 +174,40 @@
     </div>
     <audio id="gsAudio" preload="none"></audio>
   </section>
+
+  <!-- ==================== 歌单广场：全站共享的 Spotify 歌单 ==================== -->
+  <section id="viewSpotify" hidden>
+    <div class="spz-wrap">
+      <header class="spz-head">
+        <div>
+          <h2>🎧 歌单广场</h2>
+          <p>把自己收藏的 Spotify 歌单贴进来，所有人都能在这儿看到、直接内嵌试听。</p>
+        </div>
+        <a class="spz-ext" href="https://open.spotify.com" target="_blank" rel="noopener">打开 Spotify ↗</a>
+      </header>
+
+      <div class="spz-share">
+        <input id="spzUrl" type="text" placeholder="粘贴链接，如 https://open.spotify.com/playlist/37i9…" autocomplete="off" />
+        <div class="spz-share-grid">
+          <input id="spzTitle" type="text" placeholder="标题（留空自动抓取）" maxlength="80" autocomplete="off" />
+          <input id="spzNote" type="text" placeholder="推荐语（可选）" maxlength="140" autocomplete="off" />
+        </div>
+        <div class="spz-share-row">
+          <button id="spzShare" class="spz-btn primary" type="button">分享到广场</button>
+          <span class="spz-msg" id="spzMsg"></span>
+        </div>
+      </div>
+
+      <div class="spz-list" id="spzList"><div class="spz-empty">正在加载…</div></div>
+    </div>
+  </section>
 </div>
 
 <audio id="audio"></audio>
 
 <script type="module">
 // 导入工具函数
-import { escapeHtml, writeMusicNow, readMusicNow, onMusicNow, resolveBaseUrl, api, gameApi } from '/common.js?v=20261205d';
+import { escapeHtml, writeMusicNow, readMusicNow, onMusicNow, resolveBaseUrl, api, gameApi, auth } from '/common.js?v=20261205d';
 import { mountSpotify } from '/spotify.js?v=20261109';
 import { Playlists, mountPlaylistPanel } from '/music-playlists.js?v=20261112';
 
@@ -322,21 +350,25 @@ window.playHotTrack = function(i) {
 
 loadHotTracks();
 
-// ==================== 页内标签：点播 / 今日榜单 / 猜歌名 ====================
+// ==================== 页内标签：点播 / 今日榜单 / 猜歌名 / 歌单广场 ====================
 function switchTab(view) {
   const player = document.getElementById('viewPlayer');
   const rank = document.getElementById('viewRank');
   const guess = document.getElementById('viewGuess');
+  const spotify = document.getElementById('viewSpotify');
   document.querySelectorAll('.mz-tab').forEach((b) => {
     b.classList.toggle('active', b.dataset.view === view);
   });
   const showRank = view === 'rank';
   const showGuess = view === 'guess';
-  player.hidden = showRank || showGuess;
+  const showSpotify = view === 'spotify';
+  player.hidden = showRank || showGuess || showSpotify;
   rank.hidden = !showRank;
   guess.hidden = !showGuess;
+  spotify.hidden = !showSpotify;
   if (showRank) loadRankOnce();
   if (showGuess) guessInitOnce();
+  if (showSpotify) spzLoadOnce();
   if (!showGuess) gsStopSnippet();
 }
 
@@ -1092,9 +1124,166 @@ function guessInitOnce() {
   gsBuildPool();
 }
 
+// ==================== 歌单广场（全站共享的 Spotify 歌单） ====================
+// 数据存后端 D1（/api/spotify），所有人可见；播放用官方 embed，不做 OAuth。
+let spzLoaded = false;
+let spzRows = [];
+let spzBound = false;
+
+const SPZ_LABEL = {
+  playlist: '歌单', track: '单曲', album: '专辑',
+  artist: '艺人', episode: '播客单集', show: '播客',
+};
+
+function spzTypeLabel(t) { return SPZ_LABEL[t] || '链接'; }
+
+function spzEmbed(it) {
+  const h = (it.stype === 'track' || it.stype === 'episode') ? 152 : 352;
+  const src = `https://open.spotify.com/embed/${encodeURIComponent(it.stype)}/${encodeURIComponent(it.sid)}?utm_source=generator&theme=0`;
+  return `<iframe src="${src}" width="100%" height="${h}" frameborder="0"
+    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+    loading="lazy" title="Spotify 内嵌播放"></iframe>
+    <div class="spz-tip">播放器一直是黑的？说明当前网络连不上 Spotify，点「打开 Spotify」用客户端听。</div>`;
+}
+
+function spzSay(text, isErr) {
+  const el = document.getElementById('spzMsg');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle('err', !!isErr);
+}
+
+function spzRender() {
+  const box = document.getElementById('spzList');
+  if (!box) return;
+  if (!spzRows.length) {
+    box.innerHTML = '<div class="spz-empty">还没有人分享歌单，来抢第一条。</div>';
+    return;
+  }
+  const me = auth.getUser() || {};
+  const mineOrAdmin = (r) => auth.isLoggedIn() && (Number(me.id) === Number(r.author_id) || me.role === 'admin');
+
+  box.innerHTML = spzRows.map((it) => `
+    <article class="spz-card" data-id="${Number(it.id)}">
+      <div class="spz-cover">${it.cover
+        ? `<img src="${escapeHtml(it.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
+        : `<span>${escapeHtml(spzTypeLabel(it.stype))}</span>`}</div>
+      <div class="spz-body">
+        <h3 class="spz-title">${escapeHtml(it.title || '未命名')}</h3>
+        <div class="spz-meta">${escapeHtml(spzTypeLabel(it.stype))} · ${escapeHtml(it.author_nickname || it.author_name || '匿名')} · ${escapeHtml(String(it.created_at || '').slice(0, 10))}</div>
+        ${it.note ? `<p class="spz-note">${escapeHtml(it.note)}</p>` : ''}
+        <div class="spz-actions">
+          <button class="spz-btn" type="button" data-act="play">▶ 试听</button>
+          <a class="spz-btn ghost" href="${escapeHtml(it.url)}" target="_blank" rel="noopener">打开 Spotify ↗</a>
+          ${mineOrAdmin(it) ? '<button class="spz-btn danger" type="button" data-act="del">删除</button>' : ''}
+        </div>
+        <div class="spz-frame" hidden></div>
+      </div>
+    </article>`).join('');
+}
+
+async function spzLoad(force) {
+  if (spzLoaded && !force) return;
+  const box = document.getElementById('spzList');
+  if (force && box) box.innerHTML = '<div class="spz-empty">正在加载…</div>';
+  try {
+    // api() 已经把响应解析成对象，失败时抛错（带后端 message）
+    const d = await api('/api/spotify?size=48');
+    spzRows = Array.isArray(d.rows) ? d.rows : [];
+    spzLoaded = true;
+    spzRender();
+  } catch (e) {
+    if (box) box.innerHTML = `<div class="spz-empty">加载失败：${escapeHtml(e.message || '稍后再试')}</div>`;
+  }
+}
+
+async function spzSubmit() {
+  const urlEl = document.getElementById('spzUrl');
+  const titleEl = document.getElementById('spzTitle');
+  const noteEl = document.getElementById('spzNote');
+  const btn = document.getElementById('spzShare');
+  const url = (urlEl.value || '').trim();
+  if (!auth.isLoggedIn()) { spzSay('请先登录再分享歌单', true); return; }
+  if (!url) { spzSay('先贴上 Spotify 链接', true); return; }
+
+  btn.disabled = true;
+  spzSay('正在保存…');
+  try {
+    await api('/api/spotify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url, title: titleEl.value.trim(), note: noteEl.value.trim() }),
+    });
+    spzSay('已加入广场 ✓');
+    urlEl.value = '';
+    titleEl.value = '';
+    noteEl.value = '';
+    await spzLoad(true);
+  } catch (e) {
+    spzSay(e.message || '分享失败', true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function spzBindOnce() {
+  if (spzBound) return;
+  spzBound = true;
+
+  document.getElementById('spzShare').addEventListener('click', spzSubmit);
+  document.getElementById('spzUrl').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); spzSubmit(); }
+  });
+
+  document.getElementById('spzList').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const card = btn.closest('.spz-card');
+    const id = Number(card.dataset.id);
+    const row = spzRows.find((x) => Number(x.id) === id);
+    if (!row) return;
+
+    if (btn.dataset.act === 'play') {
+      const frame = card.querySelector('.spz-frame');
+      if (frame.hidden) {
+        if (!frame.dataset.built) { frame.innerHTML = spzEmbed(row); frame.dataset.built = '1'; }
+        frame.hidden = false;
+        card.classList.add('expanded');
+        btn.textContent = '■ 收起';
+      } else {
+        // 收起时清掉 iframe，避免看不见还在放
+        frame.hidden = true;
+        frame.innerHTML = '';
+        frame.dataset.built = '';
+        card.classList.remove('expanded');
+        btn.textContent = '▶ 试听';
+      }
+      return;
+    }
+
+    if (btn.dataset.act === 'del') {
+      if (!confirm(`删除「${row.title || '这条歌单'}」？`)) return;
+      btn.disabled = true;
+      try {
+        await api(`/api/spotify/${id}`, { method: 'DELETE' });
+        spzRows = spzRows.filter((x) => Number(x.id) !== id);
+        spzRender();
+      } catch (err) {
+        alert(err.message || '删除失败');
+        btn.disabled = false;
+      }
+    }
+  });
+}
+
+function spzLoadOnce() {
+  spzBindOnce();
+  spzLoad(false);
+}
+
 // 放在脚本最后：此时所有 DOM 常量都已初始化，?tab=guess 才能安全触发
 const tabParam = new URLSearchParams(location.search).get('tab');
-if (tabParam === 'rank' || tabParam === 'guess') switchTab(tabParam);
+if (tabParam === 'rank' || tabParam === 'guess' || tabParam === 'spotify') switchTab(tabParam);
 </script>
 </body>
 </html>

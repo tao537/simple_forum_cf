@@ -74,3 +74,19 @@ CREATE TABLE IF NOT EXISTS ai_usage (
   day  TEXT PRIMARY KEY,
   used INTEGER NOT NULL DEFAULT 0
 );
+
+-- ==================== Spotify 歌单广场（音乐页「歌单广场」）====================
+-- 用户分享的 Spotify 链接，全站可见；(stype, sid) 唯一，重复分享只更新标题/推荐语
+CREATE TABLE IF NOT EXISTS spotify_items (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  stype      TEXT    NOT NULL,
+  sid        TEXT    NOT NULL,
+  title      TEXT    NOT NULL DEFAULT '',
+  cover      TEXT    NOT NULL DEFAULT '',
+  note       TEXT    NOT NULL DEFAULT '',
+  author_id  INTEGER NOT NULL,
+  created_at TEXT    NOT NULL DEFAULT (datetime('now','localtime')),
+  UNIQUE (stype, sid),
+  FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_spotify_created ON spotify_items(created_at);
