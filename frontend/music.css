@@ -804,3 +804,91 @@ body::after {
   .dj-fab { left: 14px; bottom: 14px; width: 46px; height: 46px; font-size: 19px; }
   .dj-panel { left: 10px; right: 10px; width: auto; bottom: 72px; max-height: 70vh; }
 }
+
+/* ==================== 猜歌名前奏小游戏 ==================== */
+.gs-wrap {
+  max-width: 780px; margin: 0 auto; padding: 4px 0 40px;
+}
+.gs-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 14px; margin-bottom: 18px;
+}
+.gs-head h2 { font-size: 20px; color: #f1f5f9; margin: 0 0 6px; }
+.gs-head p { font-size: 13px; color: var(--mz-dim, #93a7c4); margin: 0; }
+.gs-stats { display: flex; gap: 18px; }
+.gs-stat { text-align: center; min-width: 48px; }
+.gs-stat span { display: block; font-size: 20px; font-weight: 700; color: #e8c37a; line-height: 1.2; }
+.gs-stat em { font-style: normal; font-size: 11.5px; color: #6f84a3; }
+
+.gs-board {
+  background: linear-gradient(180deg, rgba(16, 33, 68, .82), rgba(10, 21, 44, .82));
+  border: 1px solid rgba(125, 211, 252, .18);
+  border-radius: 18px; padding: 20px;
+}
+.gs-loading { font-size: 13.5px; color: #93a7c4; padding: 10px 0; }
+
+.gs-playwrap {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; margin-bottom: 18px;
+  background: rgba(8, 18, 38, .6);
+  border: 1px solid rgba(125, 211, 252, .16); border-radius: 14px;
+}
+.gs-play {
+  width: 48px; height: 48px; flex: none; cursor: pointer;
+  border-radius: 50%; border: 1px solid rgba(125, 211, 252, .4);
+  background: linear-gradient(145deg, #3b82f6, #1e3a8a); color: #fff; font-size: 15px;
+}
+.gs-play:hover { filter: brightness(1.12); }
+.gs-wav {
+  flex: 1; height: 34px; border-radius: 8px;
+  background-image: repeating-linear-gradient(90deg,
+    rgba(125, 211, 252, .55) 0 3px, transparent 3px 9px);
+  background-size: 100% 60%;
+  background-position: center;
+  background-repeat: repeat-x;
+  opacity: .55;
+  animation: gs-wave 1.6s linear infinite;
+}
+@keyframes gs-wave {
+  from { background-position-x: 0; }
+  to { background-position-x: 90px; }
+}
+.gs-timer { font-variant-numeric: tabular-nums; font-size: 13px; color: #7dd3fc; min-width: 46px; text-align: right; }
+
+.gs-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gs-opt {
+  display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer;
+  padding: 12px 14px; border-radius: 12px;
+  background: rgba(255, 255, 255, .04); border: 1px solid rgba(125, 211, 252, .16);
+  color: #e2e8f0; transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.gs-opt:hover:not(:disabled) { background: rgba(59, 130, 246, .18); border-color: rgba(125, 211, 252, .45); transform: translateY(-1px); }
+.gs-opt:disabled { cursor: default; }
+.gs-opt-no {
+  width: 24px; height: 24px; flex: none; border-radius: 7px;
+  display: grid; place-items: center; font-size: 12px;
+  background: rgba(125, 211, 252, .14); color: #7dd3fc;
+}
+.gs-opt-meta { display: flex; flex-direction: column; min-width: 0; }
+.gs-opt-name { font-size: 13.5px; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-opt-artist { font-size: 11.5px; color: #93a7c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-opt.right { background: rgba(34, 197, 94, .18); border-color: rgba(34, 197, 94, .55); }
+.gs-opt.wrong { background: rgba(220, 38, 38, .16); border-color: rgba(220, 38, 38, .5); }
+
+.gs-feedback { min-height: 20px; margin-top: 14px; font-size: 13.5px; }
+.gs-feedback.ok { color: #86efac; }
+.gs-feedback.bad { color: #fca5a5; }
+
+.gs-actions { display: flex; gap: 10px; margin-top: 14px; }
+.gs-btn {
+  padding: 9px 18px; font-size: 13px; cursor: pointer; border-radius: 10px; border: 1px solid transparent;
+}
+.gs-btn.ghost { background: transparent; border-color: rgba(125, 211, 252, .28); color: #cbd5e1; }
+.gs-btn.ghost:hover { background: rgba(59, 130, 246, .16); }
+.gs-btn.primary { background: linear-gradient(135deg, #3b82f6, #1e3a8a); color: #fff; }
+.gs-hint { margin-top: 12px; font-size: 12px; color: #6f84a3; }
+
+@media (max-width: 720px) {
+  .gs-options { grid-template-columns: 1fr; }
+  .gs-head { align-items: flex-start; }
+}

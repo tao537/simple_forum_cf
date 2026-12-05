@@ -17,10 +17,11 @@
     <div class="mz-hero-line"><span id="mzNowHint">还没开始听</span></div>
   </header>
 
-  <!-- 页内标签：音乐点播 / 今日榜单 -->
+  <!-- 页内标签：音乐点播 / 今日榜单 / 猜歌名 -->
   <nav class="mz-tabs" id="mzTabs">
     <button class="mz-tab active" data-view="player" type="button">🎵 音乐点播</button>
     <button class="mz-tab" data-view="rank" type="button">🔥 今日榜单</button>
+    <button class="mz-tab" data-view="guess" type="button">🎮 猜歌名</button>
   </nav>
 
   <section id="viewPlayer">
@@ -137,6 +138,40 @@
       </section>
 
     </div>
+  </section>
+
+  <!-- ==================== 猜歌名小游戏 ==================== -->
+  <section id="viewGuess" hidden>
+    <div class="gs-wrap">
+      <header class="gs-head">
+        <div>
+          <h2>🎮 听前奏猜歌名</h2>
+          <p>每局放 10 秒前奏，从四个选项里挑出正确的那首。</p>
+        </div>
+        <div class="gs-stats">
+          <div class="gs-stat"><span id="gsScore">0</span><em>得分</em></div>
+          <div class="gs-stat"><span id="gsStreak">0</span><em>连对</em></div>
+          <div class="gs-stat"><span id="gsBest">0</span><em>最高连对</em></div>
+        </div>
+      </header>
+
+      <div class="gs-board" id="gsBoard">
+        <div class="gs-loading" id="gsLoading">正在准备曲库…</div>
+        <div class="gs-playwrap" id="gsPlayWrap" hidden>
+          <button class="gs-play" id="gsPlayBtn" type="button">▶</button>
+          <div class="gs-wav" id="gsWav" aria-hidden="true"></div>
+          <div class="gs-timer" id="gsTimer">10.0s</div>
+        </div>
+        <div class="gs-options" id="gsOptions"></div>
+        <div class="gs-feedback" id="gsFeedback"></div>
+        <div class="gs-actions">
+          <button class="gs-btn ghost" id="gsSkip" type="button">换一首</button>
+          <button class="gs-btn primary" id="gsNext" type="button" hidden>下一题 →</button>
+        </div>
+        <div class="gs-hint" id="gsHint"></div>
+      </div>
+    </div>
+    <audio id="gsAudio" preload="none"></audio>
   </section>
 </div>
 
@@ -306,17 +341,22 @@ window.playHotTrack = function(i) {
 
 loadHotTracks();
 
-// ==================== 页内标签：点播 / 今日榜单 ====================
+// ==================== 页内标签：点播 / 今日榜单 / 猜歌名 ====================
 function switchTab(view) {
   const player = document.getElementById('viewPlayer');
   const rank = document.getElementById('viewRank');
+  const guess = document.getElementById('viewGuess');
   document.querySelectorAll('.mz-tab').forEach((b) => {
     b.classList.toggle('active', b.dataset.view === view);
   });
   const showRank = view === 'rank';
-  player.hidden = showRank;
+  const showGuess = view === 'guess';
+  player.hidden = showRank || showGuess;
   rank.hidden = !showRank;
+  guess.hidden = !showGuess;
   if (showRank) loadRankOnce();
+  if (showGuess) guessInitOnce();
+  if (!showGuess) gsStopSnippet();
 }
 
 document.getElementById('mzTabs').addEventListener('click', (e) => {
@@ -452,8 +492,7 @@ window.goNovel = function(kw) {
   location.href = `/novel.html?keyword=${encodeURIComponent(kw)}`;
 };
 
-// 支持 /music.html?tab=rank 直达榜单
-if (new URLSearchParams(location.search).get('tab') === 'rank') switchTab('rank');
+// ?tab= 直达在脚本末尾处理，避免猜歌名的 DOM 常量还没初始化就被调用
 
 /**
  * 搜索歌曲
@@ -905,6 +944,223 @@ djSend.addEventListener('click', djAsk);
 djInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') djAsk();
 });
+
+// ==================== 猜歌名小游戏 ====================
+// 只播放前 10 秒，不做频谱分析——第三方音频源没有 CORS 头，
+// AnalyserNode 拿不到有效数据，所以这里刻意避开 Web Audio，只用一个独立 <audio>。
+const GS_KEYS = ['周杰伦', '林俊杰', '陈奕迅', '邓紫棋', '热门 流行', '粤语 金曲'];
+const GS_ROUND_SEC = 10;
+
+const gsAudio = document.getElementById('gsAudio');
+const gsOptions = document.getElementById('gsOptions');
+const gsFeedback = document.getElementById('gsFeedback');
+const gsNext = document.getElementById('gsNext');
+const gsSkip = document.getElementById('gsSkip');
+const gsLoading = document.getElementById('gsLoading');
+const gsPlayWrap = document.getElementById('gsPlayWrap');
+const gsPlayBtn = document.getElementById('gsPlayBtn');
+const gsTimer = document.getElementById('gsTimer');
+
+let gsPool = [];
+let gsRound = null;
+let gsScore = 0;
+let gsStreak = 0;
+let gsBest = 0;
+let gsInit = false;
+let gsLoadingPool = false;
+let gsTick = null;
+let gsLeft = 0;
+
+function gsShuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+async function gsBuildPool() {
+  if (gsLoadingPool) return;
+  gsLoadingPool = true;
+  gsLoading.hidden = false;
+  gsLoading.textContent = '正在准备曲库…';
+  try {
+    const lists = await Promise.all(GS_KEYS.map((k) =>
+      fetch(`${resolveBaseUrl()}/api/music/search?keyword=${encodeURIComponent(k)}`)
+        .then((r) => r.json())
+        .then((d) => d.songs || [])
+        .catch(() => [])
+    ));
+    const seen = new Set();
+    const pool = [];
+    for (const s of lists.flat()) {
+      const name = String(s.name || '').trim();
+      if (!name || (!s.urlId && !s.preview)) continue;
+      const key = name + '|' + (s.artist || '');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      pool.push(s);
+    }
+    gsPool = pool;
+    if (!gsPool.length) {
+      gsLoading.textContent = '曲库没准备好（搜索接口不可用），稍后点“换一首”重试';
+      return;
+    }
+    gsLoading.hidden = true;
+    gsNewRound();
+  } catch (e) {
+    gsLoading.textContent = '曲库加载失败：' + e.message;
+  } finally {
+    gsLoadingPool = false;
+  }
+}
+
+/** 解析播放地址：搜索接口不带直链，点播时才换 */
+async function gsResolveUrl(song) {
+  if (song.preview) return song.preview;
+  try {
+    const r = await fetch(
+      `${resolveBaseUrl()}/api/music/url?source=${encodeURIComponent(song.source || 'netease')}&id=${encodeURIComponent(song.urlId || '')}`
+    );
+    const d = await r.json();
+    return d?.url || '';
+  } catch {
+    return '';
+  }
+}
+
+function gsStopSnippet() {
+  if (gsTick) { clearInterval(gsTick); gsTick = null; }
+  try { gsAudio.pause(); } catch { /* 忽略 */ }
+  if (gsPlayBtn) gsPlayBtn.textContent = '▶';
+}
+
+async function gsNewRound() {
+  gsStopSnippet();
+  gsNext.hidden = true;
+  gsFeedback.textContent = '';
+  gsOptions.innerHTML = '';
+
+  if (gsPool.length < 4) {
+    gsLoading.hidden = false;
+    gsLoading.textContent = '曲库太少，点“换一首”重试';
+    return;
+  }
+
+  // 先按歌名去重：同名不同版本会让选项和判定都出问题
+  const byName = [];
+  const seenNames = new Set();
+  for (const s of gsShuffle(gsPool)) {
+    if (seenNames.has(s.name)) continue;
+    seenNames.add(s.name);
+    byName.push(s);
+  }
+  if (byName.length < 4) {
+    gsLoading.hidden = false;
+    gsLoading.textContent = '曲库有效曲目不足 4 首，点“换一首”重试';
+    return;
+  }
+
+  const picked = byName.slice(0, 4);
+  const answer = picked[Math.floor(Math.random() * picked.length)];
+  const opts = picked.filter((s) => s.name !== answer.name);
+
+  gsRound = { answer, url: '', answered: false };
+  const all = gsShuffle([answer, ...opts]);
+  gsOptions.innerHTML = all.map((s, i) => `
+    <button class="gs-opt" type="button" data-i="${i}">
+      <span class="gs-opt-no">${String.fromCharCode(65 + i)}</span>
+      <span class="gs-opt-meta">
+        <span class="gs-opt-name">${escapeHtml(s.name)}</span>
+        <span class="gs-opt-artist">${escapeHtml(s.artist || '未知歌手')}</span>
+      </span>
+    </button>`).join('');
+  gsOptions.querySelectorAll('.gs-opt').forEach((btn) => {
+    btn.addEventListener('click', () => gsAnswer(all[Number(btn.dataset.i)], btn));
+  });
+
+  gsPlayWrap.hidden = false;
+  gsTimer.textContent = GS_ROUND_SEC.toFixed(1) + 's';
+  gsRound.url = await gsResolveUrl(answer);
+  if (!gsRound.url) {
+    gsFeedback.textContent = '这首解析不到播放地址，换一首吧';
+    return;
+  }
+  gsPlaySnippet();
+}
+
+function gsPlaySnippet() {
+  if (!gsRound || !gsRound.url) return;
+  gsStopSnippet();
+  // 先停掉主播放器，避免两个音频叠在一起
+  try { if (!audio.paused) { audio.pause(); playBtn.textContent = '▶'; player.classList.remove('playing'); } } catch { /* 忽略 */ }
+
+  gsAudio.src = gsRound.url;
+  gsAudio.currentTime = 0;
+  gsPlayBtn.textContent = '❚❚';
+  gsLeft = GS_ROUND_SEC;
+  gsTimer.textContent = gsLeft.toFixed(1) + 's';
+  gsAudio.play().catch(() => {
+    gsFeedback.textContent = '浏览器拦了自动播放，点一下播放键';
+  });
+  gsTick = setInterval(() => {
+    gsLeft = Math.max(0, gsLeft - 0.1);
+    gsTimer.textContent = gsLeft.toFixed(1) + 's';
+    if (gsLeft <= 0) gsStopSnippet();
+  }, 100);
+}
+
+function gsSetStats() {
+  document.getElementById('gsScore').textContent = gsScore;
+  document.getElementById('gsStreak').textContent = gsStreak;
+  document.getElementById('gsBest').textContent = gsBest;
+}
+
+function gsAnswer(song, btn) {
+  if (!gsRound || gsRound.answered) return;
+  gsRound.answered = true;
+  gsStopSnippet();
+
+  const right = song.name === gsRound.answer.name;
+  gsOptions.querySelectorAll('.gs-opt').forEach((b) => {
+    const name = b.querySelector('.gs-opt-name').textContent;
+    if (name === gsRound.answer.name) b.classList.add('right');
+    else if (b === btn) b.classList.add('wrong');
+    b.disabled = true;
+  });
+
+  if (right) {
+    gsStreak += 1;
+    gsBest = Math.max(gsBest, gsStreak);
+    gsScore += 10 + (gsStreak - 1) * 2;
+    gsFeedback.textContent = `对了！${gsStreak > 1 ? `连对 ${gsStreak} 首` : '继续'} ✓`;
+    gsFeedback.className = 'gs-feedback ok';
+  } else {
+    gsStreak = 0;
+    gsFeedback.textContent = `是《${gsRound.answer.name}》— ${gsRound.answer.artist || '未知歌手'}`;
+    gsFeedback.className = 'gs-feedback bad';
+  }
+  gsSetStats();
+  gsNext.hidden = false;
+}
+
+gsPlayBtn.addEventListener('click', () => {
+  if (gsAudio.paused) gsPlaySnippet();
+  else gsStopSnippet();
+});
+gsNext.addEventListener('click', () => { gsNewRound(); });
+gsSkip.addEventListener('click', () => { gsNewRound(); });
+
+function guessInitOnce() {
+  if (gsInit) return;
+  gsInit = true;
+  gsBuildPool();
+}
+
+// 放在脚本最后：此时所有 DOM 常量都已初始化，?tab=guess 才能安全触发
+const tabParam = new URLSearchParams(location.search).get('tab');
+if (tabParam === 'rank' || tabParam === 'guess') switchTab(tabParam);
 </script>
 </body>
 </html>
