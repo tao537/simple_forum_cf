@@ -5,7 +5,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>苦海导航</title>
-<link rel="stylesheet" href="nav.css?v=20261207a">
+<link rel="stylesheet" href="nav.css?v=20261207b">
 </head>
 <body>
 
@@ -28,6 +28,36 @@
     </div>
     <div class="nv-stat" id="nvStat"></div>
   </header>
+
+  <!-- 置顶：开放网站资源共享。一条帖子就是一个跳转按钮，复用论坛发帖接口，
+       分类固定「资源共享」，所以不用改后端就能全站可见。 -->
+  <section class="nv-block nv-share" id="nvShareBlock">
+    <div class="nv-block-head">
+      <h2>开放网站资源共享 <i class="nv-pin">置顶</i></h2>
+      <span>点按钮直接开站 · 登录后可发布，人人可见</span>
+    </div>
+
+    <div class="nv-share-form">
+      <div class="nv-sf-row">
+        <input id="nvShareName" type="text" maxlength="40" placeholder="站点名，如 少数派" autocomplete="off" />
+        <input id="nvShareUrl" type="text" maxlength="300" placeholder="网站链接，可留空：https://…" autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="nv-sf-row">
+        <input id="nvShareNote" type="text" maxlength="80" placeholder="一句话说明，可留空" autocomplete="off" />
+        <label class="nv-sf-img" id="nvShareImgWrap">
+          <input id="nvShareImg" type="file" accept="image/*" hidden />
+          <span id="nvShareImgTxt">＋ 配一张图（可留空）</span>
+        </label>
+        <button id="nvShareGo" type="button">发布到这个板块</button>
+      </div>
+      <div class="nv-sf-pv" id="nvSharePv" hidden>
+        <img id="nvSharePvImg" alt="所选图片预览" />
+        <button type="button" id="nvSharePvDel">移除图片</button>
+      </div>
+    </div>
+    <div class="nv-share-msg" id="nvShareMsg"></div>
+    <div class="nv-share-grid" id="nvShareGrid"><div class="nv-empty">正在加载…</div></div>
+  </section>
 
   <section class="nv-block">
     <div class="nv-block-head">
@@ -60,7 +90,7 @@
 </div>
 
 <script type="module">
-  import { renderNav, escapeHtml } from './common.js?v=20261207b';
+  import { renderNav, escapeHtml, api, auth, parseImages } from './common.js?v=20261207b';
 
   renderNav();
 
@@ -141,6 +171,7 @@
     $('nvStat').textContent = kw
       ? `“${kw}” 命中 ${list.length} 个站外站点`
       : `本站 ${SITE.length} 个入口 · 站外 ${OUT.length} 个站点`;
+    renderShare();          // 顶部搜索框也顺带过滤共享资源
   }
 
   // ---------------- 最近打开 ----------------
@@ -186,7 +217,7 @@
   });
 
   document.addEventListener('click', (e) => {
-    const a = e.target.closest('.nv-card, .nv-chip[href]');
+    const a = e.target.closest('.nv-card, .nv-chip[href], .nv-share-go');
     if (!a) return;
     const name = a.dataset.name || a.textContent.trim();
     const url = a.dataset.url || a.getAttribute('href');
@@ -198,10 +229,185 @@
     renderRecent();
   });
 
+  // ---------------- 置顶：开放网站资源共享 ----------------
+  // 复用论坛的帖子接口，分类固定「资源共享」：不改后端就能让所有人看到。
+  // 一张卡 = 帖子标题 + 可选封面图 + 可选说明 + 有链接才出现的「一键跳转」。
+  const SHARE_CAT = '资源共享';
+  const SHARE_MAX = 60;
+  let shareRows = [];
+  let shareLoaded = false;
+  let shareImgFile = null;
+
+  // 从帖子正文里挑第一个 http(s) 链接；没有就返回空串（这条就只有图/说明）
+  function pickUrl(text) {
+    const m = String(text || '').match(/https?:\/\/[^\s<>"'\u4e00-\u9fa5]+/i);
+    if (!m) return '';
+    const raw = m[0].replace(/[.,;:!?)\]}>，。；：！？、）】」』]+$/, '');
+    try {
+      const u = new URL(raw);
+      return (u.protocol === 'http:' || u.protocol === 'https:') ? u.toString() : '';
+    } catch { return ''; }
+  }
+
+  function hostOf(url) {
+    try { return new URL(url).host.replace(/^www\./, ''); } catch { return ''; }
+  }
+
+  function shareCard(it) {
+    const host = hostOf(it.url);
+    const ini = (it.name || host || '链').trim().slice(0, 1).toUpperCase();
+    const sub = it.note || (host ? host + ' · ' + (it.author || '匿名') : (it.author || '匿名') + ' 分享');
+    return `<article class="nv-share-card">
+      ${it.img ? `<div class="nv-share-cover"><img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer" /></div>` : ''}
+      <div class="nv-share-body">
+        <div class="nv-share-top">
+          <span class="nv-share-ico">${esc(ini)}</span>
+          <span class="nv-share-tx"><b>${esc(it.name)}</b><em>${esc(sub)}</em></span>
+        </div>
+        ${it.url
+          ? `<a class="nv-share-go" href="${esc(it.url)}" target="_blank" rel="noopener" data-name="${esc(it.name)}" data-url="${esc(it.url)}">一键跳转 ${esc(host)} ↗</a>`
+          : '<span class="nv-share-nolink">没填链接，只有图 / 说明</span>'}
+      </div>
+    </article>`;
+  }
+
+  function renderShare() {
+    const box = $('nvShareGrid');
+    if (!box || !shareLoaded) return;
+    const list = shareRows.filter((x) => !kw ||
+      (x.name + ' ' + x.url + ' ' + x.note).toLowerCase().includes(kw));
+    if (!list.length) {
+      box.innerHTML = shareRows.length
+        ? '<div class="nv-empty">没有匹配的资源，换个词试试。</div>'
+        : '<div class="nv-empty">还没有人分享。贴一个值得留的站，第一条就是你的。</div>';
+      return;
+    }
+    box.innerHTML = list.map(shareCard).join('');
+  }
+
+  async function loadShare() {
+    const box = $('nvShareGrid');
+    try {
+      const d = await api(`/api/posts?category=${encodeURIComponent(SHARE_CAT)}&size=${SHARE_MAX}&sort=new`);
+      const rows = Array.isArray(d.rows) ? d.rows : [];
+      const seen = new Set();
+      const next = [];
+      rows.forEach((p) => {
+        const content = String(p.content || '');
+        const url = pickUrl(content);
+        // 正文第一行之外的文字当说明用；纯链接帖就没有说明
+        const noteLine = content.split('\n').map((s) => s.trim())
+          .filter((s) => s && !/^https?:\/\//i.test(s))[0] || '';
+        const key = url ? url.replace(/\/+$/, '').toLowerCase() : 'p' + p.id;
+        if (seen.has(key)) return;          // 同一个站被贴多次，只留最新那条
+        seen.add(key);
+        const imgs = parseImages(p.images);
+        next.push({
+          id: p.id,
+          name: String(p.title || '未命名'),
+          url,
+          note: noteLine.slice(0, 60),
+          img: imgs[0] || '',
+          author: p.author_name || '',
+        });
+      });
+      shareRows = next;
+      shareLoaded = true;
+      renderShare();
+    } catch (e) {
+      if (box) box.innerHTML = `<div class="nv-empty">资源列表加载失败：${esc(e.message || '稍后再试')}</div>`;
+    }
+  }
+
+  function shareSay(msg, err) {
+    const el = $('nvShareMsg');
+    el.textContent = msg || '';
+    el.classList.toggle('err', !!err);
+  }
+
+  function clearShareImg() {
+    shareImgFile = null;
+    $('nvShareImg').value = '';
+    $('nvSharePv').hidden = true;
+    $('nvShareImgTxt').textContent = '＋ 配一张图（可留空）';
+    const pv = $('nvSharePvImg');
+    if (pv.getAttribute('src')) { URL.revokeObjectURL(pv.src); pv.removeAttribute('src'); }
+  }
+
+  async function submitShare() {
+    if (!auth.isLoggedIn()) { shareSay('先登录才能发布（右上角登录后回来刷新）', true); return; }
+    const name = $('nvShareName').value.trim();
+    const rawUrl = $('nvShareUrl').value.trim();
+    const note = $('nvShareNote').value.trim();
+    if (!name) { shareSay('站点名填一个就行，图片、链接、说明都可以空', true); return; }
+
+    let url = '';
+    if (rawUrl) {
+      url = pickUrl(rawUrl);
+      if (!url) { shareSay('链接要是 https:// 开头的完整地址，或者直接留空', true); return; }
+    }
+
+    const btn = $('nvShareGo');
+    btn.disabled = true;
+    try {
+      let imgUrl = '';
+      if (shareImgFile) {
+        shareSay('正在上传图片…');
+        const fd = new FormData();
+        fd.append('file', shareImgFile);
+        const up = await api('/api/posts/upload', { method: 'POST', body: fd });
+        imgUrl = up && up.url ? up.url : '';
+        if (!imgUrl) throw new Error('图片没传上去，换一张小的再试');
+      }
+      shareSay('正在发布…');
+      await api('/api/posts', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: name,
+          content: [url, note].filter(Boolean).join('\n') || '（只有图片，没有链接和说明）',
+          category: SHARE_CAT,
+          images: imgUrl ? [imgUrl] : [],
+        }),
+      });
+      $('nvShareName').value = '';
+      $('nvShareUrl').value = '';
+      $('nvShareNote').value = '';
+      clearShareImg();
+      shareSay('已发布 ✓ 所有人打开导航都能看到');
+      await loadShare();
+    } catch (e) {
+      shareSay(e.message || '发布失败，稍后再试', true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  $('nvShareGo').addEventListener('click', submitShare);
+  ['nvShareName', 'nvShareUrl', 'nvShareNote'].forEach((id) => {
+    $(id).addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); submitShare(); }
+    });
+  });
+  $('nvShareImg').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (!String(f.type).startsWith('image/')) { shareSay('只能选图片文件', true); return; }
+    if (f.size > 5 * 1024 * 1024) { shareSay('图片别超过 5MB', true); return; }
+    shareImgFile = f;
+    const pv = $('nvSharePvImg');
+    if (pv.getAttribute('src')) URL.revokeObjectURL(pv.src);
+    pv.src = URL.createObjectURL(f);
+    $('nvSharePv').hidden = false;
+    $('nvShareImgTxt').textContent = '换一张图';
+    shareSay('');
+  });
+  $('nvSharePvDel').addEventListener('click', clearShareImg);
+
   renderIn();
   renderGroups();
   renderOut();
   renderRecent();
+  loadShare();
 </script>
 </body>
 </html>
