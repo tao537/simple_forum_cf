@@ -5,7 +5,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>苦海导航</title>
-<link rel="stylesheet" href="nav.css?v=20261207b">
+<link rel="stylesheet" href="nav.css?v=20261207c">
 </head>
 <body>
 
@@ -50,6 +50,14 @@
         </label>
         <button id="nvShareGo" type="button">发布到这个板块</button>
       </div>
+      <div class="nv-sf-row nv-sf-lock">
+        <label class="nv-sf-check">
+          <input id="nvShareLock" type="checkbox" />
+          <span>🔒 需要访问密码才能打开</span>
+        </label>
+        <input id="nvSharePw" type="password" maxlength="40" placeholder="设置密码（至少 4 位）" autocomplete="new-password" hidden />
+        <span class="nv-sf-hint" id="nvSharePwHint" hidden>链接会加密后再存，别人翻接口也看不到原地址；说明文字仍是公开的</span>
+      </div>
       <div class="nv-sf-pv" id="nvSharePv" hidden>
         <img id="nvSharePvImg" alt="所选图片预览" />
         <button type="button" id="nvSharePvDel">移除图片</button>
@@ -87,6 +95,20 @@
   <footer class="nv-foot">
     外链都指向公开站点，由浏览器直接访问；本站只做索引，不代理、不缓存第三方页面的任何内容。
   </footer>
+</div>
+
+<!-- 访问密码：只有加密过的资源卡才会弹这个框 -->
+<div class="nv-lock-mask" id="nvLockMask" hidden>
+  <div class="nv-lock-box" role="dialog" aria-modal="true" aria-labelledby="nvLockTitle">
+    <h3 id="nvLockTitle">🔒 这个站点需要访问密码</h3>
+    <p>输入分享者设的密码，验证通过才会打开。</p>
+    <input id="nvLockInput" type="password" maxlength="40" placeholder="访问密码" autocomplete="off" />
+    <div class="nv-lock-msg" id="nvLockMsg"></div>
+    <div class="nv-lock-acts">
+      <button type="button" class="nv-lock-ghost" id="nvLockCancel">取消</button>
+      <button type="button" class="nv-lock-go" id="nvLockGo">验证并打开</button>
+    </div>
+  </div>
 </div>
 
 <script type="module">
@@ -238,6 +260,59 @@
   let shareLoaded = false;
   let shareImgFile = null;
 
+  /* ---------- 访问密码：链接先 AES-GCM 加密再存，没密码拿不到原地址 ----------
+     纯前端方案，不改后端：正文里只留 #lock:<盐+IV+密文>，密钥由密码 PBKDF2 派生。
+     代价写在明面上：标题和说明仍是公开的，密码强度决定能不能被硬猜。 */
+  const te = new TextEncoder();
+  const td = new TextDecoder();
+
+  function b64(buf) {
+    const b = new Uint8Array(buf);
+    let s = '';
+    for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s);
+  }
+  function unb64(str) {
+    const s = atob(str);
+    const out = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+  async function lockKey(pw, salt) {
+    const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function lockUrl(url, pw) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await lockKey(pw, salt);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(url)));
+    const all = new Uint8Array(28 + ct.length);
+    all.set(salt, 0); all.set(iv, 16); all.set(ct, 28);
+    return b64(all);
+  }
+  async function unlockUrl(token, pw) {
+    const buf = unb64(token);
+    if (buf.length < 29) throw new Error('数据不完整');
+    const key = await lockKey(pw, buf.slice(0, 16));
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(16, 28) }, key, buf.slice(28));
+    return td.decode(pt);
+  }
+
+  // 正文格式：普通是「链接\n说明」；加密的是「#lock:token\n说明」
+  function parseShare(content) {
+    const lines = String(content || '').split('\n').map((s) => s.trim()).filter(Boolean);
+    const lockLine = lines.find((s) => s.startsWith('#lock:')) || '';
+    return {
+      url: pickUrl(content),
+      note: lines.find((s) => !/^https?:\/\//i.test(s) && !s.startsWith('#lock:')) || '',
+      locked: !!lockLine,
+      token: lockLine ? lockLine.slice(6).trim() : '',
+    };
+  }
+
   // 从帖子正文里挑第一个 http(s) 链接；没有就返回空串（这条就只有图/说明）
   function pickUrl(text) {
     const m = String(text || '').match(/https?:\/\/[^\s<>"'\u4e00-\u9fa5]+/i);
@@ -256,17 +331,26 @@
   function shareCard(it) {
     const host = hostOf(it.url);
     const ini = (it.name || host || '链').trim().slice(0, 1).toUpperCase();
-    const sub = it.note || (host ? host + ' · ' + (it.author || '匿名') : (it.author || '匿名') + ' 分享');
-    return `<article class="nv-share-card">
+    const sub = it.locked
+      ? (it.note || ('需要访问密码 · ' + (it.author || '匿名')))
+      : (it.note || (host ? host + ' · ' + (it.author || '匿名') : (it.author || '匿名') + ' 分享'));
+    let go;
+    if (it.locked) {
+      go = `<button class="nv-share-go locked" type="button" data-lock="${esc(it.id)}">🔒 输入密码后跳转</button>`;
+    } else if (it.url) {
+      go = `<a class="nv-share-go" href="${esc(it.url)}" target="_blank" rel="noopener" data-name="${esc(it.name)}" data-url="${esc(it.url)}">一键跳转 ${esc(host)} ↗</a>`;
+    } else {
+      go = '<span class="nv-share-nolink">没填链接，只有图 / 说明</span>';
+    }
+    return `<article class="nv-share-card" data-id="${esc(it.id)}">
       ${it.img ? `<div class="nv-share-cover"><img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" referrerpolicy="no-referrer" /></div>` : ''}
       <div class="nv-share-body">
         <div class="nv-share-top">
           <span class="nv-share-ico">${esc(ini)}</span>
-          <span class="nv-share-tx"><b>${esc(it.name)}</b><em>${esc(sub)}</em></span>
+          <span class="nv-share-tx"><b>${esc(it.name)}${it.locked ? '<i class="nv-lock-ico">🔒</i>' : ''}</b><em>${esc(sub)}</em></span>
+          ${it.mine ? `<button class="nv-share-del" type="button" data-del="${esc(it.id)}" title="删除这条">✕</button>` : ''}
         </div>
-        ${it.url
-          ? `<a class="nv-share-go" href="${esc(it.url)}" target="_blank" rel="noopener" data-name="${esc(it.name)}" data-url="${esc(it.url)}">一键跳转 ${esc(host)} ↗</a>`
-          : '<span class="nv-share-nolink">没填链接，只有图 / 说明</span>'}
+        ${go}
       </div>
     </article>`;
   }
@@ -292,23 +376,26 @@
       const rows = Array.isArray(d.rows) ? d.rows : [];
       const seen = new Set();
       const next = [];
+      const me = auth.getUser() || {};
       rows.forEach((p) => {
-        const content = String(p.content || '');
-        const url = pickUrl(content);
-        // 正文第一行之外的文字当说明用；纯链接帖就没有说明
-        const noteLine = content.split('\n').map((s) => s.trim())
-          .filter((s) => s && !/^https?:\/\//i.test(s))[0] || '';
-        const key = url ? url.replace(/\/+$/, '').toLowerCase() : 'p' + p.id;
-        if (seen.has(key)) return;          // 同一个站被贴多次，只留最新那条
+        const info = parseShare(p.content);
+        // 同一个站被贴多次只留最新一条；加密的没法比 URL，就按密文比
+        const key = info.locked
+          ? 'lock:' + info.token
+          : (info.url ? info.url.replace(/\/+$/, '').toLowerCase() : 'p' + p.id);
+        if (seen.has(key)) return;
         seen.add(key);
         const imgs = parseImages(p.images);
         next.push({
           id: p.id,
           name: String(p.title || '未命名'),
-          url,
-          note: noteLine.slice(0, 60),
+          url: info.url,
+          note: info.note.slice(0, 60),
+          locked: info.locked,
+          token: info.token,
           img: imgs[0] || '',
           author: p.author_name || '',
+          mine: auth.isLoggedIn() && (Number(me.id) === Number(p.author_id) || me.role === 'admin'),
         });
       });
       shareRows = next;
@@ -346,6 +433,12 @@
       url = pickUrl(rawUrl);
       if (!url) { shareSay('链接要是 https:// 开头的完整地址，或者直接留空', true); return; }
     }
+    const lockOn = $('nvShareLock').checked;
+    const lockPw = $('nvSharePw').value;
+    if (lockOn) {
+      if (!url) { shareSay('要设访问密码，得先填一个链接', true); return; }
+      if (lockPw.trim().length < 4) { shareSay('密码至少 4 位', true); return; }
+    }
 
     const btn = $('nvShareGo');
     btn.disabled = true;
@@ -360,11 +453,19 @@
         if (!imgUrl) throw new Error('图片没传上去，换一张小的再试');
       }
       shareSay('正在发布…');
+      let body;
+      if (lockOn) {
+        shareSay('正在加密链接…');
+        const token = await lockUrl(url, lockPw.trim());
+        body = ['#lock:' + token, note].filter(Boolean).join('\n');
+      } else {
+        body = [url, note].filter(Boolean).join('\n') || '（只有图片，没有链接和说明）';
+      }
       await api('/api/posts', {
         method: 'POST',
         body: JSON.stringify({
           title: name,
-          content: [url, note].filter(Boolean).join('\n') || '（只有图片，没有链接和说明）',
+          content: body,
           category: SHARE_CAT,
           images: imgUrl ? [imgUrl] : [],
         }),
@@ -372,8 +473,12 @@
       $('nvShareName').value = '';
       $('nvShareUrl').value = '';
       $('nvShareNote').value = '';
+      $('nvSharePw').value = '';
+      $('nvShareLock').checked = false;
+      $('nvSharePw').hidden = true;
+      $('nvSharePwHint').hidden = true;
       clearShareImg();
-      shareSay('已发布 ✓ 所有人打开导航都能看到');
+      shareSay(lockOn ? '已发布 ✓ 别人要输密码才能打开' : '已发布 ✓ 所有人打开导航都能看到');
       await loadShare();
     } catch (e) {
       shareSay(e.message || '发布失败，稍后再试', true);
@@ -402,6 +507,88 @@
     shareSay('');
   });
   $('nvSharePvDel').addEventListener('click', clearShareImg);
+
+  // 勾上「需要访问密码」才显示密码框
+  $('nvShareLock').addEventListener('change', (e) => {
+    const on = e.target.checked;
+    $('nvSharePw').hidden = !on;
+    $('nvSharePwHint').hidden = !on;
+    if (on) $('nvSharePw').focus();
+  });
+
+  // ---------------- 访问密码：验证后解密再跳转 ----------------
+  let lockCtx = null;
+
+  function openLock(id) {
+    lockCtx = shareRows.find((x) => String(x.id) === String(id)) || null;
+    if (!lockCtx) return;
+    $('nvLockMsg').textContent = '';
+    $('nvLockInput').value = '';
+    $('nvLockMask').hidden = false;
+    setTimeout(() => $('nvLockInput').focus(), 30);
+  }
+
+  function closeLock() {
+    $('nvLockMask').hidden = true;
+    lockCtx = null;
+  }
+
+  async function submitLock() {
+    if (!lockCtx) return;
+    const pw = $('nvLockInput').value;
+    if (!pw) { $('nvLockMsg').textContent = '先输入密码'; return; }
+    const btn = $('nvLockGo');
+    btn.disabled = true;
+    $('nvLockMsg').textContent = '正在验证…';
+    try {
+      const url = await unlockUrl(lockCtx.token, pw);
+      if (!/^https?:\/\//i.test(url)) throw new Error('bad');
+      const name = lockCtx.name;
+      closeLock();
+      window.open(url, '_blank', 'noopener');
+      pushRecent(name, url);
+    } catch {
+      $('nvLockMsg').textContent = '密码不对，或者这条链接已损坏';
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  $('nvLockCancel').addEventListener('click', closeLock);
+  $('nvLockGo').addEventListener('click', submitLock);
+  $('nvLockInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); submitLock(); }
+  });
+  $('nvLockMask').addEventListener('click', (e) => {
+    if (e.target === $('nvLockMask')) closeLock();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('nvLockMask').hidden) closeLock();
+  });
+
+  // ---------------- 卡片上的按钮：删除（作者/管理员）/ 解锁 ----------------
+  $('nvShareGrid').addEventListener('click', async (e) => {
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      const id = del.dataset.del;
+      const row = shareRows.find((x) => String(x.id) === String(id));
+      if (!row) return;
+      if (!window.confirm(`删除「${row.name}」？这条会从导航板块移除，删了不能恢复。`)) return;
+      del.disabled = true;
+      try {
+        await api(`/api/posts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        shareRows = shareRows.filter((x) => String(x.id) !== String(id));
+        renderShare();
+        shareSay('已删除');
+      } catch (err) {
+        del.disabled = false;
+        shareSay(err.message || '删除失败（只有作者和管理员能删）', true);
+      }
+      return;
+    }
+    const lk = e.target.closest('[data-lock]');
+    if (lk) openLock(lk.dataset.lock);
+  });
 
   renderIn();
   renderGroups();
