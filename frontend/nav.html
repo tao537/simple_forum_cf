@@ -102,6 +102,12 @@
         <span class="nv-hot-stamp" id="nvFeedStamp">—</span>
       </div>
     </div>
+    <div class="nv-chips nv-feed-chips" id="nvFeedChips">
+      <button type="button" class="nv-chip on" data-src="全部">全部</button>
+      <button type="button" class="nv-chip" data-src="论坛">论坛</button>
+      <button type="button" class="nv-chip" data-src="游戏">游戏</button>
+      <button type="button" class="nv-chip" data-src="博客">博客</button>
+    </div>
     <div class="nv-feed" id="nvFeed"><div class="nv-empty">加载中…</div></div>
   </section>
 
@@ -330,17 +336,27 @@
 
   // 全站动态：三个来源合并，按发布时间倒序，取最近 12 条
   const FEED_MAX = 12;
+  const FEED_SRC = ['全部', '论坛', '游戏', '博客'];
   let feedPool = [];
+  let feedFilter = '全部';
+
+  function renderFeedChips() {
+    $('nvFeedChips').innerHTML = FEED_SRC.map((s) =>
+      `<button type="button" class="nv-chip ${s === feedFilter ? 'on' : ''}" data-src="${esc(s)}">${esc(s)}</button>`).join('');
+  }
 
   function renderFeed() {
     const box = $('nvFeed');
     $('nvFeedBlock').hidden = !feedPool.length;
     if (!feedPool.length) return;
-    box.innerHTML = feedPool.map((x) => `<a class="nv-feed-row" href="${esc(x.href)}" data-name="${esc(x.title)}" data-url="${esc(x.href)}">
-      <span class="nv-feed-tag ${x.cls}">${esc(x.tag)}</span>
-      <b>${esc(x.title)}</b>
-      <em>${esc(timeAgo(x.at))}</em>
-    </a>`).join('');
+    const shown = feedFilter === '全部' ? feedPool : feedPool.filter((x) => x.tag === feedFilter);
+    box.innerHTML = shown.length
+      ? shown.map((x) => `<a class="nv-feed-row" href="${esc(x.href)}" data-name="${esc(x.title)}" data-url="${esc(x.href)}">
+        <span class="nv-feed-tag ${x.cls}">${esc(x.tag)}</span>
+        <b>${esc(x.title)}</b>
+        <em>${esc(timeAgo(x.at))}</em>
+      </a>`).join('')
+      : '<div class="nv-empty">这个来源最近没有新内容，换个筛选看看。</div>';
     const now = new Date();
     $('nvFeedStamp').textContent = `更新于 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   }
@@ -457,6 +473,14 @@
     group = b.dataset.g;
     renderGroups();
     renderOut();
+  });
+
+  $('nvFeedChips').addEventListener('click', (e) => {
+    const b = e.target.closest('.nv-chip');
+    if (!b || !FEED_SRC.includes(b.dataset.src)) return;
+    feedFilter = b.dataset.src;
+    renderFeedChips();
+    renderFeed();
   });
 
   document.addEventListener('click', (e) => {
@@ -817,6 +841,7 @@
   renderGroups();
   renderOut();
   renderRecent();
+  renderFeedChips();
   loadShare();
   loadHot();
 </script>
