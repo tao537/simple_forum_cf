@@ -269,6 +269,13 @@
     return String(s).slice(0, 10);
   }
 
+  // 标题过短或没有一个文字/数字的内容不进榜（游戏站常有只写「x」「删」的帖子）
+  function thinTitle(t) {
+    const s = String(t || '').trim();
+    if (s.length < 4) return true;
+    return !/[0-9A-Za-z\u4e00-\u9fa5]/.test(s);
+  }
+
   function hotRow(it, i) {
     const lead = it.thumb
       ? `<span class="nv-hot-thumb"><img src="${esc(it.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" /></span>`
@@ -351,7 +358,7 @@
 
     // 论坛热帖：排除「资源共享」（那是导航置顶板块的内容，不算论坛帖）
     hotPool.forum = ((pf && pf.rows) || [])
-      .filter((p) => p.category !== SHARE_CAT)
+      .filter((p) => p.category !== SHARE_CAT && !thinTitle(p.title))
       .map((p) => ({
         href: `/post.html?id=${p.id}`,
         title: p.title,
@@ -360,7 +367,7 @@
       }));
 
     // 游戏热门：带封面缩略图
-    hotPool.game = ((pg && pg.rows) || []).map((p) => ({
+    hotPool.game = ((pg && pg.rows) || []).filter((p) => !thinTitle(p.title)).map((p) => ({
       href: `/game-post.html?id=${p.id}`,
       title: p.title,
       meta: [`🔥 ${p.views || 0}`, `💬 ${p.comment_count || 0}`].join(' · '),
@@ -368,7 +375,7 @@
     }));
 
     // 最新博客
-    hotPool.blog = ((pb && pb.rows) || []).map((b) => ({
+    hotPool.blog = ((pb && pb.rows) || []).filter((b) => !thinTitle(b.title)).map((b) => ({
       href: `/blog.html?id=${b.id}`,
       title: b.title,
       meta: [b.category || '随笔', `👁 ${b.views || 0}`, timeAgo(b.created_at)].filter(Boolean).join(' · '),
@@ -382,13 +389,13 @@
     // 全站动态：论坛（不含资源共享）+ 游戏 + 博客的最新内容，按发布时间倒序
     const ts = (s) => Date.parse(String(s || '').replace(' ', 'T')) || 0;
     const feed = [];
-    ((nf && nf.rows) || []).filter((p) => p.category !== SHARE_CAT).forEach((p) => feed.push({
+    ((nf && nf.rows) || []).filter((p) => p.category !== SHARE_CAT && !thinTitle(p.title)).forEach((p) => feed.push({
       t: ts(p.created_at), at: p.created_at, href: `/post.html?id=${p.id}`, title: p.title, tag: '论坛', cls: 'f',
     }));
-    ((ng && ng.rows) || []).forEach((p) => feed.push({
+    ((ng && ng.rows) || []).filter((p) => !thinTitle(p.title)).forEach((p) => feed.push({
       t: ts(p.created_at), at: p.created_at, href: `/game-post.html?id=${p.id}`, title: p.title, tag: '游戏', cls: 'g',
     }));
-    ((nb && nb.rows) || []).forEach((b) => feed.push({
+    ((nb && nb.rows) || []).filter((b) => !thinTitle(b.title)).forEach((b) => feed.push({
       t: ts(b.created_at), at: b.created_at, href: `/blog.html?id=${b.id}`, title: b.title, tag: '博客', cls: 'b',
     }));
     feedPool = feed.filter((x) => x.t).sort((a, b) => b.t - a.t).slice(0, FEED_MAX);
