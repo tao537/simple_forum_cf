@@ -5,7 +5,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>苦海导航</title>
-<link rel="stylesheet" href="nav.css?v=20261207f">
+<link rel="stylesheet" href="nav.css?v=20261207g">
 </head>
 <body>
 
@@ -91,6 +91,18 @@
         <div class="nv-hot-list" id="nvHotBlog"><div class="nv-empty">加载中…</div></div>
       </div>
     </div>
+  </section>
+
+  <!-- 全站动态：三个接口的最新内容按发布时间合并，不写死 -->
+  <section class="nv-block nv-feed-block" id="nvFeedBlock" hidden>
+    <div class="nv-block-head">
+      <h2>全站动态 <i class="nv-live">实时</i></h2>
+      <span>论坛 / 游戏 / 博客的最新发布，按时间倒序</span>
+      <div class="nv-hot-tools">
+        <span class="nv-hot-stamp" id="nvFeedStamp">—</span>
+      </div>
+    </div>
+    <div class="nv-feed" id="nvFeed"><div class="nv-empty">加载中…</div></div>
   </section>
 
   <section class="nv-block">
@@ -309,12 +321,32 @@
     stampHot('换到');
   }
 
+  // 全站动态：三个来源合并，按发布时间倒序，取最近 12 条
+  const FEED_MAX = 12;
+  let feedPool = [];
+
+  function renderFeed() {
+    const box = $('nvFeed');
+    $('nvFeedBlock').hidden = !feedPool.length;
+    if (!feedPool.length) return;
+    box.innerHTML = feedPool.map((x) => `<a class="nv-feed-row" href="${esc(x.href)}" data-name="${esc(x.title)}" data-url="${esc(x.href)}">
+      <span class="nv-feed-tag ${x.cls}">${esc(x.tag)}</span>
+      <b>${esc(x.title)}</b>
+      <em>${esc(timeAgo(x.at))}</em>
+    </a>`).join('');
+    const now = new Date();
+    $('nvFeedStamp').textContent = `更新于 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  }
+
   async function loadHot() {
     const safe = (p) => p.catch(() => null);
-    const [pf, pg, pb] = await Promise.all([
+    const [pf, pg, pb, nf, ng, nb] = await Promise.all([
       safe(api('/api/posts?sort=hot&size=30')),
       safe(api('/api/game/posts?sort=hot&size=24')),
       safe(api('/api/blogs?sort=new&size=12')),
+      safe(api('/api/posts?sort=new&size=20')),
+      safe(api('/api/game/posts?sort=new&size=12')),
+      safe(api('/api/blogs?sort=new&size=8')),
     ]);
 
     // 论坛热帖：排除「资源共享」（那是导航置顶板块的内容，不算论坛帖）
@@ -346,6 +378,21 @@
     hotPage = 0;
     renderHot();
     stampHot('更新于');
+
+    // 全站动态：论坛（不含资源共享）+ 游戏 + 博客的最新内容，按发布时间倒序
+    const ts = (s) => Date.parse(String(s || '').replace(' ', 'T')) || 0;
+    const feed = [];
+    ((nf && nf.rows) || []).filter((p) => p.category !== SHARE_CAT).forEach((p) => feed.push({
+      t: ts(p.created_at), at: p.created_at, href: `/post.html?id=${p.id}`, title: p.title, tag: '论坛', cls: 'f',
+    }));
+    ((ng && ng.rows) || []).forEach((p) => feed.push({
+      t: ts(p.created_at), at: p.created_at, href: `/game-post.html?id=${p.id}`, title: p.title, tag: '游戏', cls: 'g',
+    }));
+    ((nb && nb.rows) || []).forEach((b) => feed.push({
+      t: ts(b.created_at), at: b.created_at, href: `/blog.html?id=${b.id}`, title: b.title, tag: '博客', cls: 'b',
+    }));
+    feedPool = feed.filter((x) => x.t).sort((a, b) => b.t - a.t).slice(0, FEED_MAX);
+    renderFeed();
 
     if (pf) counts.posts = pf.total || 0;
     if (pg) counts.game = pg.total || 0;
