@@ -5,7 +5,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>苦海导航</title>
-<link rel="stylesheet" href="nav.css?v=20261207e">
+<link rel="stylesheet" href="nav.css?v=20261207f">
 </head>
 <body>
 
@@ -72,6 +72,10 @@
     <div class="nv-block-head">
       <h2>内容广场 <i class="nv-live">实时</i></h2>
       <span>论坛热帖 / 游戏热门 / 最新博客，都是现拉的</span>
+      <div class="nv-hot-tools">
+        <span class="nv-hot-stamp" id="nvHotStamp">加载中…</span>
+        <button class="nv-mini" id="nvHotShuffle" type="button">换一批</button>
+      </div>
     </div>
     <div class="nv-hot-grid">
       <div class="nv-hot-col">
@@ -269,18 +273,53 @@
       : `<div class="nv-empty">${esc(emptyText)}</div>`;
   }
 
+  // 一次抓一大把存进池子，三栏各挑一批展示，「换一批」就往后挪一批
+  const HOT_VIEW = { forum: 6, game: 4, blog: 3 };
+  const hotPool = { forum: [], game: [], blog: [] };
+  let hotPage = 0;
+
+  function hotSlice(key) {
+    const pool = hotPool[key];
+    const n = Math.min(HOT_VIEW[key], pool.length);
+    if (!n) return [];
+    const start = (hotPage * HOT_VIEW[key]) % pool.length;
+    return Array.from({ length: n }, (_, i) => pool[(start + i) % pool.length]);
+  }
+
+  function renderHot() {
+    fillHot('nvHotForum', hotSlice('forum'), '论坛还没有帖子');
+    fillHot('nvHotGame', hotSlice('game'), '游戏站还没有内容');
+    fillHot('nvHotBlog', hotSlice('blog'), '还没有人写文章');
+  }
+
+  function stampHot(prefix) {
+    const t = new Date();
+    const hh = String(t.getHours()).padStart(2, '0');
+    const mm = String(t.getMinutes()).padStart(2, '0');
+    const pool = Math.max(hotPool.forum.length, hotPool.game.length, hotPool.blog.length);
+    const batch = pool ? `第 ${(hotPage % Math.max(1, Math.ceil(pool / 6))) + 1} 批 · ` : '';
+    $('nvHotStamp').textContent = `${prefix || '更新于'} ${batch}${hh}:${mm}`;
+  }
+
+  function shuffleHot() {
+    const total = hotPool.forum.length + hotPool.game.length + hotPool.blog.length;
+    if (!total) return;
+    hotPage += 1;
+    renderHot();
+    stampHot('换到');
+  }
+
   async function loadHot() {
     const safe = (p) => p.catch(() => null);
     const [pf, pg, pb] = await Promise.all([
-      safe(api('/api/posts?sort=hot&size=12')),
-      safe(api('/api/game/posts?sort=hot&size=6')),
-      safe(api('/api/blogs?sort=new&size=4')),
+      safe(api('/api/posts?sort=hot&size=30')),
+      safe(api('/api/game/posts?sort=hot&size=24')),
+      safe(api('/api/blogs?sort=new&size=12')),
     ]);
 
     // 论坛热帖：排除「资源共享」（那是导航置顶板块的内容，不算论坛帖）
-    const forum = ((pf && pf.rows) || [])
+    hotPool.forum = ((pf && pf.rows) || [])
       .filter((p) => p.category !== SHARE_CAT)
-      .slice(0, 6)
       .map((p) => ({
         href: `/post.html?id=${p.id}`,
         title: p.title,
@@ -289,7 +328,7 @@
       }));
 
     // 游戏热门：带封面缩略图
-    const game = ((pg && pg.rows) || []).slice(0, 4).map((p) => ({
+    hotPool.game = ((pg && pg.rows) || []).map((p) => ({
       href: `/game-post.html?id=${p.id}`,
       title: p.title,
       meta: [`🔥 ${p.views || 0}`, `💬 ${p.comment_count || 0}`].join(' · '),
@@ -297,16 +336,16 @@
     }));
 
     // 最新博客
-    const blog = ((pb && pb.rows) || []).slice(0, 3).map((b) => ({
+    hotPool.blog = ((pb && pb.rows) || []).map((b) => ({
       href: `/blog.html?id=${b.id}`,
       title: b.title,
       meta: [b.category || '随笔', `👁 ${b.views || 0}`, timeAgo(b.created_at)].filter(Boolean).join(' · '),
       thumb: b.cover || '',
     }));
 
-    fillHot('nvHotForum', forum, '论坛还没有帖子');
-    fillHot('nvHotGame', game, '游戏站还没有内容');
-    fillHot('nvHotBlog', blog, '还没有人写文章');
+    hotPage = 0;
+    renderHot();
+    stampHot('更新于');
 
     if (pf) counts.posts = pf.total || 0;
     if (pg) counts.game = pg.total || 0;
@@ -348,6 +387,15 @@
     $('nvKw').focus();
     renderOut();
   });
+
+  // 内容广场：手动「换一批」+ 空闲自动轮播（页面隐藏或鼠标停在广场上时暂停）
+  $('nvHotShuffle').addEventListener('click', shuffleHot);
+  setInterval(() => {
+    if (document.hidden) return;
+    const block = $('nvHotBlock');
+    if (block && block.matches(':hover')) return;
+    shuffleHot();
+  }, 30000);
 
   $('nvGroups').addEventListener('click', (e) => {
     const b = e.target.closest('.nv-chip');
