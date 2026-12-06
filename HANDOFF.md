@@ -155,7 +155,9 @@ cd backend && npx wrangler deploy --minify
    - 线上实测：`/api/video/search?keyword=战狼` 2.34s 返回 18 条，命中源 `subocaiji.com`，`playUrl` 全为 `.m3u8` 直链；抽验《战狼 2015》清单 HTTP 200、`application/vnd.apple.mpegurl`；电视剧分集串按 `#` 拆分正常。音乐（晴天 20 首 / 封面 / mp3 直链 320）、小说（西游记 20 条）、安全基线 6 条回归全过。
    - **遗留现象（非代码 bug）**：① 音乐上游 gdstudio/iTunes 间歇限流，个别关键词偶发空结果（重搜即恢复）；② 影视源站搜索排序把大量同名短剧/爽剧排在前面，正版影片靠后；③ Mint 上第二次 `wrangler deploy` 曾报 `auth token has expired ... Cloudflare auth server could not be reached`（判为代理/IPv6 网络问题，凭证未变），但线上响应已带新代码特征；下次部署前若再报鉴权错，先查代理连通性，必要时 `npx wrangler login` 重登。Version ID 未在回报中给出，可在 Mint 上 `npx wrangler deployments list` 核对。
 
-7. **导航页还能继续做的纯前端项**（未开工）：全站动态加来源筛选（只看论坛 / 游戏 / 博客）、音乐页「每日推荐」、顶部搜索框支持站内结果（帖子 / 游戏 / 博客三源）。
+7. **导航页还能继续做的纯前端项**：
+   - ~~全站动态加来源筛选（只看论坛 / 游戏 / 博客）~~ **已完成（2026-12-06，commit `c2ad812`）**：动态区块上方四个 chip（全部/论坛/游戏/博客），`feedFilter` 状态 + `renderFeedChips()`/`renderFeed()` 过滤，只改 `nav.html` 未动 common.js（无需升版本号）；Edge CDP 线上实测：全部 12 条 / 论坛 6 / 游戏 3 / 博客 3，高亮切换正常。
+   - 未开工：音乐页「每日推荐」、顶部搜索框支持站内结果（帖子 / 游戏 / 博客三源）。
 
 ## 六之二、文档地图
 
