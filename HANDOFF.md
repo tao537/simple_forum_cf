@@ -5,7 +5,7 @@
 > 要动前端再读 `docs/前端结构与约定.md`；要动门禁/举报再读 `docs/后端模块化与门禁说明.md`。
 > **不要整仓通读。**
 
-## 一、当前状态（2026-11-13，HEAD 见仓库最新提交；Worker Version 以最近一次部署回报为准）
+## 一、当前状态（2026-12-06，前端 HEAD `fb57720`；Worker Version 以最近一次部署回报为准）
 
 | 项 | 值 |
 |---|---|
@@ -108,6 +108,36 @@ cd backend && npx wrangler deploy --minify
 - 前端对应后台第 11 个「🚩 举报处理」标签页；`frontend/report.js` 是详情页的举报弹窗（跨板块共享库）
 - 实测结果：`POST /api/reports` → 401、`GET /api/admin/reports` → 403，均不是 404，说明路由与鉴权都在
 
+## 五之三、2026-12-06 导航页三处纯前端改动（已上线，未动后端与数据库）
+
+全部改在 `frontend/nav.html` + `frontend/nav.css`，提交链 `afc51ac` → `e547045` → `fb57720`。
+**都不需要重新部署 Worker**，push 到 `main` 后 Pages 自动发布（延迟约 60–120 秒）。
+
+### 1. 内容广场「换一批」（`afc51ac`）
+
+- 三个接口各抓一大池存 `hotPool`：`/api/posts?sort=hot&size=30`、`/api/game/posts?sort=hot&size=24`、`/api/blogs?sort=new&size=12`。
+- 每批按 `HOT_VIEW`（论坛 6 / 游戏 4 / 博客 3）切片；`hotPage += 1` 换下一批，越界自动回卷（`hotSlice`）。
+- UI：区块标题栏右侧 `#nvHotStamp`（`更新于 第 N 批 · HH:MM`）与 `#nvHotShuffle` 按钮；30 秒自动轮播，`document.hidden` 或鼠标停在 `#nvHotBlock` 上时暂停。
+- 函数：`hotSlice / renderHot / stampHot / shuffleHot`。
+
+### 2. 全站动态（`e547045`）
+
+- 内容广场下方新增 `#nvFeedBlock`（无数据时 `hidden`）与双列 `#nvFeed`，最多 12 条（`FEED_MAX`）。
+- 单独再拉三份「最新」：`/api/posts?sort=new&size=20`（剔除 `资源共享`）、`/api/game/posts?sort=new&size=12`、`/api/blogs?sort=new&size=8`；按 `created_at` 倒序合并，时间解析失败的条目直接丢弃。
+- 每行 = 来源标签（`f` 论坛蓝 / `g` 游戏金 / `b` 博客青）+ 标题 + `timeAgo` 相对时间；右侧 `#nvFeedStamp` 显示 `更新于 HH:MM`。
+
+### 3. 标题质量门槛（`fb57720`，`thinTitle()`）
+
+- 规则：`trim()` 后长度 < 4，或整串没有任何中文/字母/数字 → 不进榜。
+- 作用范围：内容广场三栏的池子 + 全站动态的三个来源。游戏站里只写「x」「炎孕4」这类帖子不会再混进首页。
+- **这是显示层过滤，数据仍在**；要真删走 `DELETE /api/posts/:id`（游戏帖用对应接口）。
+
+### 验证方式（本项目不接受只看代码）
+
+- 本机起静态服务（服务 `frontend/` 目录），无头 Edge 访问时**必须加 `--disable-web-security`**，否则跨域被 CORS 白名单挡掉；探针把断言结果写进 `document.title`，再用 `--dump-dom` 抓回来。
+- 实测：换一批前 6/4/3 条 → 点按钮后首三条全变、批次 1→2；全站动态 12 条、三种标签齐全、前三标题与独立重算顺序一致（`orderOk:true`）；过滤后 `minLen=4`、`badTitles=[]`、`hasX=false`，三栏仍 6/4/3。
+- 线上核对：`nav.html` 200 且含 `nvHotShuffle` / `nvFeedBlock`；`nav.css?v=20261207g` 含 `.nv-feed-row`；无头浏览器渲染 12 条、`更新于 HH:MM`。
+
 ## 六、下一步待办（接手者可做，但需站长授权）
 
 1. **举报闭环的人工实测**（唯一没走完的一条）：登录 → 详情页点「⚑ 举报」提交 → 后台「🚩 举报处理」看到工单 → 标记已处理。线上只验到"路由在、鉴权在前"（401/403 而不是 404），因为手上没有可用账号凭据。
@@ -124,6 +154,8 @@ cd backend && npx wrangler deploy --minify
    - 改动：`modules/media.ts` 的 `/api/video/search` 改为多源顺序兜底 `http://subocaiji.com` → `https://ffzy5.tv` → 旧 `apibdzy.com`；新增 `parseVideoLine`/`normalizePlayUrl` 解析 `$$$` 多线路，选 m3u8 直链占比最高线路，规整成前端可解析的 `剧名$url#...` 串；单源超时 12s、非 JSON/空列表返回 null 交下一个源；全失败返回友好提示；响应带 `source` 字段标明命中源。
    - 线上实测：`/api/video/search?keyword=战狼` 2.34s 返回 18 条，命中源 `subocaiji.com`，`playUrl` 全为 `.m3u8` 直链；抽验《战狼 2015》清单 HTTP 200、`application/vnd.apple.mpegurl`；电视剧分集串按 `#` 拆分正常。音乐（晴天 20 首 / 封面 / mp3 直链 320）、小说（西游记 20 条）、安全基线 6 条回归全过。
    - **遗留现象（非代码 bug）**：① 音乐上游 gdstudio/iTunes 间歇限流，个别关键词偶发空结果（重搜即恢复）；② 影视源站搜索排序把大量同名短剧/爽剧排在前面，正版影片靠后；③ Mint 上第二次 `wrangler deploy` 曾报 `auth token has expired ... Cloudflare auth server could not be reached`（判为代理/IPv6 网络问题，凭证未变），但线上响应已带新代码特征；下次部署前若再报鉴权错，先查代理连通性，必要时 `npx wrangler login` 重登。Version ID 未在回报中给出，可在 Mint 上 `npx wrangler deployments list` 核对。
+
+7. **导航页还能继续做的纯前端项**（未开工）：全站动态加来源筛选（只看论坛 / 游戏 / 博客）、音乐页「每日推荐」、顶部搜索框支持站内结果（帖子 / 游戏 / 博客三源）。
 
 ## 六之二、文档地图
 
