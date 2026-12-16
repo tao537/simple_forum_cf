@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日一题 · 24点数字游戏 | 苦海小游戏</title>
+<meta name="description" content="每天一道24点题目，用四个数字和加减乘除算出24。纯前端、免登录、点开即玩，附完整玩法说明与常见问题。">
+<link rel="canonical" href="https://kuhai.de5.net/games/daily">
+<link rel="stylesheet" href="/static-pages.css">
+<style>
+.sp-puzzle { font-size: 34px; font-weight: 700; letter-spacing: 6px; margin: 10px 0 18px; color: var(--sp-accent); }
+.sp-slots { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.sp-slot { width: 46px; height: 46px; border: 1px dashed var(--sp-line); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.sp-pad { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 8px; }
+.sp-key { min-width: 46px; padding: 9px 0; border: 1px solid var(--sp-line); border-radius: 9px; background: var(--sp-panel); color: var(--sp-ink); cursor: pointer; font-size: 15px; }
+.sp-key:hover { border-color: var(--sp-accent); }
+.sp-expr { min-height: 26px; font: 15px/1.6 ui-monospace, monospace; color: var(--sp-dim); }
+</style>
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/games">小游戏</a> › 每日一题</nav>
+  <header class="sp-head">
+    <span class="sp-tag">24点 · 每日一题</span>
+    <h1>每日一题：24点数字游戏</h1>
+    <p>用四个数字和加减乘除，算出 24。每天一题，动动脑子。</p>
+  </header>
+
+  <main>
+    <section class="sp-card sp-game">
+      <h2>今天的题目</h2>
+      <div class="sp-puzzle" id="puzzle">加载中…</div>
+      <div class="sp-expr" id="expr">你的算式会显示在这里</div>
+      <div class="sp-slots" id="slots"></div>
+      <div class="sp-pad" id="pad"></div>
+      <div class="sp-btns" style="justify-content:center">
+        <button class="sp-btn ghost" type="button" id="undo">撤销</button>
+        <button class="sp-btn ghost" type="button" id="clear">清空</button>
+        <button class="sp-btn" type="button" id="check">算出24</button>
+      </div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个游戏怎么玩</h2>
+      <p>24点是一款经典的数学益智游戏。系统会给出四个 1 到 13 之间的数字，你的任务是用加、减、乘、除和括号把这四个数字各用一次，最终得到 24。看起来简单，但有些组合需要绕几个弯，比如先乘再减、或者用括号改变运算顺序。</p>
+      <p>这一页的题目按日期生成：同一天打开会看到同一道题，第二天自动换新。全部计算都在你的浏览器里完成，不需要登录，也不会保存你的输入。答对时页面会提示，答错可以撤销重来，四个数字必须全部用到且每个只能用一次。</p>
+      <p>长期玩下来，24点对心算速度和数字敏感度都有帮助。它也很适合当作课间的脑力小练习——一题只要一两分钟，没有积分排名，也没有时间压力，想慢慢算就慢慢算。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>一定要用完全部四个数字吗？</summary><p>是的。每个数字必须且只能用一次，可以任意调换顺序，也可以只用加减乘除四则运算和括号。</p></details>
+      <details><summary>可以用乘方、开方或者拼接数字吗？</summary><p>不可以。标准24点规则只允许加减乘除和括号，也不允许把两个数字拼成一个两位数。</p></details>
+      <details><summary>为什么我算出来是24，页面却说不对？</summary><p>请检查四个数字是否都用上、是否各用一次，以及括号的位置。本页用程序严格求值，浮点误差已做处理。</p></details>
+      <details><summary>题目是随机的吗？每天会不一样吗？</summary><p>题目由当天日期决定，同一天所有访客看到同一题，第二天自动更换。刷新页面不会换题，这样可以和朋友对比谁先做出来。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>更多小游戏与工具</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools/json"><b>JSON 格式化</b><span>在线整理 JSON 文本</span></a>
+        <a class="sp-link" href="/cheatsheets/linux"><b>Linux 命令速查</b><span>常用命令一页看完</span></a>
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/games">小游戏</a><a href="/tools">工具箱</a><a href="/forum">论坛</a><a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+  function seedFromDate() {
+    var d = new Date();
+    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  }
+  function makePuzzle(seed) {
+    var x = seed >>> 0;
+    function rnd(n) { x = (x * 1664525 + 1013904223) >>> 0; return x % n; }
+    return [1 + rnd(13), 1 + rnd(13), 1 + rnd(13), 1 + rnd(13)];
+  }
+  var nums = makePuzzle(seedFromDate());
+  var used = [false, false, false, false];
+  var tokens = [];
+  var elPuzzle = document.getElementById('puzzle');
+  var elSlots = document.getElementById('slots');
+  var elExpr = document.getElementById('expr');
+  var elMsg = document.getElementById('msg');
+  elPuzzle.textContent = nums.join('  ');
+
+  function render() {
+    elSlots.innerHTML = '';
+    tokens.forEach(function (t) {
+      var s = document.createElement('div');
+      s.className = 'sp-slot';
+      s.textContent = t.label;
+      elSlots.appendChild(s);
+    });
+    elExpr.textContent = tokens.length ? tokens.map(function (t) { return t.label; }).join(' ') : '你的算式会显示在这里';
+  }
+  function say(text, err) {
+    elMsg.textContent = text;
+    elMsg.className = 'sp-msg' + (err ? ' err' : '');
+  }
+  function push(label, value, index) {
+    tokens.push({ label: label, value: value, index: index });
+    if (index !== null) used[index] = true;
+    render();
+    say('');
+  }
+  nums.forEach(function (n, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sp-key';
+    b.textContent = n;
+    b.addEventListener('click', function () {
+      if (used[i]) return;
+      push(String(n), n, i);
+    });
+    document.getElementById('pad').appendChild(b);
+  });
+  ['+', '-', '×', '÷', '(', ')'].forEach(function (op) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sp-key ghost';
+    b.textContent = op;
+    b.addEventListener('click', function () { push(op, op, null); });
+    document.getElementById('pad').appendChild(b);
+  });
+  document.getElementById('undo').addEventListener('click', function () {
+    var last = tokens.pop();
+    if (!last) return;
+    if (last.index !== null) used[last.index] = false;
+    render(); say('');
+  });
+  document.getElementById('clear').addEventListener('click', function () {
+    tokens = []; used = [false, false, false, false]; render(); say('');
+  });
+  document.getElementById('check').addEventListener('click', function () {
+    if (tokens.filter(function (t) { return t.index !== null; }).length !== 4) {
+      say('四个数字都要用上哦', true); return;
+    }
+    var expr = tokens.map(function (t) { return t.value; }).join('')
+      .replace(/×/g, '*').replace(/÷/g, '/');
+    var val;
+    try { val = Function('"use strict";return (' + expr + ')')(); }
+    catch (e) { say('这个算式写得不对，检查一下括号和符号', true); return; }
+    if (typeof val === 'number' && Math.abs(val - 24) < 1e-9) say('答对了！就是 24 🎉');
+    else say('结果是 ' + (Math.round(val * 100) / 100) + '，再试试', true);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

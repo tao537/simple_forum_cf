@@ -1,0 +1,116 @@
+/* ============================================================
+   static-pages.css — traffic-phase1 新静态页共用样式
+   独立文件、独立前缀 --sp-*，不引用也不修改任何现有板块 CSS。
+   新增于 2026-12-16。
+   ============================================================ */
+:root {
+  --sp-bg: #f7f8fa;
+  --sp-panel: #ffffff;
+  --sp-line: #e3e8ef;
+  --sp-ink: #1f2733;
+  --sp-dim: #5b6878;
+  --sp-accent: #2563eb;
+  --sp-accent-soft: #eaf1ff;
+  --sp-ok: #0f9d58;
+  --sp-warn: #d97706;
+  --sp-code-bg: #f2f5f9;
+  --sp-radius: 12px;
+  --sp-shadow: 0 1px 3px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .04);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sp-bg: #11151c;
+    --sp-panel: #1a2029;
+    --sp-line: #2b3542;
+    --sp-ink: #e6ebf2;
+    --sp-dim: #9aa8b8;
+    --sp-accent: #6aa1ff;
+    --sp-accent-soft: #1b2b45;
+    --sp-code-bg: #121821;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: var(--sp-bg);
+  color: var(--sp-ink);
+  line-height: 1.75;
+  font-size: 15px;
+}
+.sp-wrap { max-width: 860px; margin: 0 auto; padding: 24px 18px 64px; }
+.sp-crumb { font-size: 13px; color: var(--sp-dim); margin-bottom: 18px; }
+.sp-crumb a { color: var(--sp-accent); text-decoration: none; }
+.sp-crumb a:hover { text-decoration: underline; }
+.sp-head { border-bottom: 1px solid var(--sp-line); padding-bottom: 18px; margin-bottom: 22px; }
+.sp-head h1 { font-size: 27px; line-height: 1.35; margin: 0 0 8px; }
+.sp-head p { margin: 0; color: var(--sp-dim); font-size: 14px; }
+.sp-tag {
+  display: inline-block; font-size: 12px; color: var(--sp-accent);
+  background: var(--sp-accent-soft); border-radius: 99px; padding: 2px 11px; margin-bottom: 12px;
+}
+.sp-card {
+  background: var(--sp-panel); border: 1px solid var(--sp-line);
+  border-radius: var(--sp-radius); box-shadow: var(--sp-shadow); padding: 20px; margin-bottom: 18px;
+}
+.sp-card h2 { font-size: 18px; margin: 0 0 12px; }
+.sp-card h3 { font-size: 15px; margin: 18px 0 8px; }
+.sp-card p { margin: 0 0 12px; }
+.sp-card p:last-child { margin-bottom: 0; }
+.sp-intro { font-size: 15px; }
+.sp-intro p { margin: 0 0 12px; }
+.sp-label { display: block; font-size: 13px; color: var(--sp-dim); margin: 12px 0 6px; }
+.sp-area {
+  width: 100%; min-height: 180px; resize: vertical;
+  border: 1px solid var(--sp-line); border-radius: 9px;
+  padding: 12px; font: 13px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+  background: var(--sp-code-bg); color: var(--sp-ink);
+}
+.sp-area:focus { outline: 2px solid var(--sp-accent); outline-offset: 1px; }
+.sp-input {
+  width: 100%; border: 1px solid var(--sp-line); border-radius: 9px;
+  padding: 10px 12px; font-size: 14px; background: var(--sp-code-bg); color: var(--sp-ink);
+}
+.sp-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sp-btn {
+  border: 1px solid var(--sp-accent); color: #fff; background: var(--sp-accent);
+  border-radius: 9px; padding: 8px 16px; font-size: 14px; cursor: pointer;
+}
+.sp-btn.ghost { color: var(--sp-accent); background: transparent; }
+.sp-btn:hover { filter: brightness(.95); }
+.sp-msg { font-size: 13px; color: var(--sp-ok); margin-top: 10px; min-height: 18px; }
+.sp-msg.err { color: #dc2626; }
+.sp-faq details { border-bottom: 1px solid var(--sp-line); padding: 11px 0; }
+.sp-faq details:last-child { border-bottom: 0; }
+.sp-faq summary { cursor: pointer; font-weight: 600; }
+.sp-faq p { color: var(--sp-dim); margin: 9px 0 0; font-size: 14px; }
+.sp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sp-table th, .sp-table td { border: 1px solid var(--sp-line); padding: 9px 11px; text-align: left; vertical-align: top; }
+.sp-table th { background: var(--sp-code-bg); font-weight: 600; }
+.sp-table code, .sp-inline-code {
+  background: var(--sp-code-bg); border-radius: 5px; padding: 1px 6px;
+  font: 12.5px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.sp-game { text-align: center; padding: 26px 20px; }
+.sp-game .sp-num { font-size: 46px; font-weight: 700; letter-spacing: 2px; margin: 12px 0; }
+.sp-game .sp-hint { color: var(--sp-dim); font-size: 14px; }
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.sp-link {
+  display: block; text-decoration: none; color: var(--sp-ink);
+  border: 1px solid var(--sp-line); border-radius: 10px; padding: 14px; background: var(--sp-panel);
+}
+.sp-link:hover { border-color: var(--sp-accent); }
+.sp-link b { display: block; font-size: 15px; margin-bottom: 3px; }
+.sp-link span { font-size: 13px; color: var(--sp-dim); }
+.sp-foot {
+  margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--sp-line);
+  font-size: 13px; color: var(--sp-dim);
+}
+.sp-foot a { color: var(--sp-accent); text-decoration: none; margin-right: 14px; }
+.sp-foot a:hover { text-decoration: underline; }
+@media (max-width: 520px) {
+  .sp-head h1 { font-size: 23px; }
+  .sp-wrap { padding: 18px 14px 48px; }
+  .sp-card { padding: 16px; }
+}

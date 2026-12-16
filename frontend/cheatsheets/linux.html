@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux 常用命令速查表 | 苦海速查</title>
+<meta name="description" content="一页看完 Linux 常用命令：文件操作、目录切换、权限、进程、网络、磁盘、压缩与查找，附示例与常见问题，打印也能看。">
+<link rel="canonical" href="https://kuhai.de5.net/cheatsheets/linux">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/cheatsheets">速查</a> › Linux 命令</nav>
+  <header class="sp-head">
+    <span class="sp-tag">速查表 · 打印友好</span>
+    <h1>Linux 常用命令速查</h1>
+    <p>文件、目录、权限、进程、网络、磁盘——开发中高频用到的命令，集中在一页。</p>
+  </header>
+
+  <main>
+    <section class="sp-card sp-intro">
+      <h2>怎么用这份速查表</h2>
+      <p>命令行看着吓人，其实常用的就那么几十条。这份表按用途分组：先找到你要做的事（比如「找文件」「看端口」），再照着示例敲一遍，用多了自然就记住了。每条命令都带了最简示例，方括号里的部分表示可选参数，实际输入时不用写方括号。</p>
+      <p>大部分命令在 Linux、macOS 上通用；少数 GNU 专属选项在 macOS 上会不一样，遇到报错可以查对应系统的手册。执行删除、移动这类命令前多看一眼路径，尤其是带通配符的时候——命令行里的误操作往往没有撤销键。</p>
+    </section>
+
+    <section class="sp-card">
+      <h2>文件与目录</h2>
+      <table class="sp-table">
+        <thead><tr><th>命令</th><th>作用</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td><code>ls</code></td><td>列出目录内容</td><td><code>ls -lah</code></td></tr>
+          <tr><td><code>cd</code></td><td>切换目录</td><td><code>cd /var/log</code></td></tr>
+          <tr><td><code>pwd</code></td><td>显示当前路径</td><td><code>pwd</code></td></tr>
+          <tr><td><code>cp</code></td><td>复制文件/目录</td><td><code>cp -r src dest</code></td></tr>
+          <tr><td><code>mv</code></td><td>移动或重命名</td><td><code>mv a.txt b.txt</code></td></tr>
+          <tr><td><code>rm</code></td><td>删除</td><td><code>rm -i file</code></td></tr>
+          <tr><td><code>mkdir</code></td><td>建目录</td><td><code>mkdir -p a/b/c</code></td></tr>
+          <tr><td><code>touch</code></td><td>建空文件</td><td><code>touch new.txt</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="sp-card">
+      <h2>查看文件内容</h2>
+      <table class="sp-table">
+        <thead><tr><th>命令</th><th>作用</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td><code>cat</code></td><td>显示全文</td><td><code>cat file</code></td></tr>
+          <tr><td><code>less</code></td><td>分页查看</td><td><code>less big.log</code></td></tr>
+          <tr><td><code>head / tail</code></td><td>看开头/结尾</td><td><code>tail -f app.log</code></td></tr>
+          <tr><td><code>grep</code></td><td>按关键字筛选</td><td><code>grep -rn "err" ./</code></td></tr>
+          <tr><td><code>wc</code></td><td>统计行数/字数</td><td><code>wc -l file</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="sp-card">
+      <h2>查找与权限</h2>
+      <table class="sp-table">
+        <thead><tr><th>命令</th><th>作用</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td><code>find</code></td><td>按条件找文件</td><td><code>find . -name "*.log"</code></td></tr>
+          <tr><td><code>which</code></td><td>定位命令位置</td><td><code>which node</code></td></tr>
+          <tr><td><code>chmod</code></td><td>改权限</td><td><code>chmod +x run.sh</code></td></tr>
+          <tr><td><code>chown</code></td><td>改所属用户</td><td><code>chown user:group f</code></td></tr>
+          <tr><td><code>sudo</code></td><td>以高权限执行</td><td><code>sudo apt update</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="sp-card">
+      <h2>进程与网络</h2>
+      <table class="sp-table">
+        <thead><tr><th>命令</th><th>作用</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td><code>ps</code></td><td>查看进程</td><td><code>ps aux | grep node</code></td></tr>
+          <tr><td><code>top / htop</code></td><td>实时资源占用</td><td><code>top</code></td></tr>
+          <tr><td><code>kill</code></td><td>结束进程</td><td><code>kill -9 1234</code></td></tr>
+          <tr><td><code>curl</code></td><td>请求网址</td><td><code>curl -I https://example.com</code></td></tr>
+          <tr><td><code>ping</code></td><td>测连通性</td><td><code>ping example.com</code></td></tr>
+          <tr><td><code>ss</code></td><td>看端口监听</td><td><code>ss -tlnp</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="sp-card">
+      <h2>磁盘与压缩</h2>
+      <table class="sp-table">
+        <thead><tr><th>命令</th><th>作用</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td><code>df</code></td><td>磁盘剩余空间</td><td><code>df -h</code></td></tr>
+          <tr><td><code>du</code></td><td>目录占用</td><td><code>du -sh ./*</code></td></tr>
+          <tr><td><code>tar</code></td><td>打包压缩</td><td><code>tar -czf a.tgz dir/</code></td></tr>
+          <tr><td><code>unzip</code></td><td>解压 zip</td><td><code>unzip a.zip</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>删除文件前怎么确认路径没写错？</summary><p>先用 <code>ls</code> 看一遍要匹配的文件，确认无误再执行删除；把 <code>rm</code> 临时换成 <code>echo rm</code> 可以先预览命令效果。</p></details>
+      <details><summary>提示 Permission denied 怎么办？</summary><p>说明当前用户没有权限。能确认操作安全时，在命令前加 <code>sudo</code>；或者用 <code>chmod</code> 调整文件权限。</p></details>
+      <details><summary>tail -f 怎么退出？</summary><p>按 Ctrl + C 即可停止跟随输出，不会删除或修改正在查看的文件。</p></details>
+      <details><summary>怎么查某条命令的详细用法？</summary><p>用 <code>man 命令名</code> 看手册，或 <code>命令名 --help</code> 看简版说明；<code>q</code> 可以退出手册页。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools/json"><b>JSON 格式化</b><span>在线整理 JSON 文本</span></a>
+        <a class="sp-link" href="/games/daily"><b>每日一题</b><span>24点数字游戏</span></a>
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/cheatsheets">速查</a><a href="/tools">工具箱</a><a href="/forum">论坛</a><a href="/">首页</a>
+  </footer>
+</div>
+</body>
+</html>
