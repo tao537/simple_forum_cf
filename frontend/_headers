@@ -17,6 +17,9 @@
   Cache-Control: public, max-age=604800
 
 # 自托管开源小游戏在同源页面内嵌展示，需要放宽全局 DENY（仅此前缀，其余页面不变）
+# 注意：_headers 同名头是「追加」而非覆盖，直接写 SAMEORIGIN 会变成两个冲突值，
+# Chrome 遇到冲突会回退到 deny，iframe 全部加载失败。必须先 ! 移除再设置。
 # 2026-12-16 games-aggregate 追加
 /vendor/games/*
+  ! X-Frame-Options
   X-Frame-Options: SAMEORIGIN
