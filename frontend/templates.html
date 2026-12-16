@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模板广场 · 大家提交的可复用模板 | 苦海</title>
+<meta name="description" content="浏览社区提交并经审核通过的可复用模板：学习计划、错题整理、活动方案、读书笔记、工作清单等。纯文本模板，复制即可用，也可以自己提交一份。">
+<link rel="canonical" href="https://kuhai.de5.net/templates">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/templates.css">
+</head>
+<body>
+<div class="tp-wrap">
+  <nav class="tp-crumb"><a href="/">首页</a> › 模板广场</nav>
+  <header class="tp-head">
+    <span class="tp-tag">社区投稿 · 审核后公开</span>
+    <h1>模板广场</h1>
+    <p>大家写好、审核通过的纯文本模板。挑一份复制走，也可以把自己常用的格式提交上来。</p>
+  </header>
+
+  <main>
+    <div class="tp-actions">
+      <a class="tp-btn" href="/templates/submit">＋ 提交模板</a>
+      <a class="tp-btn ghost" href="/templates/my">我的提交</a>
+    </div>
+
+    <section class="tp-card">
+      <h2>按分类挑一份</h2>
+      <p class="tp-muted">这里只展示审核通过的模板；提交后需管理员审核才会出现。</p>
+      <div class="tp-filters" id="tpFilters">
+        <button class="tp-chip on" type="button" data-cat="">全部</button>
+        <button class="tp-chip" type="button" data-cat="学习计划">学习计划</button>
+        <button class="tp-chip" type="button" data-cat="错题整理">错题整理</button>
+        <button class="tp-chip" type="button" data-cat="活动方案">活动方案</button>
+        <button class="tp-chip" type="button" data-cat="读书笔记">读书笔记</button>
+        <button class="tp-chip" type="button" data-cat="工作清单">工作清单</button>
+        <button class="tp-chip" type="button" data-cat="其他">其他</button>
+      </div>
+      <div class="tp-grid" id="tpList" aria-live="polite"></div>
+    </section>
+
+    <section class="tp-card">
+      <h2>模板广场是什么</h2>
+      <p>写东西最费劲的往往不是内容，而是每次都要重新想一遍结构。这个页面收集社区提交的可复用模板：学习计划怎么排、错题本怎么记、活动方案写哪几块、读书笔记留哪些字段，都有一份可以直接改的纯文本骨架。</p>
+      <p>所有模板都是纯文本，不存放自定义 HTML、CSS 或脚本；正文按白名单 Markdown 渲染，复制下来放进自己的笔记、文档或发帖框都能用。提交后先进入待审核状态，管理员通过后才会出现在上面的列表里，被拒绝的模板只有作者本人能看到。</p>
+      <p>每人每天最多提交 5 条。想改稿或撤稿，去「我的提交」里操作，改过的稿子会重新回到待审核状态。</p>
+    </section>
+
+    <section class="tp-card">
+      <h2>常见问题</h2>
+      <p><b>提交后立刻能看见吗？</b><br>不会。新提交先待审核，通过后才会出现在列表里，期间你可以在「我的提交」看到状态。</p>
+      <p><b>模板里能放图片或自定义样式吗？</b><br>不能。为保证安全，只收纯文本，禁止脚本、事件属性与自定义 HTML/CSS/JS。</p>
+      <p><b>可以改别人提交的模板吗？</b><br>不可以；只有作者本人能修改或删除自己的投稿，管理员只负责审核状态。</p>
+    </section>
+  </main>
+
+  <footer class="tp-foot">
+    <a href="/templates/submit">提交模板</a><a href="/templates/my">我的提交</a><a href="/tools">工具箱</a><a href="/forum">论坛</a><a href="/">首页</a>
+  </footer>
+</div>
+<script type="module">
+import { api, escapeHtml, toast } from '/static-pages.js';
+const wrap = document.getElementById('tpList');
+const chips = document.getElementById('tpFilters');
+function card(r) {
+  const who = escapeHtml(r.author_nickname || r.author_name || '匿名');
+  const when = escapeHtml(String(r.created_at || '').slice(0, 10));
+  return '<article class="tp-card tp-item tp-hover">' +
+    '<h3><a href="/templates/item?id=' + r.id + '">' + escapeHtml(r.title) + '</a></h3>' +
+    '<p class="tp-summary">' + escapeHtml(r.summary || '（未填简介）') + '</p>' +
+    '<div class="tp-meta"><span class="tp-cat">' + escapeHtml(r.category) + '</span>' +
+    '<span>' + who + '</span><span>' + when + '</span></div></article>';
+}
+async function load(cat) {
+  wrap.innerHTML = '<div class="tp-empty">正在载入模板…</div>';
+  try {
+    const d = await api('/api/templates?size=50' + (cat ? '&category=' + encodeURIComponent(cat) : ''));
+    const rows = d.rows || [];
+    wrap.innerHTML = rows.length ? rows.map(card).join('')
+      : '<div class="tp-empty">这个分类还没有已通过的模板，来提交第一份吧。</div>';
+  } catch (e) {
+    wrap.innerHTML = '<div class="tp-empty">载入失败：' + escapeHtml(e.message) + '</div>';
+    toast('载入失败：' + e.message, true);
+  }
+}
+chips.addEventListener('click', (e) => {
+  const b = e.target.closest('.tp-chip');
+  if (!b) return;
+  chips.querySelectorAll('.tp-chip').forEach((x) => x.classList.toggle('on', x === b));
+  load(b.dataset.cat || '');
+});
+load('');
+</script>
+</body>
+</html>

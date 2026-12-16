@@ -21,13 +21,19 @@ EXISTING = [
     ("/novel", "weekly", "0.6"),
     ("/video", "weekly", "0.6"),
     ("/tools", "weekly", "0.8"),
+    ("/templates", "weekly", "0.8"),
 ]
 
 # 新静态页目录：扫描这些目录下的 html
 SCAN_DIRS = ["tools", "games", "cheatsheets", "templates", "articles"]
 
 # 排除（即便被扫描到也不进 sitemap）
-EXCLUDE = {"games/index"}  # 列表页用 /games 而非 /games/index
+EXCLUDE = {
+    "/games/index",         # 列表页用 /games 而非 /games/index
+    "/templates/submit",    # 登录页不进 sitemap
+    "/templates/my",        # 个人页不进 sitemap
+    "/templates/item",      # 动态详情用 ?id= 承载，不批量进 sitemap
+}
 
 
 def url_path(rel):

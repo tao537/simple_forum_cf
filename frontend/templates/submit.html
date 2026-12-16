@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>提交模板 · 模板广场 | 苦海</title>
+<meta name="description" content="提交一份可复用的纯文本模板：填写标题、分类、简介与正文，提交后进入待审核，管理员通过后会在模板广场公开。">
+<link rel="canonical" href="https://kuhai.de5.net/templates/submit">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/templates.css">
+</head>
+<body>
+<div class="tp-wrap">
+  <nav class="tp-crumb"><a href="/">首页</a> › <a href="/templates">模板广场</a> › 提交模板</nav>
+  <header class="tp-head">
+    <span class="tp-tag">登录后提交</span>
+    <h1>提交模板</h1>
+    <p>把你常用的格式写成一份纯文本模板，审核通过后大家都能复制使用。</p>
+  </header>
+
+  <main>
+    <div id="tpNeedLogin" class="tp-card" hidden>
+      <h2>需要先登录</h2>
+      <p>提交模板要绑定账号，方便之后在「我的提交」里查看状态、改稿或撤稿。</p>
+      <a class="tp-btn" href="/login.html">去登录</a>
+    </div>
+
+    <section class="tp-card" id="tpFormCard">
+      <h2 id="tpFormTitle">填写模板内容</h2>
+      <p class="tp-muted">只收纯文本，禁止脚本、事件属性与自定义 HTML/CSS/JS；支持标题、列表、粗体、行内代码等基础 Markdown。</p>
+      <form id="tpForm" autocomplete="off">
+        <div class="tp-form-row">
+          <label class="tp-label" for="tpTitle">标题 *（2–80 字）</label>
+          <input class="tp-input" id="tpTitle" maxlength="80" required placeholder="例如：一周学习计划表">
+        </div>
+        <div class="tp-form-row">
+          <label class="tp-label" for="tpCategory">分类 *</label>
+          <select class="tp-select" id="tpCategory">
+            <option value="学习计划">学习计划</option>
+            <option value="错题整理">错题整理</option>
+            <option value="活动方案">活动方案</option>
+            <option value="读书笔记">读书笔记</option>
+            <option value="工作清单">工作清单</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div class="tp-form-row">
+          <label class="tp-label" for="tpSummary">简介（200 字内）</label>
+          <textarea class="tp-area" id="tpSummary" maxlength="200" rows="3" style="min-height:80px" placeholder="一句话说明这份模板适合什么场景"></textarea>
+        </div>
+        <div class="tp-form-row">
+          <label class="tp-label" for="tpContent">正文 *（20–8000 字）</label>
+          <textarea class="tp-area" id="tpContent" maxlength="8000" required placeholder="# 标题&#10;&#10;- 第一项&#10;- 第二项"></textarea>
+        </div>
+        <div class="tp-actions" style="margin-top:18px">
+          <button class="tp-btn" type="submit" id="tpSubmitBtn">提交审核</button>
+          <a class="tp-btn ghost" href="/templates/my">我的提交</a>
+        </div>
+        <div class="tp-muted" id="tpMsg" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="tp-card">
+      <h2>提交之后会发生什么</h2>
+      <p>提交成功会立即跳到「我的提交」，状态是待审核。管理员通过后，模板会出现在模板广场的公开列表里；如果被拒绝，只有你自己能看到，还能按备注改稿后重新提交。改过的稿子一律回到待审核状态。</p>
+      <p>每人每天最多提交 5 条，标题、分类、简介、正文都有长度限制，分类只能在给定的几项里选。模板不会自动发成论坛帖子，也不会替你做任何其他发布动作。</p>
+    </section>
+
+    <section class="tp-card">
+      <h2>常见问题</h2>
+      <p><b>正文里能贴链接吗？</b><br>可以贴普通网址文本，但不允许写 HTML 标签、脚本或 <code>javascript:</code> 之类的地址。</p>
+      <p><b>提交错了能改吗？</b><br>待审核或被拒绝的稿子可以在「我的提交」里编辑；已通过的要先由管理员下架。</p>
+    </section>
+  </main>
+
+  <footer class="tp-foot">
+    <a href="/templates">模板广场</a><a href="/templates/my">我的提交</a><a href="/">首页</a>
+  </footer>
+</div>
+<script type="module">
+import { api, auth, toast } from '/static-pages.js';
+const $ = (id) => document.getElementById(id);
+const editId = Number(new URLSearchParams(location.search).get('edit')) || 0;
+if (!auth.isLoggedIn()) {
+  $('tpNeedLogin').hidden = false;
+  $('tpFormCard').hidden = true;
+} else {
+  if (editId) {
+    $('tpFormTitle').textContent = '编辑模板（改后重新审核）';
+    $('tpSubmitBtn').textContent = '保存并重新提交';
+    api('/api/templates/' + editId).then((d) => {
+      $('tpTitle').value = d.title || '';
+      $('tpCategory').value = d.category || '其他';
+      $('tpSummary').value = d.summary || '';
+      $('tpContent').value = d.content || '';
+    }).catch((e) => toast('载入原稿失败：' + e.message, true));
+  }
+  $('tpForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = {
+      title: $('tpTitle').value.trim(),
+      category: $('tpCategory').value,
+      summary: $('tpSummary').value.trim(),
+      content: $('tpContent').value.trim(),
+    };
+    const btn = $('tpSubmitBtn');
+    btn.disabled = true;
+    $('tpMsg').textContent = '正在提交…';
+    try {
+      await api(editId ? '/api/templates/' + editId : '/api/templates', {
+        method: editId ? 'PUT' : 'POST', body: JSON.stringify(body),
+      });
+      toast(editId ? '已保存，重新进入待审核' : '提交成功，等待审核');
+      setTimeout(() => { location.href = '/templates/my'; }, 500);
+    } catch (err) {
+      $('tpMsg').textContent = err.message;
+      toast(err.message, true);
+      btn.disabled = false;
+    }
+  });
+}
+</script>
+</body>
+</html>

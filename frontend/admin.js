@@ -17,7 +17,7 @@
   // ===== 标签页切换 =====
   // 记住上次停留的标签页（localStorage），并同步到地址栏 #hash，刷新/深链都不丢位置
   const TAB_KEY = 'admin_last_tab';
-  const TABS = ['dashboard', 'health', 'reports', 'posts', 'users', 'categories', 'templates', 'layout', 'game', 'gate', 'content', 'settings', 'export'];
+  const TABS = ['dashboard', 'health', 'reports', 'posts', 'users', 'categories', 'templates', 'tplreview', 'layout', 'game', 'gate', 'content', 'settings', 'export'];
 
   window.switchTab = function (tab) {
     if (!TABS.includes(tab)) tab = 'dashboard';
@@ -34,6 +34,7 @@
     if (tab === 'users') loadUsers();
     if (tab === 'categories') loadCategories();
     if (tab === 'templates') loadTemplates();
+    if (tab === 'tplreview') loadTplReview();
     if (tab === 'layout') loadGameLayout();
     if (tab === 'game') loadGameAdmin();
     if (tab === 'gate') loadGateAdmin();
@@ -51,6 +52,58 @@
     } catch { /* 忽略 */ }
     return 'dashboard';
   }
+
+  // ===== 模板审核（社区投稿，独立于「模板中心」） =====
+  let tplReviewState = 'pending';
+  const REVIEW_LABEL = { pending: '待审核', approved: '已通过', rejected: '未通过 / 已下架' };
+
+  async function loadTplReview(status) {
+    if (status !== undefined) tplReviewState = status;
+    const box = document.getElementById('tplReviewList');
+    if (!box) return;
+    box.innerHTML = '<div class="empty">加载中…</div>';
+    try {
+      const d = await api('/api/admin/templates' + (tplReviewState ? '?status=' + encodeURIComponent(tplReviewState) : ''));
+      const rows = d.rows || [];
+      box.innerHTML = rows.length ? rows.map((r) => {
+        const who = escapeHtml(r.author_nickname || r.author_name || '匿名');
+        const badge = escapeHtml(REVIEW_LABEL[r.status] || r.status);
+        return '<div class="card" style="margin:12px 0;padding:14px">' +
+          '<div style="font-size:15px;font-weight:600;margin-bottom:4px">' +
+            '<a href="/templates/item?id=' + r.id + '" target="_blank" rel="noopener">' + escapeHtml(r.title) + '</a>' +
+            ' <span style="font-size:12px;border-radius:99px;padding:2px 9px;background:#334155;color:#e2e8f0">' + badge + '</span></div>' +
+          '<div style="font-size:12px;color:#94a3b8;margin-bottom:8px">' + escapeHtml(r.category) + ' · ' + who +
+            ' · ' + escapeHtml(String(r.created_at || '').slice(0, 16)) +
+            (r.review_note ? ' · 备注：' + escapeHtml(r.review_note) : '') + '</div>' +
+          '<div style="font-size:13px;color:#64748b;margin-bottom:10px">' + escapeHtml(r.summary || '（未填简介）') + '</div>' +
+          '<div class="filter-bar" style="gap:8px;flex-wrap:wrap">' +
+            '<input id="tplNote_' + r.id + '" type="text" maxlength="200" placeholder="审核备注（可选）" style="min-height:38px;padding:6px 10px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:#e2e8f0;flex:1 1 180px" />' +
+            '<button class="btn btn-primary" onclick="tplReviewAction(' + r.id + ',\'approve\')">通过</button>' +
+            '<button class="btn btn-ghost" onclick="tplReviewAction(' + r.id + ',\'reject\')">拒绝</button>' +
+            (r.status === 'approved' ? '<button class="btn btn-ghost" onclick="tplReviewAction(' + r.id + ',\'unpublish\')">下架</button>' : '') +
+          '</div></div>';
+      }).join('') : '<div class="empty">这个状态下没有投稿</div>';
+    } catch (e) {
+      box.innerHTML = '<div class="empty">加载失败：' + escapeHtml(e.message) + '</div>';
+    }
+  }
+  window.loadTplReview = loadTplReview;
+
+  window.tplReviewAction = async function (id, action) {
+    const noteEl = document.getElementById('tplNote_' + id);
+    let note = noteEl ? noteEl.value.trim() : '';
+    // 「下架」复用 reject 语义：只把状态改为 rejected，不改作者内容
+    const act = action === 'unpublish' ? 'reject' : action;
+    if (action === 'unpublish' && !note) note = '管理员下架';
+    if (act === 'reject' && !note && !confirm('不填备注直接拒绝？')) return;
+    try {
+      await api('/api/admin/templates/' + id, {
+        method: 'PATCH', body: JSON.stringify({ action: act, note }),
+      });
+      toast(act === 'approve' ? '已通过，模板已公开' : (action === 'unpublish' ? '已下架' : '已拒绝'));
+      loadTplReview();
+    } catch (e) { toast(e.message, true); }
+  };
 
   // ===== 模板中心 =====
   let tplCache = [];

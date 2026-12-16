@@ -30,6 +30,7 @@
     <button data-tab="users" onclick="switchTab('users')">👥 用户管理</button>
     <button data-tab="categories" onclick="switchTab('categories')">📂 分类管理</button>
     <button data-tab="templates" onclick="switchTab('templates')">🧩 模板中心</button>
+    <button data-tab="tplreview" onclick="switchTab('tplreview')">🗂️ 模板审核</button>
     <button data-tab="layout" onclick="switchTab('layout')">🎮 游戏站排布</button>
     <button data-tab="game" onclick="switchTab('game')">🎮 游戏站</button>
     <button data-tab="gate" onclick="switchTab('gate')">🔐 门禁</button>
@@ -293,6 +294,24 @@
           <button class="btn btn-primary" onclick="saveTpl()">保存模板</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ============ 模板审核（社区投稿） ============ -->
+  <div class="tab-panel" id="panel-tplreview">
+    <div class="card">
+      <h2>🗂️ 模板审核</h2>
+      <p style="font-size:13px;color:#94a3b8;margin-bottom:14px;line-height:1.7">
+        社区成员提交的模板。通过后才会出现在 /templates 的公开列表；拒绝或下架后仅作者本人可见。
+        这里只改审核状态，不改作者写的标题与正文。
+      </p>
+      <div class="filter-bar">
+        <button class="btn btn-ghost" onclick="loadTplReview('pending')">待审核</button>
+        <button class="btn btn-ghost" onclick="loadTplReview('approved')">已通过</button>
+        <button class="btn btn-ghost" onclick="loadTplReview('rejected')">未通过 / 已下架</button>
+        <button class="btn btn-ghost" onclick="loadTplReview('')">全部</button>
+      </div>
+      <div id="tplReviewList"><div class="empty">加载中…</div></div>
     </div>
   </div>
 

@@ -4,29 +4,32 @@
    新增于 2026-12-16。
    ============================================================ */
 :root {
-  --sp-bg: #f7f8fa;
+  --sp-bg: #f7f3ea;
   --sp-panel: #ffffff;
-  --sp-line: #e3e8ef;
-  --sp-ink: #1f2733;
-  --sp-dim: #5b6878;
-  --sp-accent: #2563eb;
-  --sp-accent-soft: #eaf1ff;
-  --sp-ok: #0f9d58;
-  --sp-warn: #d97706;
-  --sp-code-bg: #f2f5f9;
+  --sp-line: #e6dccb;
+  --sp-ink: #2b2620;
+  --sp-dim: #6f665c;
+  --sp-accent: #b4532a;
+  --sp-accent-soft: #f6e9dd;
+  --sp-ok: #2f7d4f;
+  --sp-warn: #b7791f;
+  --sp-code-bg: #f4efe4;
   --sp-radius: 12px;
-  --sp-shadow: 0 1px 3px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .04);
+  --sp-shadow: 0 1px 2px rgba(65, 48, 30, .05), 0 6px 18px rgba(65, 48, 30, .04);
+  --sp-shadow-hover: 0 3px 10px rgba(65, 48, 30, .08), 0 12px 26px rgba(65, 48, 30, .06);
+  --sp-t: 110ms ease;
 }
+/* 深色偏好下走暖调深色，避免刺眼，同时不覆盖用户明确指定的暖白基底 */
 @media (prefers-color-scheme: dark) {
   :root {
-    --sp-bg: #11151c;
-    --sp-panel: #1a2029;
-    --sp-line: #2b3542;
-    --sp-ink: #e6ebf2;
-    --sp-dim: #9aa8b8;
-    --sp-accent: #6aa1ff;
-    --sp-accent-soft: #1b2b45;
-    --sp-code-bg: #121821;
+    --sp-bg: #201c17;
+    --sp-panel: #2a241d;
+    --sp-line: #463c30;
+    --sp-ink: #f0e6d6;
+    --sp-dim: #bcae9b;
+    --sp-accent: #e0a171;
+    --sp-accent-soft: #3d3024;
+    --sp-code-bg: #241f19;
   }
 }
 * { box-sizing: border-box; }
@@ -78,7 +81,7 @@ body {
   border-radius: 9px; padding: 8px 16px; font-size: 14px; cursor: pointer;
 }
 .sp-btn.ghost { color: var(--sp-accent); background: transparent; }
-.sp-btn:hover { filter: brightness(.95); }
+/* hover / active 反馈统一放在文件末尾的动效段 */
 .sp-msg { font-size: 13px; color: var(--sp-ok); margin-top: 10px; min-height: 18px; }
 .sp-msg.err { color: #dc2626; }
 .sp-faq details { border-bottom: 1px solid var(--sp-line); padding: 11px 0; }
@@ -139,4 +142,61 @@ body {
 .sp-cell.matched { background: var(--sp-ok); color: #fff; }
 @media (max-width: 520px) {
   .sp-two { grid-template-columns: 1fr; }
+}
+
+/* ---- 2026-12-17 追加：新页体系统一的点击与视觉动效（只用 transform / opacity） ---- */
+.sp-btn, .sp-input, .sp-area, .sp-link, .sp-card, .sp-table th, .sp-table td {
+  transition: transform var(--sp-t), box-shadow var(--sp-t), border-color var(--sp-t),
+              background var(--sp-t), color var(--sp-t), filter var(--sp-t);
+}
+.sp-btn { min-height: 44px; }
+.sp-btn:focus-visible, .sp-input:focus-visible, .sp-area:focus-visible,
+.sp-link:focus-visible, a:focus-visible {
+  outline: 2px solid var(--sp-accent); outline-offset: 2px;
+}
+.sp-area:focus, .sp-input:focus {
+  border-color: var(--sp-accent); box-shadow: 0 0 0 3px rgba(180, 83, 42, .10);
+  outline: none;
+}
+@media (hover: hover) {
+  .sp-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(180, 83, 42, .16); filter: brightness(1.03); }
+  .sp-card:hover, .sp-link:hover { transform: translateY(-2px); box-shadow: var(--sp-shadow-hover); }
+  .sp-link:hover { border-color: var(--sp-accent); }
+}
+.sp-btn:active { transform: translateY(1px) scale(.98); }
+.sp-link:active { transform: scale(.99); }
+.sp-card:active { transform: scale(.995); }
+.sp-chip-on { position: relative; }
+.sp-chip-on.on::after {
+  content: ''; position: absolute; left: 14px; right: 14px; bottom: 4px;
+  height: 2px; border-radius: 2px; background: currentColor; opacity: .75;
+  transition: opacity var(--sp-t);
+}
+/* 复制反馈：点击后短暂变绿，1.2s 由 static-pages.js 恢复 */
+.sp-copied { background: var(--sp-ok) !important; border-color: var(--sp-ok) !important; color: #fff !important; }
+/* 结果淡入上滑 / 错误轻抖 / 列表错开淡入 */
+.sp-pop { animation: sp-pop 140ms ease-out; }
+.sp-shake { animation: sp-shake 220ms ease-out; }
+.sp-stagger { animation: sp-stagger 220ms ease-out both; }
+@keyframes sp-pop { from { opacity: .55; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes sp-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes sp-stagger { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* Toast（static-pages.js 创建） */
+.sp-toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 18px);
+  background: var(--sp-ink); color: var(--sp-panel); padding: 11px 18px;
+  border-radius: 10px; font-size: 14px; z-index: 999;
+  opacity: 0; pointer-events: none; max-width: 88vw;
+  transition: transform 140ms ease, opacity 140ms ease;
+  box-shadow: 0 8px 24px rgba(43, 38, 32, .18);
+}
+.sp-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.sp-toast.err { background: #a53c2a; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important; scroll-behavior: auto !important;
+  }
+  .sp-stagger { opacity: 1 !important; transform: none !important; }
 }
