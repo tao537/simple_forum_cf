@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>打砖块 · 在线玩（本地托管） | 苦海工具箱</title>
+<meta name="description" content="在本站直接玩打砖块：移动挡板反弹小球清空砖块，附操作说明与常见问题。开源实现本地托管，无外部请求、无需登录。">
+<link rel="canonical" href="https://kuhai.de5.net/games/breakout">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static-pages.css">
+<link rel="stylesheet" href="/games-portal.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/games">小游戏</a> › 打砖块</nav>
+  <header class="sp-head">
+    <span class="sp-tag">开源游戏 · 本地托管 · 打开即玩</span>
+    <h1>打砖块</h1>
+    <p>移动底部挡板接住小球，把上方的砖块一块块敲掉。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <div class="gp-play">
+        <div class="gp-bar">
+          <button class="gp-full" id="gpFull" type="button">全屏游玩</button>
+          <span class="gp-hint">桌面建议横屏、用鼠标或左右方向键；画面较大时可用全屏游玩。</span>
+        </div>
+        <div class="gp-stage" id="gpStage">
+          <iframe class="gp-frame" id="gpFrame" src="/vendor/games/breakout/index.html"
+                  title="打砖块 游戏画面" loading="eager" allowfullscreen></iframe>
+        </div>
+        <div class="gp-controls"><b>操作说明：</b>用鼠标移动或键盘左右方向键控制底部挡板，让小球持续反弹去撞击上方砖块；小球落到底部即失去一次机会。砖块清空后进入下一关。画面按宽度自适应缩放，桌面横屏视野更佳。</div>
+        <p class="gp-license">许可与署名：<a href="/vendor/games/breakout/LICENSE">MIT 许可证原文</a> ·
+          <a href="/vendor/games/breakout/ATTRIBUTION.md">来源与署名说明</a>。脚本、样式与素材全部本地托管，无外部请求、无自动播放音频、不采集数据。</p>
+      </div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>关于这款打砖块</h2>
+      <p>打砖块的构造非常经典：屏幕上方排着几行砖块，底部是一块可以左右移动的挡板，中间是一颗不停反弹的小球。玩家的全部工作就是别让球从下方漏出去，同时借着反弹角度把砖块逐层清掉。球碰到不同物体后的反射方向会随接触位置变化，于是一样的局面每次都能打出不同路线，这也是它比看上去更耐玩的地方。</p>
+      <p>技巧主要在角度控制：让球击中挡板偏左或偏右的位置，可以改变出射方向，进而把球送进砖块堆侧面的缝隙；一旦打出能够在顶部与砖块之间连续反弹的通道，一局会突然变得轻松。随着速度变化与关卡推进，留给判断的时间越来越短，注意力需要一直跟着球走。它属于典型的动作类小游戏，练的是手眼配合与对轨迹的直觉，适合短时间集中玩一局。</p>
+      <p>本站收录的是采用 MIT 许可的开源实现，脚本、样式和图片素材都完整保存在站点自己的目录下，不引用任何外部加速服务、外部字体或统计脚本。游戏在同源内嵌页面里运行，不弹窗、不跳外站，音效只在实际碰撞时由交互触发，不会自动播放背景声音，也不需要登录或上传数据。许可证原文、上游来源和署名说明均随资源保留，游戏区下方可以直接查看。</p>
+      <p>游玩建议：桌面横屏、鼠标或键盘左右键操作最顺手；窄屏下画面会等比缩小，点「全屏游玩」能获得更清楚的视野。如果觉得节奏太快，可以先从本页相关游戏里的数字合成或扫雷换换节奏，或者回小游戏合集按动作、益智分类挑选。首次打开后所需资源由浏览器缓存，网络波动不影响继续游玩。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>怎么控制挡板？</summary><p>桌面用鼠标移动或键盘左右方向键；球落到底部就结束一次机会，重点是提前把挡板移到落点。</p></details>
+      <details><summary>有背景音乐会自动响吗？</summary><p>没有。页面不自动播放任何音频，音效也只在实际碰撞时由交互触发，需要安静环境也能放心打开。</p></details>
+      <details><summary>手机上画面会太小吗？</summary><p>画面按容器宽度等比缩放，不会横向滚动；建议横屏或点「全屏游玩」，视野会更舒服。</p></details>
+      <details><summary>会请求站外资源吗？</summary><p>不会。脚本、样式、图片与音效文件全部本地托管，也不调用站内接口、不发送统计数据。</p></details>
+      <details><summary>代码的许可情况如何？</summary><p>上游项目采用 MIT 许可，本站保留了许可证原文与署名说明，链接在游戏区下方。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/games/2048"><b>2048 数字合成</b><span>同系列自托管开源游戏</span></a>
+        <a class="sp-link" href="/games/snake"><b>贪吃蛇</b><span>同系列自托管开源游戏</span></a>
+        <a class="sp-link" href="/games/minesweeper"><b>扫雷（无隐藏局面）</b><span>同系列自托管开源游戏</span></a>
+        <a class="sp-link" href="/games"><b>小游戏合集</b><span>按分类挑一款</span></a>
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>本地小工具</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  document.getElementById('gpFull').addEventListener('click', function () {
+    var el = document.getElementById('gpStage');
+    if (el.requestFullscreen) { var p = el.requestFullscreen(); if (p && p.catch) p.catch(function(){}); }
+  });
+})();
+</script>
+</body>
+</html>

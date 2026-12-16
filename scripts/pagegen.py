@@ -57,6 +57,9 @@ def render(page):
     lead = page["lead"]
     crumb = page.get("crumb", [("首页", "/"), ("工具箱", "/tools"), (h1, None)])
     css = page.get("css", "/static-pages.css")
+    extra_css = page.get("extra_css", [])
+    extra_css_html = "\n".join(f'<link rel="stylesheet" href="{c}">' for c in extra_css)
+    extra_head_html = "\n".join(page.get("extra_head", []))
 
     # 面包屑
     crumb_html = " › ".join(
@@ -100,7 +103,9 @@ def render(page):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{canonical}">
+{extra_head_html}
 <link rel="stylesheet" href="{css}">
+{extra_css_html}
 </head>
 <body>
 <div class="sp-wrap">

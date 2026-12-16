@@ -1,0 +1,131 @@
+/* ============================================================
+   games-portal.css — 游戏区「合规聚合 + 自托管开源小游戏」专用样式
+   独立文件、独立前缀 --gp-*/.gp-*，只读复用 static-pages.css 的 --sp-* 变量。
+   不引用外部字体、不修改任何现有板块 CSS。新增于 2026-12-16。
+   ============================================================ */
+:root {
+  --gp-bg: var(--sp-bg, #f7f8fa);
+  --gp-panel: var(--sp-panel, #fff);
+  --gp-line: var(--sp-line, #e3e8ef);
+  --gp-ink: var(--sp-ink, #1f2733);
+  --gp-dim: var(--sp-dim, #5b6878);
+  --gp-accent: var(--sp-accent, #2563eb);
+  --gp-soft: var(--sp-accent-soft, #eaf1ff);
+  --gp-radius: 14px;
+  --gp-shadow: 0 1px 3px rgba(16, 24, 40, .06), 0 10px 28px rgba(16, 24, 40, .05);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: var(--gp-bg);
+  color: var(--gp-ink);
+  line-height: 1.7;
+  font-size: 15px;
+  overflow-x: hidden;
+}
+a { color: var(--gp-accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------- 门户页 ---------- */
+.gp-wrap { max-width: 1080px; margin: 0 auto; padding: 26px 16px 56px; }
+.gp-crumb { font-size: 13px; color: var(--gp-dim); margin-bottom: 18px; }
+.gp-head { margin-bottom: 22px; }
+.gp-head h1 { font-size: clamp(26px, 5vw, 36px); margin: 8px 0 8px; letter-spacing: .5px; }
+.gp-head p { color: var(--gp-dim); margin: 0; max-width: 720px; }
+.gp-kicker {
+  display: inline-block; font-size: 12px; letter-spacing: .08em;
+  color: var(--gp-accent); background: var(--gp-soft);
+  border-radius: 999px; padding: 4px 12px;
+}
+.gp-notice {
+  margin: 18px 0 0; padding: 12px 16px; font-size: 13px; color: var(--gp-dim);
+  background: var(--gp-panel); border: 1px solid var(--gp-line); border-radius: var(--gp-radius);
+}
+.gp-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 18px; }
+.gp-chip {
+  min-height: 44px; padding: 10px 18px; border: 1px solid var(--gp-line);
+  border-radius: 999px; background: var(--gp-panel); color: var(--gp-ink);
+  font-size: 14px; font-family: inherit; cursor: pointer; line-height: 1.4;
+}
+.gp-chip:hover { border-color: var(--gp-accent); }
+.gp-chip.on { background: var(--gp-accent); border-color: var(--gp-accent); color: #fff; }
+.gp-sec-title { font-size: 18px; margin: 26px 0 12px; }
+.gp-grid {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.gp-card {
+  display: flex; flex-direction: column; min-width: 0;
+  background: var(--gp-panel); border: 1px solid var(--gp-line);
+  border-radius: var(--gp-radius); box-shadow: var(--gp-shadow); overflow: hidden;
+}
+.gp-card[hidden] { display: none; }
+.gp-cover {
+  position: relative; height: 118px; display: grid; place-items: center;
+  border-bottom: 1px solid var(--gp-line); overflow: hidden;
+}
+.gp-cover svg { width: 64px; height: 64px; display: block; }
+.gp-cover.c-2048 { background: linear-gradient(135deg, #f6e6c8, #f0d3a0); }
+.gp-cover.c-snake { background: linear-gradient(135deg, #d9efdc, #a9d9b4); }
+.gp-cover.c-breakout { background: linear-gradient(135deg, #dfe6fb, #b8c9f2); }
+.gp-cover.c-minesweeper { background: linear-gradient(135deg, #eae2f4, #cdbce6); }
+.gp-cover.c-local { background: linear-gradient(135deg, #eceff4, #d7dee8); }
+.gp-badge {
+  position: absolute; top: 8px; right: 8px; font-size: 11px;
+  padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.9); color: #33445e;
+}
+.gp-body { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.gp-body h3 { margin: 0 0 6px; font-size: 17px; }
+.gp-desc { color: var(--gp-dim); font-size: 13px; margin: 0 0 14px; flex: 1; }
+.gp-meta { font-size: 12px; color: var(--gp-dim); margin: 0 0 12px; }
+.gp-start {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 10px 16px; border-radius: 10px;
+  background: var(--gp-accent); color: #fff; font-weight: 600; font-size: 14px;
+}
+.gp-start:hover { text-decoration: none; filter: brightness(1.08); }
+.gp-start.secondary { background: var(--gp-soft); color: var(--gp-accent); }
+.gp-foot {
+  margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--gp-line);
+  display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px;
+}
+
+/* ---------- 游戏独立页：容器 ---------- */
+.gp-play { margin: 0 0 4px; }
+.gp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.gp-full {
+  min-height: 44px; padding: 10px 18px; border: 1px solid var(--gp-accent);
+  border-radius: 10px; background: var(--gp-accent); color: #fff;
+  font-size: 14px; font-family: inherit; font-weight: 600; cursor: pointer;
+}
+.gp-bar .gp-hint { font-size: 13px; color: var(--gp-dim); }
+.gp-stage {
+  width: 100%; background: #fff; border: 1px solid var(--gp-line);
+  border-radius: 12px; overflow: hidden;
+}
+.gp-frame {
+  display: block; width: 100%; height: min(72vh, 660px); min-height: 360px;
+  border: 0; background: #fff;
+}
+.gp-stage:fullscreen { width: 100vw; height: 100vh; border: 0; border-radius: 0; background: #fff; }
+.gp-stage:fullscreen .gp-frame { width: 100%; height: 100vh; }
+.gp-controls {
+  margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+  background: var(--sp-code-bg, #f2f5f9); font-size: 13px; color: var(--gp-dim);
+}
+.gp-controls b { color: var(--gp-ink); }
+.gp-license { font-size: 12px; color: var(--gp-dim); margin-top: 10px; }
+.gp-license a { text-decoration: underline; }
+
+@media (max-width: 520px) {
+  .gp-wrap { padding: 18px 12px 44px; }
+  .gp-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .gp-cover { height: 92px; }
+  .gp-cover svg { width: 48px; height: 48px; }
+  .gp-body { padding: 12px; }
+  .gp-body h3 { font-size: 15px; }
+  .gp-frame { height: 62vh; min-height: 320px; }
+  .sp-wrap { padding-left: 12px; padding-right: 12px; }
+}

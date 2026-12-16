@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>贪吃蛇 · 在线玩（本地托管） | 苦海工具箱</title>
+<meta name="description" content="在本站直接玩贪吃蛇：方向键控制小蛇吃到食物变长，别撞墙也别咬到自己。附操作说明、常见问题，全部资源本地托管，无需登录。">
+<link rel="canonical" href="https://kuhai.de5.net/games/snake">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static-pages.css">
+<link rel="stylesheet" href="/games-portal.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/games">小游戏</a> › 贪吃蛇</nav>
+  <header class="sp-head">
+    <span class="sp-tag">开源游戏 · 本地托管 · 打开即玩</span>
+    <h1>贪吃蛇</h1>
+    <p>控制小蛇一格格前进，吃到食物就变长，别撞墙也别咬到自己。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <div class="gp-play">
+        <div class="gp-bar">
+          <button class="gp-full" id="gpFull" type="button">全屏游玩</button>
+          <span class="gp-hint">桌面建议用键盘方向键；手机端请先点一下游戏区再操作。</span>
+        </div>
+        <div class="gp-stage" id="gpStage">
+          <iframe class="gp-frame" id="gpFrame" src="/vendor/games/snake/index.html"
+                  title="贪吃蛇 游戏画面" loading="eager" allowfullscreen></iframe>
+        </div>
+        <div class="gp-controls"><b>操作说明：</b>用键盘方向键改变小蛇的前进方向，蛇会持续自动移动；吃到画面中的食物身体就变长一节，撞到边界或自己的身体即本局结束。部分移动设备没有方向键，建议在桌面或带键盘的环境游玩，也可点「全屏游玩」获得更大视野。</div>
+        <p class="gp-license">许可与署名：<a href="/vendor/games/snake/LICENSE">MIT 许可证原文</a> ·
+          <a href="/vendor/games/snake/ATTRIBUTION.md">来源与署名说明</a>。脚本、样式与素材全部本地托管，无外部请求、无自动播放音频、不采集数据。</p>
+      </div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>关于这款贪吃蛇</h2>
+      <p>贪吃蛇是许多人接触最早的电子小游戏之一：一条由小方格组成的蛇在固定区域里不断前进，玩家只负责决定转弯的时机，吃到食物身体就长一节。规则一句话讲得完，难度却随着长度稳定上升——蛇越长，留给自己的空隙越少，一次贪心的转弯就可能把出口封死。这种「操作极简、压力递增」的设计，让它几十年过去依然适合用来打发几分钟的空闲。</p>
+      <p>上手之后值得琢磨的是路线规划。新手常犯的错是紧贴食物绕小圈，结果把自己围在中间；更稳的打法是沿边界留出一条循环通道，等蛇身足够长时再逐步收拢空间。因为方向只能改九十度、不能立刻掉头，预判两三步之后的身体位置比盯着眼前那一格更重要。它练的其实是短时间内的空间记忆与节奏感，不是反应速度有多快。</p>
+      <p>本站使用的是采用 MIT 许可的开源实现，画面由网页画布绘制，图形素材、脚本与样式文件全部放在站点自己的目录中，不依赖外部加速服务、外部字体或统计脚本。游戏在同源内嵌页面里运行，不弹窗、不跳外站、不会自动播放声音，也不需要账号；所有计算都在本地浏览器里完成，没有任何数据上传。许可证原文、上游来源与署名说明一并保留，链接在游戏区下方。</p>
+      <p>游玩提示：桌面键盘的方向键体验最好，手机端浏览器一般没有方向键，若操作不便可以换到带键盘的设备，或先试试本页相关游戏里的其它触屏友好款。点「全屏游玩」能把画面放大，减少误触。想继续找同类小游戏，可以回小游戏合集用分类筛选，那里还按益智、动作、经典做了分组。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>蛇会自己动吗？</summary><p>会。你只控制方向，蛇按固定节奏持续前进，所以重点是提前想好转弯位置，而不是临时救场。</p></details>
+      <details><summary>怎样算结束？</summary><p>撞到区域边界或者撞上自己的身体就结束，重新开始一局即可，成绩不会上传。</p></details>
+      <details><summary>手机上能玩吗？</summary><p>页面做了窄屏自适应、不会横向滚动，但多数手机浏览器没有方向键输入，建议在带键盘的设备上获得完整体验。</p></details>
+      <details><summary>会加载站外资源或统计脚本吗？</summary><p>不会。图形与脚本全部本地托管，页面不调用站内接口，也不发送任何使用数据。</p></details>
+      <details><summary>代码的许可情况如何？</summary><p>上游项目采用 MIT 许可，本站保留了许可证原文与署名说明，可从游戏区下方的链接查看。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/games/2048"><b>2048 数字合成</b><span>同系列自托管开源游戏</span></a>
+        <a class="sp-link" href="/games/breakout"><b>打砖块</b><span>同系列自托管开源游戏</span></a>
+        <a class="sp-link" href="/games/minesweeper"><b>扫雷（无隐藏局面）</b><span>同系列自托管开源游戏</span></a>
+        <a class="sp-link" href="/games"><b>小游戏合集</b><span>按分类挑一款</span></a>
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>本地小工具</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  document.getElementById('gpFull').addEventListener('click', function () {
+    var el = document.getElementById('gpStage');
+    if (el.requestFullscreen) { var p = el.requestFullscreen(); if (p && p.catch) p.catch(function(){}); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/* local-fix.css — 本站为移动端/内嵌展示做的适配补丁，非原作内容。
+   原作资源全部本地托管，无外部字体/CDN/音频自动播放。 */
+html, body { max-width: 100%; overflow-x: hidden; }
+canvas, .container, .game_area, #game, .card-body { max-width: 100%; }
+canvas { height: auto; }
+a, button, input[type=number], .btn, .restart-button { min-height: 44px; }
+.container { width: min(960px, 100%); }
+.btn { min-height: 44px; }

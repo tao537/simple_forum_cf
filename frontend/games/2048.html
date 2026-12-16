@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2048 数字合成 · 在线玩（本地托管） | 苦海工具箱</title>
+<meta name="description" content="在本站直接玩 2048 数字合成：方向键或触屏滑动合并相同数字，附完整玩法说明、常见问题与操作提示。全部资源本地托管，无需登录。">
+<link rel="canonical" href="https://kuhai.de5.net/games/2048">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static-pages.css">
+<link rel="stylesheet" href="/games-portal.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/games">小游戏</a> › 2048 数字合成</nav>
+  <header class="sp-head">
+    <span class="sp-tag">开源游戏 · 本地托管 · 打开即玩</span>
+    <h1>2048 数字合成</h1>
+    <p>滑动合并相同数字，朝着 2048 这块方块前进。开源项目本地托管，打开即玩。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <div class="gp-play">
+        <div class="gp-bar">
+          <button class="gp-full" id="gpFull" type="button">全屏游玩</button>
+          <span class="gp-hint">桌面建议用键盘方向键；手机可直接滑动屏幕。</span>
+        </div>
+        <div class="gp-stage" id="gpStage">
+          <iframe class="gp-frame" id="gpFrame" src="/vendor/games/2048/index.html"
+                  title="2048 数字合成 游戏画面" loading="eager" allowfullscreen></iframe>
+        </div>
+        <div class="gp-controls"><b>操作说明：</b>键盘方向键（↑↓←→）或触屏滑动，把相同数字的方块撞在一起即可合并；每次有效移动后会随机出现一个新方块。棋盘填满且无法再合并时本局结束，点「New Game」重开。</div>
+        <p class="gp-license">许可与署名：<a href="/vendor/games/2048/LICENSE.txt">MIT 许可证原文</a> ·
+          <a href="/vendor/games/2048/ATTRIBUTION.md">来源与署名说明</a>。脚本、样式与素材全部本地托管，无外部请求、无自动播放音频、不采集数据。</p>
+      </div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>关于这款数字合成游戏</h2>
+      <p>这是一款规则极简、后劲很足的数字益智游戏。棋盘是四乘四的十六个格子，起初只有两个写着 2 或 4 的方块。你每次向上下左右任一方向滑动，所有方块会一起朝那个方向靠拢；两个数字相同且相邻的方块会合并成一个数值翻倍的方块。合并之后空出的位置又会补进新的小方块，于是棋盘上的数字越来越大、空间越来越紧。目标是把某个方块一路叠到 2048，之后仍可继续挑战更高的数值。</p>
+      <p>它真正考验的不是心算速度，而是对局面的规划。经验玩家会固定把最大数字压在一个角落，尽量让大数沿边排成有序的一列，避免把大方块挤到中间导致两侧动弹不得。因为每次移动都会补一个方块，没有意义的来回滑动只会白白消耗空格，所以每一步都要先想清楚合并后的形状。这种「简单规则、复杂决策」的结构，正是它适合碎片时间反复玩的原因：一局可以随时放下，也可以琢磨很久。</p>
+      <p>本站收录的是采用 MIT 许可的开源实现，网页脚本、样式与字体文件都完整保存在站点自己的目录下，没有引用任何外部加速服务、外部字体或统计脚本。页面通过同源内嵌的方式展示游戏，不弹窗、不跳转站外、不会自动播放声音，也不需要注册或登录；最高分只写在你浏览器的本地存储里，换设备不会同步，也不会上传。许可证原文、上游来源与署名说明都随资源一并保留，可在下方链接查看。</p>
+      <p>使用建议：桌面用方向键，触屏直接滑动；画面偏小可点「全屏游玩」。想换脑子，可从底部相关游戏挑一款。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>需要登录或下载安装吗？</summary><p>都不需要。点开页面就能玩，游戏文件由本站本地托管，没有账号体系，也不要求安装任何东西。</p></details>
+      <details><summary>进度会保存吗？</summary><p>当前局面与最高分保存在你自己浏览器的本地存储里，刷新页面通常能续上；清理浏览器数据或换设备则不会同步。</p></details>
+      <details><summary>手机上怎么操作？</summary><p>直接在游戏区域向上、下、左、右滑动即可，页面已按窄屏做自适应，不会出现横向滚动条。</p></details>
+      <details><summary>游戏会联网或收集我的信息吗？</summary><p>不会。页面不调用站内接口，也不加载站外资源、不发送统计数据；所有运算都在浏览器里完成。</p></details>
+      <details><summary>这类代码的许可情况如何？</summary><p>上游项目采用 MIT 许可，本站保留了许可证原文与署名说明，点击游戏区下方的链接即可查看全文。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/games/snake"><b>贪吃蛇</b><span>同系列自托管开源游戏</span></a>
+        <a class="sp-link" href="/games/breakout"><b>打砖块</b><span>同系列自托管开源游戏</span></a>
+        <a class="sp-link" href="/games/minesweeper"><b>扫雷（无隐藏局面）</b><span>同系列自托管开源游戏</span></a>
+        <a class="sp-link" href="/games"><b>小游戏合集</b><span>按分类挑一款</span></a>
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>本地小工具</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  document.getElementById('gpFull').addEventListener('click', function () {
+    var el = document.getElementById('gpStage');
+    if (el.requestFullscreen) { var p = el.requestFullscreen(); if (p && p.catch) p.catch(function(){}); }
+  });
+})();
+</script>
+</body>
+</html>

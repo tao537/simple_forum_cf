@@ -15,3 +15,8 @@
 # 第三方库（hls.js）版本固定，可以长期缓存
 /vendor/*
   Cache-Control: public, max-age=604800
+
+# 自托管开源小游戏在同源页面内嵌展示，需要放宽全局 DENY（仅此前缀，其余页面不变）
+# 2026-12-16 games-aggregate 追加
+/vendor/games/*
+  X-Frame-Options: SAMEORIGIN

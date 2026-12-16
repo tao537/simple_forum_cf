@@ -3,87 +3,153 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>小游戏合集 · 苦海工具箱</title>
-<meta name="description" content="一组打开即玩的小游戏：随机点名、打字测试、猜数字、记忆翻牌、反应测试、诗词填空，无需登录，纯本地运行。">
+<title>小游戏合集 · 开源自托管游戏门户 | 苦海工具箱</title>
+<meta name="description" content="精选自由许可的 HTML5 小游戏，全部资源本地托管、打开即玩：数字合成、贪吃蛇、打砖块、扫雷。附分类筛选与操作说明，无需登录、不上传数据。">
 <link rel="canonical" href="https://kuhai.de5.net/games">
-<link rel="stylesheet" href="/static-pages.css">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/games-portal.css">
 </head>
 <body>
-<div class="sp-wrap">
-  <nav class="sp-crumb"><a href="/">首页</a> › 小游戏</nav>
-  <header class="sp-head">
-    <span class="sp-tag">小游戏 · 打开即玩</span>
+<div class="gp-wrap">
+  <nav class="gp-crumb"><a href="/">首页</a> › 小游戏</nav>
+  <header class="gp-head">
+    <span class="gp-kicker">开源 · 自托管 · 打开即玩</span>
     <h1>小游戏合集</h1>
-    <p>不用登录、无需下载，点开就玩。所有游戏都在浏览器本地运行。</p>
+    <p>这里收录的都是采用自由许可的网页小游戏，代码与素材完整放在本站目录下，不依赖任何外部站点或加速服务。点开卡片即可开始，进度只存在你自己的浏览器里；下面也保留了站内自己写的几款轻量小游戏。</p>
   </header>
 
-  <main>
-    <section class="sp-card">
-      <h2>挑一个开始</h2>
-      <p>这些小游戏都不需要账号，也不用联网。成绩只保存在你自己的浏览器里，刷新或换设备不会同步。</p>
-      <div class="sp-grid">
-        <a class="sp-link" href="/games/random-picker"><b>🎲 随机点名 / 分组</b><span>输入名单，随机点名或分成若干组。</span></a>
-        <a class="sp-link" href="/games/typing-test"><b>⌨️ 60 秒打字测试</b><span>计时一分钟，测打字速度与准确率。</span></a>
-        <a class="sp-link" href="/games/guess-number"><b>🔢 猜数字</b><span>在限定次数内猜出隐藏的数字。</span></a>
-        <a class="sp-link" href="/games/memory"><b>🃏 记忆翻牌</b><span>翻开卡片配对，考验记忆力。</span></a>
-        <a class="sp-link" href="/games/reaction"><b>⚡ 反应速度测试</b><span>看到信号立刻点击，测你的反应时间。</span></a>
-        <a class="sp-link" href="/games/poem"><b>📖 诗词接龙填空</b><span>公版诗词填空，试试你的积累。</span></a>
-        <a class="sp-link" href="/games/daily"><b>🎯 每日一题</b><span>24点 · 每天动动脑</span></a>
+  <div class="gp-filters" id="gpFilters">
+    <button class="gp-chip on" data-f="all">全部</button>
+    <button class="gp-chip" data-f="puzzle">益智</button>
+    <button class="gp-chip" data-f="action">动作</button>
+    <button class="gp-chip" data-f="classic">经典</button>
+    <button class="gp-chip" data-f="local">站内原创</button>
+  </div>
+
+  <h2 class="gp-sec-title" id="gpMainTitle">精选开源小游戏</h2>
+  <div class="gp-grid" id="gpGrid">
+
+    <div class="gp-card" data-cat="puzzle classic">
+      <div class="gp-cover c-2048">
+        <span class="gp-badge">MIT</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="26" height="26" rx="5" fill="#eee4cf"/><rect x="34" y="4" width="26" height="26" rx="5" fill="#ede0be"/><rect x="4" y="34" width="26" height="26" rx="5" fill="#e9c98a"/><rect x="34" y="34" width="26" height="26" rx="5" fill="#e3a95f"/><circle cx="17" cy="17" r="4" fill="#8a7350"/><circle cx="47" cy="17" r="4" fill="#8a7350"/><circle cx="17" cy="47" r="4" fill="#7a5a2f"/><circle cx="47" cy="47" r="4" fill="#fff8e9"/></svg>
       </div>
-    </section>
-
-    <section class="sp-card sp-intro">
-      <h2>这个工具能做什么</h2>
-      <p>这里收集了一组轻量的小游戏，适合课间、通勤或工作间隙放松一下。随机点名可以帮老师或活动主持人公平地抽人，打字测试和反应测试能测测手速，猜数字和记忆翻牌锻炼脑力，诗词填空则是公版古典诗词的小练习。</p>
-      <p>所有游戏都是纯前端页面，打开就能玩，不需要注册登录，也不会联网。你的成绩只会存在当前浏览器里，用来显示历史最好记录，不会上传到任何地方。清除浏览器数据或换一台设备，记录就会重新开始。</p>
-      <p>游戏以手机和电脑浏览器都能玩为标准设计，手机上没有横向滚动条。想玩更多脑力题，可以试试「每日一题」的 24 点；想找实用功能，去工具箱看看那些本地小工具。玩得开心，也别忘了休息眼睛。</p>
-    </section>
-
-    <section class="sp-card sp-faq">
-      <h2>常见问题</h2>
-      <details><summary>需要登录或联网吗？</summary><p>都不需要。所有游戏是静态页面，打开即玩，成绩只存在当前浏览器本地。</p></details>
-      <details><summary>成绩会保存多久？</summary><p>成绩存在浏览器本地存储里，直到你清除站点数据或换设备。清除后记录会重置。</p></details>
-      <details><summary>手机上能玩吗？</summary><p>可以。页面做了移动端适配，没有横向滚动，触屏操作正常。</p></details>
-      <details><summary>这些游戏免费吗？</summary><p>免费。页面无广告、无内购、无登录墙，纯粹图个方便。</p></details>
-    </section>
-
-    <section class="sp-card">
-      <h2>相关页面</h2>
-      <div class="sp-grid">
-        <a class="sp-link" href="/games/daily"><b>每日一题</b><span>24点数字游戏</span></a>
-        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
-        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流游戏心得</span></a>
+      <div class="gp-body">
+        <h3>2048 数字合成</h3>
+        <p class="gp-desc">滑动合并相同数字，一步步把方块叠到 2048。</p>
+        <p class="gp-meta">益智 · 键盘方向键 / 触屏滑动 · 桌面建议键盘</p>
+        <a class="gp-start" href="/games/2048">开始游戏</a>
       </div>
-    </section>
-  </main>
+    </div>
 
-  <footer class="sp-foot">
-    <a href="/tools">工具箱</a>
-    <a href="/games">小游戏</a>
-    <a href="/cheatsheets/linux">速查表</a>
-    <a href="/forum">论坛</a>
-    <a href="/">首页</a>
-  </footer>
+    <div class="gp-card" data-cat="action classic">
+      <div class="gp-cover c-snake">
+        <span class="gp-badge">MIT</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="14" height="14" rx="3" fill="#3f7a4f"/><rect x="22" y="10" width="14" height="14" rx="3" fill="#4c9160"/><rect x="22" y="26" width="14" height="14" rx="3" fill="#57a46b"/><rect x="22" y="42" width="14" height="14" rx="3" fill="#62b577"/><rect x="38" y="42" width="14" height="14" rx="3" fill="#6fc484"/><circle cx="47" cy="18" r="5" fill="#d97b6c"/></svg>
+      </div>
+      <div class="gp-body">
+        <h3>贪吃蛇</h3>
+        <p class="gp-desc">控制小蛇吃到食物不断变长，别撞墙也别咬到自己。</p>
+        <p class="gp-meta">动作 · 键盘方向键 · 桌面建议键盘</p>
+        <a class="gp-start" href="/games/snake">开始游戏</a>
+      </div>
+    </div>
+
+    <div class="gp-card" data-cat="action classic">
+      <div class="gp-cover c-breakout">
+        <span class="gp-badge">MIT</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="8" width="16" height="7" rx="2" fill="#6a83c4"/><rect x="25" y="8" width="16" height="7" rx="2" fill="#7d95d4"/><rect x="44" y="8" width="14" height="7" rx="2" fill="#91a7e0"/><rect x="6" y="18" width="16" height="7" rx="2" fill="#8299d8"/><rect x="25" y="18" width="16" height="7" rx="2" fill="#9aafdf"/><circle cx="32" cy="38" r="5" fill="#3b4f8a"/><rect x="20" y="52" width="26" height="6" rx="3" fill="#3b4f8a"/></svg>
+      </div>
+      <div class="gp-body">
+        <h3>打砖块</h3>
+        <p class="gp-desc">移动挡板反弹小球，把上方的砖块一层层清空。</p>
+        <p class="gp-meta">动作 · 鼠标 / 键盘左右 · 桌面建议横屏</p>
+        <a class="gp-start" href="/games/breakout">开始游戏</a>
+      </div>
+    </div>
+
+    <div class="gp-card" data-cat="puzzle classic">
+      <div class="gp-cover c-minesweeper">
+        <span class="gp-badge">MIT</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#e8e0f3" stroke="#8c79ab" stroke-width="1.5"><rect x="5" y="5" width="16" height="16" rx="2"/><rect x="24" y="5" width="16" height="16" rx="2"/><rect x="43" y="5" width="16" height="16" rx="2"/><rect x="5" y="24" width="16" height="16" rx="2"/><rect x="24" y="24" width="16" height="16" rx="2"/><rect x="43" y="24" width="16" height="16" rx="2"/><rect x="5" y="43" width="16" height="16" rx="2"/><rect x="24" y="43" width="16" height="16" rx="2"/><rect x="43" y="43" width="16" height="16" rx="2"/></g><circle cx="13" cy="13" r="4" fill="#6b5b86"/><circle cx="51" cy="32" r="4" fill="#6b5b86"/><text x="28" y="38" font-size="11" fill="#574472" font-family="sans-serif">2</text></svg>
+      </div>
+      <div class="gp-body">
+        <h3>扫雷（无隐藏局面）</h3>
+        <p class="gp-desc">根据周围数字推理安全格，把有雷风险的位置标出来。</p>
+        <p class="gp-meta">益智 · 鼠标 / 长按触屏 · 桌面建议鼠标</p>
+        <a class="gp-start" href="/games/minesweeper">开始游戏</a>
+      </div>
+    </div>
+
+    <div class="gp-card" data-cat="local">
+      <div class="gp-cover c-local">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="48" height="40" rx="6" fill="#f6f8fb" stroke="#9aa9bb" stroke-width="2"/><text x="18" y="40" font-size="20" fill="#5b6b80" font-family="sans-serif">24</text><circle cx="46" cy="36" r="7" fill="#cdd8e6"/></svg>
+      </div>
+      <div class="gp-body">
+        <h3>每日一题 · 24 点</h3>
+        <p class="gp-desc">用四个数字凑出 24，站内原创的每日小练习。</p>
+        <p class="gp-meta">站内原创 · 触屏友好</p>
+        <a class="gp-start secondary" href="/games/daily">去玩</a>
+      </div>
+    </div>
+
+    <div class="gp-card" data-cat="local">
+      <div class="gp-cover c-local"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="20" fill="#e6ebf2" stroke="#8d9aab" stroke-width="2"/><path d="M32 32 L32 16" stroke="#4d5e73" stroke-width="3" stroke-linecap="round"/><path d="M32 32 L44 38" stroke="#4d5e73" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <div class="gp-body"><h3>反应测试</h3><p class="gp-desc">看到信号就点，测一测自己的反应时间。</p><p class="gp-meta">站内原创 · 触屏友好</p><a class="gp-start secondary" href="/games/reaction">去玩</a></div>
+    </div>
+
+    <div class="gp-card" data-cat="local">
+      <div class="gp-cover c-local"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#e6ebf2" stroke="#8d9aab" stroke-width="2"><rect x="8" y="12" width="20" height="20" rx="3"/><rect x="36" y="12" width="20" height="20" rx="3"/><rect x="8" y="36" width="20" height="20" rx="3"/><rect x="36" y="36" width="20" height="20" rx="3"/></g><circle cx="18" cy="22" r="5" fill="#7f93a8"/></svg></div>
+      <div class="gp-body"><h3>记忆翻牌</h3><p class="gp-desc">翻开两张找到配对，考验短时记忆。</p><p class="gp-meta">站内原创 · 触屏友好</p><a class="gp-start secondary" href="/games/memory">去玩</a></div>
+    </div>
+
+    <div class="gp-card" data-cat="local">
+      <div class="gp-cover c-local"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="16" width="44" height="32" rx="6" fill="#e6ebf2" stroke="#8d9aab" stroke-width="2"/><path d="M18 28h28M18 36h18" stroke="#7f93a8" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <div class="gp-body"><h3>打字测试</h3><p class="gp-desc">限时输入，统计速度与准确率。</p><p class="gp-meta">站内原创 · 桌面建议键盘</p><a class="gp-start secondary" href="/games/typing-test">去玩</a></div>
+    </div>
+
+    <div class="gp-card" data-cat="local">
+      <div class="gp-cover c-local"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="19" fill="none" stroke="#8d9aab" stroke-width="2"/><text x="24" y="39" font-size="18" fill="#5b6b80" font-family="sans-serif">?</text></svg></div>
+      <div class="gp-body"><h3>猜数字</h3><p class="gp-desc">根据大小提示，在限定次数内猜出答案。</p><p class="gp-meta">站内原创 · 触屏友好</p><a class="gp-start secondary" href="/games/guess-number">去玩</a></div>
+    </div>
+
+    <div class="gp-card" data-cat="local">
+      <div class="gp-cover c-local"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#e6ebf2" stroke="#8d9aab" stroke-width="2"><circle cx="20" cy="22" r="8"/><circle cx="44" cy="22" r="8"/><circle cx="32" cy="44" r="8"/></g></svg></div>
+      <div class="gp-body"><h3>随机点名 / 分组</h3><p class="gp-desc">输入名单随机抽取，也能一键分成几组。</p><p class="gp-meta">站内原创 · 触屏友好</p><a class="gp-start secondary" href="/games/random-picker">去玩</a></div>
+    </div>
+
+    <div class="gp-card" data-cat="local">
+      <div class="gp-cover c-local"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="10" width="40" height="44" rx="4" fill="#e6ebf2" stroke="#8d9aab" stroke-width="2"/><path d="M20 22h24M20 30h24M20 38h16" stroke="#7f93a8" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <div class="gp-body"><h3>诗词填空</h3><p class="gp-desc">看上句补下句，用公版名句做碎片时间练习。</p><p class="gp-meta">站内原创 · 触屏友好</p><a class="gp-start secondary" href="/games/poem">去玩</a></div>
+    </div>
+
+  </div>
+
+  <p class="gp-notice">本页精选的四款游戏均来自采用 MIT 许可的开源项目，仓库内的许可证与署名文件一并本地保存；游戏在同源页面内运行，不弹窗、不跳外站、不自动播放声音，也不收集任何个人数据。站内原创小游戏继续保留，可随时从上方筛出来玩。</p>
+
+  <div class="gp-foot">
+    <a href="/tools">工具箱</a><a href="/forum">苦海论坛</a><a href="/cheatsheets/linux">命令速查</a><a href="/">返回首页</a>
+  </div>
 </div>
 <script>
-(function () {
-  'use strict';
-
-  var $ = function (id) { return document.getElementById(id); };
-  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
-  function cp(text) {
-    var done = function () { say('已复制到剪贴板'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
-    else fb();
-    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
-  }
-  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
-  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
-  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
-  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
-
-
-})();
+  (function () {
+    var chips = document.querySelectorAll('#gpFilters .gp-chip');
+    var cards = document.querySelectorAll('#gpGrid .gp-card');
+    var title = document.getElementById('gpMainTitle');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].addEventListener('click', function () {
+        var f = this.dataset.f;
+        for (var j = 0; j < chips.length; j++) chips[j].classList.toggle('on', chips[j] === this);
+        var shown = 0;
+        for (var k = 0; k < cards.length; k++) {
+          var ok = f === 'all' || cards[k].dataset.cat.split(' ').indexOf(f) >= 0;
+          cards[k].hidden = !ok;
+          if (ok) shown++;
+        }
+        title.textContent = f === 'local' ? '站内原创小游戏' : (f === 'all' ? '精选开源小游戏' : '筛选结果（' + shown + ' 款）');
+      });
+    }
+  })();
 </script>
 </body>
 </html>
