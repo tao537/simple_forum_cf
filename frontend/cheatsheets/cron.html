@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cron 表达式速查速查表 · 苦海工具箱</title>
+<meta name="description" content="Cron 定时任务表达式速查：五字段含义、常用示例与特殊符号，附搜索过滤与复制。纯本地静态页。">
+<link rel="canonical" href="https://kuhai.de5.net/cheatsheets/cron">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/cheatsheets/linux.html">速查表</a> › Cron 表达式速查</nav>
+  <header class="sp-head">
+    <span class="sp-tag">速查表 · 本地运行</span>
+    <h1>Cron 表达式速查速查表</h1>
+    <p>按分类整理的常用写法，支持关键词过滤与一键复制。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>⏰ Cron 表达式速查速查表</h2>
+      <input class="sp-input" id="filter" placeholder="输入关键词过滤，如「分支」「404」「cron」…" spellcheck="false">
+      <div class="sp-stat" id="count">共 16 条</div>
+      <div style="overflow-x:auto"><table class="sp-table" id="tbl">
+        <thead><tr><th>写法 / 命令</th><th>说明</th><th></th></tr></thead>
+        <tbody>
+        <tr><td><code>* * * * *</code></td><td>每分钟执行一次</td><td><button class="sp-btn ghost" type="button" data-copy="* * * * *" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>*/5 * * * *</code></td><td>每 5 分钟执行一次</td><td><button class="sp-btn ghost" type="button" data-copy="*/5 * * * *" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>0 * * * *</code></td><td>每小时整点执行</td><td><button class="sp-btn ghost" type="button" data-copy="0 * * * *" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>0 9 * * *</code></td><td>每天 09:00 执行</td><td><button class="sp-btn ghost" type="button" data-copy="0 9 * * *" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>0 9 * * 1-5</code></td><td>工作日 09:00 执行</td><td><button class="sp-btn ghost" type="button" data-copy="0 9 * * 1-5" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>0 9 1 * *</code></td><td>每月 1 号 09:00 执行</td><td><button class="sp-btn ghost" type="button" data-copy="0 9 1 * *" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>0 0 * * 0</code></td><td>每周日 00:00 执行</td><td><button class="sp-btn ghost" type="button" data-copy="0 0 * * 0" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>0 9,18 * * *</code></td><td>每天 09:00 和 18:00 执行</td><td><button class="sp-btn ghost" type="button" data-copy="0 9,18 * * *" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>0 */2 * * *</code></td><td>每 2 小时执行</td><td><button class="sp-btn ghost" type="button" data-copy="0 */2 * * *" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>30 8 * * 1</code></td><td>每周一 08:30 执行</td><td><button class="sp-btn ghost" type="button" data-copy="30 8 * * 1" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>*</code></td><td>任意值</td><td><button class="sp-btn ghost" type="button" data-copy="*" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>,</code></td><td>列出多个值，如 1,15</td><td><button class="sp-btn ghost" type="button" data-copy="," style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>-</code></td><td>范围，如 1-5</td><td><button class="sp-btn ghost" type="button" data-copy="-" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>/</code></td><td>步长，如 */5</td><td><button class="sp-btn ghost" type="button" data-copy="/" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>crontab -l</code></td><td>列出当前用户的定时任务</td><td><button class="sp-btn ghost" type="button" data-copy="crontab -l" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>crontab -e</code></td><td>编辑当前用户的定时任务</td><td><button class="sp-btn ghost" type="button" data-copy="crontab -e" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        </tbody>
+      </table></div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>Cron 是 Linux 上最常见的定时任务工具，用一行表达式描述「什么时候执行什么」。五个字段依次是分、时、日、月、星期，加起来很短，但星号、斜杠、逗号、连字符组合起来很容易看晕。这张表把字段含义、特殊符号和常用示例整理在一起，配的时候照着查就行。</p>
+      <p>特殊符号里，星号表示任意值，逗号列出多个值，连字符表示范围，斜杠表示步长。例如「*/5」在分钟字段表示每 5 分钟，「1,15」表示第 1 和第 15，「1-5」表示 1 到 5。日和星期两个字段同时限定时是「或」的关系，这点经常被忽略。</p>
+      <p>写 crontab 前先确认时区：cron 按服务器本地时间执行，和你看到的北京时间未必一致，尤其机器在海外时差八小时的情况。改完用 crontab -l 检查是否写入成功，必要时看日志确认任务真的跑了本页是纯静态速查，不联网、不上传，也不替你安装任何定时任务。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>五个字段分别是什么？</summary><p>依次是：分钟(0-59)、小时(0-23)、日(1-31)、月(1-12)、星期(0-7)。后面才是要执行的命令。</p></details>
+      <details><summary>*/5 是什么意思？</summary><p>斜杠表示步长，*/5 在分钟字段就是从 0 分开始每 5 分钟执行一次，即 0、5、10……55 分。</p></details>
+      <details><summary>日和星期都写了会怎样？</summary><p>两个字段是「或」的关系：只要满足其中一个就会执行。想避免歧义，通常只限定其中一个，另一个写星号。</p></details>
+      <details><summary>内容会上传吗？</summary><p>不会，纯静态页面。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/cheatsheets/linux"><b>Linux 命令速查</b><span>常用命令一页看完</span></a>
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var rows = [["* * * * *", "每分钟执行一次"], ["*/5 * * * *", "每 5 分钟执行一次"], ["0 * * * *", "每小时整点执行"], ["0 9 * * *", "每天 09:00 执行"], ["0 9 * * 1-5", "工作日 09:00 执行"], ["0 9 1 * *", "每月 1 号 09:00 执行"], ["0 0 * * 0", "每周日 00:00 执行"], ["0 9,18 * * *", "每天 09:00 和 18:00 执行"], ["0 */2 * * *", "每 2 小时执行"], ["30 8 * * 1", "每周一 08:30 执行"], ["*", "任意值"], [",", "列出多个值，如 1,15"], ["-", "范围，如 1-5"], ["/", "步长，如 */5"], ["crontab -l", "列出当前用户的定时任务"], ["crontab -e", "编辑当前用户的定时任务"]];
+  var tb = document.getElementById('tbl').querySelector('tbody');
+  var fl = document.getElementById('filter');
+  function render() {
+    var q = fl.value.trim().toLowerCase();
+    var n = 0;
+    Array.prototype.forEach.call(tb.rows, function(tr) {
+      var hit = !q || tr.textContent.toLowerCase().indexOf(q) >= 0;
+      tr.style.display = hit ? '' : 'none'; if (hit) n++;
+    });
+    document.getElementById('count').textContent = '显示 ' + n + ' / 16 条';
+  }
+  fl.addEventListener('input', render);
+  document.getElementById('tbl').addEventListener('click', function(e) {
+    var b = e.target.closest('button[data-copy]'); if (!b) return;
+    cp(b.getAttribute('data-copy'));
+  });
+})();
+</script>
+</body>
+</html>

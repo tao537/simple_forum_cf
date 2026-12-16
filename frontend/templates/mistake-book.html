@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>错题整理模板模板 · 可复制可打印 | 苦海工具箱</title>
+<meta name="description" content="原创错题本模板：题目、错因、正解与同类题归纳，可预览、一键复制、打印。纯本地静态页。">
+<link rel="canonical" href="https://kuhai.de5.net/templates/mistake-book">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/templates/study-plan.html">模板</a> › 错题整理模板</nav>
+  <header class="sp-head">
+    <span class="sp-tag">模板 · 本地运行</span>
+    <h1>错题整理模板</h1>
+    <p>原创模板，可编辑、一键复制到文档、直接打印。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>📕 错题整理模板</h2>
+      <p>下面是模板预览，可整体复制到文档或笔记软件，也可以打印。文本可直接在框里修改。</p>
+      <label class="sp-label" for="tpl">模板内容（可编辑）</label>
+      <textarea class="sp-area" id="tpl" spellcheck="false" style="min-height:320px">【错题 #____】  科目/来源：__________  日期：__________
+
+题目（关键条件与出处）：
+  ____________________________________
+
+错误原因（概念/审题/方法/计算/时间）：
+  分类：__________
+  具体：______________________________
+
+正确解法（关键步骤）：
+  1. _________________________________
+  2. _________________________________
+
+同类题归纳（还可套用什么方法）：
+  ____________________________________
+
+—— 高频错因统计（每周汇总）——
+  本周错题数：____  最高频错因：________
+  改进措施：____________________________</textarea>
+      <div class="sp-btns">
+        <button class="sp-btn" type="button" id="copy">复制模板</button>
+        <button class="sp-btn ghost" type="button" id="print">打印</button>
+        <button class="sp-btn ghost" type="button" id="reset">恢复原文</button>
+      </div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>刷题不总结，错过的题下次还会错。错题本的价值不在于抄题，而在于弄清「为什么错」和「下次怎么避免」。这个模板把每条错题拆成四栏：题目原文、错误原因、正确解法、同类题归纳。填的时候重点写错因——是概念不清、审题失误，还是计算马虎，分类清楚才能针对性改进。</p>
+      <p>很多人把错题本做成抄写本，花大量时间抄题干却很少回看。更有效的做法是定期翻看错因那一栏，把同类问题放在一起比较，找出反复踩的坑。模板末尾留了「高频错因统计」区，每周汇总一次，你会发现真正的问题往往集中在少数几类上。</p>
+      <p>模板是原创结构，字段可以按需调整。内容可一键复制到笔记软件，也能直接打印成纸质本。页面纯静态、不联网，题目和你的笔记都只留在本地，不用担心内容被上传或泄露。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>错题本要抄原题吗？</summary><p>不必一字不差地抄。写清题目关键条件和出处即可，省下的时间用来分析错因更有价值。</p></details>
+      <details><summary>错因怎么分类？</summary><p>常见有概念不清、审题失误、方法不会、计算马虎、时间不够几类。用固定标签，统计时才好归纳。</p></details>
+      <details><summary>多久复习一次？</summary><p>建议每周翻一遍当周错题，月末再回顾高频错因。间隔重复比一次性看很多遍更有效。</p></details>
+      <details><summary>内容会上传吗？</summary><p>不会，纯本地页面，复制和打印都在浏览器内。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/templates/mistake-book"><b>错题整理模板</b><span>错题归纳与复盘</span></a>
+        <a class="sp-link" href="/templates/club-plan"><b>活动策划模板</b><span>社团活动方案</span></a>
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var tpl=document.getElementById('tpl'), ORIG="【错题 #____】  科目/来源：__________  日期：__________\n\n题目（关键条件与出处）：\n  ____________________________________\n\n错误原因（概念/审题/方法/计算/时间）：\n  分类：__________\n  具体：______________________________\n\n正确解法（关键步骤）：\n  1. _________________________________\n  2. _________________________________\n\n同类题归纳（还可套用什么方法）：\n  ____________________________________\n\n—— 高频错因统计（每周汇总）——\n  本周错题数：____  最高频错因：________\n  改进措施：____________________________";
+  document.getElementById('copy').addEventListener('click', function(){ cp(tpl.value); });
+  document.getElementById('print').addEventListener('click', function(){ window.print(); });
+  document.getElementById('reset').addEventListener('click', function(){ tpl.value=ORIG; say('已恢复原文'); });
+})();
+</script>
+</body>
+</html>

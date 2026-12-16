@@ -65,6 +65,9 @@ def render(page):
 
     # 工具/内容区（默认已在 tool_html 内）
     tool_html = page.get("tool_html", "")
+    tool_section = ""
+    if tool_html.strip():
+        tool_section = '    <section class="sp-card">\n' + tool_html + '\n    </section>\n\n'
 
     # 说明段
     intro_html = "\n".join(f"      <p>{p}</p>" for p in page["intro"])
@@ -109,11 +112,7 @@ def render(page):
   </header>
 
   <main>
-    <section class="sp-card">
-{tool_html}
-    </section>
-
-    <section class="sp-card sp-intro">
+{tool_section}    <section class="sp-card sp-intro">
       <h2>{page.get('intro_title','这个工具能做什么')}</h2>
 {intro_html}
     </section>

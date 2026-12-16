@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>把一个工具箱做成纯静态站点：我的建站记录 | 苦海工具箱</title>
+<meta name="description" content="记录如何把一组常用小工具做成无需后端、打开即用的静态页面，以及在组织方式、样式隔离和内链上的取舍。">
+<link rel="canonical" href="https://kuhai.de5.net/articles/building-a-static-tool-site">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/articles/building-a-static-tool-site.html">文章</a> › 把一个工具箱做成纯静态站…</nav>
+  <header class="sp-head">
+    <span class="sp-tag">建站记录</span>
+    <h1>把一个工具箱做成纯静态站点：我的建站记录</h1>
+    <p>没有框架、没有构建步骤、没有后端接口——这组工具页是怎么搭起来的。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>本文要点</h2>
+      <p>没有框架、没有构建步骤、没有后端接口——这组工具页是怎么搭起来的。</p>
+      <p>分类：建站记录　·　阅读约 2 分钟</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>正文</h2>
+      <p>最初只是想把几个常用的小工具（JSON 格式化、时间戳转换、正则测试）做成网页，方便自己随手用。用着用着发现，与其把它们塞进一个复杂的单页应用，不如每个工具一个独立页面：能单独收藏、能直接分享链接、搜索引擎也能分别收录。于是有了这一批纯静态工具页。</p>
+      <p>技术选型上刻意保持简单：每个页面是一个 HTML 文件，共用一份独立样式表，内联一小段处理逻辑。没有框架、没有打包、没有后端接口，所有计算都在浏览器里完成。这样部署就是把文件放进静态托管目录，改一个页面不影响其他页面，维护成本很低。</p>
+      <p>组织方式上有几个取舍值得记下来。第一，新页面样式用独立文件、独立前缀，绝不改老页面的样式，避免一处改动牵连整站。第二，入口只在少数几处加链接，且只加数据不动逻辑，防止把原本能用的页面改坏。第三，每次改动都先在本地跑一遍校验：字段是否唯一、有没有不该出现的调用、脚本语法是否通过。这些习惯看起来琐碎，但让整件事一直保持在可控范围里。</p>
+      <p>回头看，这个站点最有价值的地方不是某个工具本身，而是它证明了「够用就好」的思路：不需要复杂的工程，也能做出稳定、好用、易维护的东西。工具还在慢慢加，但底座一直没变。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>为什么不用框架？</summary><p>这些页面彼此独立、交互简单，框架带来的构建和依赖反而增加维护成本。纯静态足够，改起来直接。</p></details>
+      <details><summary>样式怎么避免互相影响？</summary><p>新页面用独立样式表和独立前缀，不碰老页面的 CSS；入口链接只加数据项，不动布局和脚本顺序。</p></details>
+      <details><summary>怎么保证没把旧页面改坏？</summary><p>每次改动都做本地静态校验和真实浏览器验证，推送后再回归旧页面状态，发现问题立即停手。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/articles/why-split-tools"><b>为什么要拆页</b><span>独立页设计的取舍</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流讨论</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+
+})();
+</script>
+</body>
+</html>

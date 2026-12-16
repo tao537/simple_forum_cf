@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>为什么把一个工具箱拆成独立页面 | 苦海工具箱</title>
+<meta name="description" content="把工具从弹窗拆成独立页的动机：可收藏、可分享、可被搜索收录，以及这样做带来的约束与代价。">
+<link rel="canonical" href="https://kuhai.de5.net/articles/why-split-tools">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/articles/building-a-static-tool-site.html">文章</a> › 为什么把一个工具箱拆成独…</nav>
+  <header class="sp-head">
+    <span class="sp-tag">设计取舍</span>
+    <h1>为什么把一个工具箱拆成独立页面</h1>
+    <p>一个工具箱里挤了十几个工具，为什么还要给每个工具单独做一页？</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>本文要点</h2>
+      <p>一个工具箱里挤了十几个工具，为什么还要给每个工具单独做一页？</p>
+      <p>分类：设计取舍　·　阅读约 2 分钟</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>正文</h2>
+      <p>把多个工具放在一个页面里，用弹窗切换，是最省事的做法：一份代码、一个链接。但它有几个绕不开的问题。首先，用户没法单独收藏某个工具，只能收藏整个工具箱；其次，分享时只能给一个总入口，对方还得自己找；最后，搜索引擎看到的只是一个笼统的页面，每个工具的功能都没法被单独检索到。</p>
+      <p>拆成独立页之后，这些问题都解决了。每个工具有自己的网址、标题和说明，能单独收藏、直接分享，也能被搜索引擎分别收录。更重要的是，每页可以写清楚「这个工具能做什么、常见问题有哪些」，对第一次来的人友好得多——弹窗里塞不下这些说明。</p>
+      <p>代价也很明显：页面数量变多，样式和结构要保持一致，维护时要照顾多个文件。为了控制成本，我给所有新页共用一份样式表和一套生成脚本，页面数据集中管理，改一处就能统一更新。老页面完全不动，新页面只在少数入口加链接，把风险压到最低。</p>
+      <p>拆不拆没有绝对答案。如果工具只是给自己用、数量少，放一起完全没问题；一旦想让别人方便使用、想被搜索到，独立页的优势就很明显。这个取舍的核心不是技术，而是你希望别人怎么找到并使用它。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>拆页会不会很难维护？</summary><p>单个页面变多，但用共用样式表和生成脚本可以统一管理，实际维护成本可控。</p></details>
+      <details><summary>老工具怎么办？</summary><p>老工具保持原样继续可用，新页作为补充入口，不替换、不重写，避免把能用的东西改坏。</p></details>
+      <details><summary>每个页面都写说明有必要吗？</summary><p>有必要。说明让陌生人知道这个工具解决什么问题，也让搜索引擎理解页面内容，是独立页价值的一部分。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/articles/building-a-static-tool-site"><b>建站记录</b><span>纯静态站点是怎么搭的</span></a>
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流讨论</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+
+})();
+</script>
+</body>
+</html>

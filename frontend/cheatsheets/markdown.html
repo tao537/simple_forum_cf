@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown 语法速查速查表 · 苦海工具箱</title>
+<meta name="description" content="Markdown 常用语法速查：标题、强调、列表、链接、代码、表格与引用，附搜索过滤与复制。纯本地静态页。">
+<link rel="canonical" href="https://kuhai.de5.net/cheatsheets/markdown">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/cheatsheets/linux.html">速查表</a> › Markdown 语法速查</nav>
+  <header class="sp-head">
+    <span class="sp-tag">速查表 · 本地运行</span>
+    <h1>Markdown 语法速查速查表</h1>
+    <p>按分类整理的常用写法，支持关键词过滤与一键复制。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>📝 Markdown 语法速查速查表</h2>
+      <input class="sp-input" id="filter" placeholder="输入关键词过滤，如「分支」「404」「cron」…" spellcheck="false">
+      <div class="sp-stat" id="count">共 16 条</div>
+      <div style="overflow-x:auto"><table class="sp-table" id="tbl">
+        <thead><tr><th>写法 / 命令</th><th>说明</th><th></th></tr></thead>
+        <tbody>
+        <tr><td><code># 标题</code></td><td>一级标题（## 二级，以此类推）</td><td><button class="sp-btn ghost" type="button" data-copy="# 标题" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>**加粗**</code></td><td>加粗文字</td><td><button class="sp-btn ghost" type="button" data-copy="**加粗**" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>*斜体*</code></td><td>斜体文字</td><td><button class="sp-btn ghost" type="button" data-copy="*斜体*" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>~~删除线~~</code></td><td>删除线（部分实现支持）</td><td><button class="sp-btn ghost" type="button" data-copy="~~删除线~~" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>`代码`</code></td><td>行内代码</td><td><button class="sp-btn ghost" type="button" data-copy="`代码`" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>- 项目</code></td><td>无序列表项</td><td><button class="sp-btn ghost" type="button" data-copy="- 项目" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>1. 项目</code></td><td>有序列表项</td><td><button class="sp-btn ghost" type="button" data-copy="1. 项目" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>- [ ] 任务</code></td><td>任务列表（部分实现支持）</td><td><button class="sp-btn ghost" type="button" data-copy="- [ ] 任务" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>[文字](url)</code></td><td>链接</td><td><button class="sp-btn ghost" type="button" data-copy="[文字](url)" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>![说明](url)</code></td><td>图片</td><td><button class="sp-btn ghost" type="button" data-copy="![说明](url)" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>&gt; 引用</code></td><td>引用块</td><td><button class="sp-btn ghost" type="button" data-copy="&#>; 引用" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>```语言\n代码\n```</code></td><td>代码块，可指定语言</td><td><button class="sp-btn ghost" type="button" data-copy="```语言\n代码\n```" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>---</code></td><td>水平分隔线</td><td><button class="sp-btn ghost" type="button" data-copy="---" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>| a | b |\n|---|---|\n| 1 | 2 |</code></td><td>表格</td><td><button class="sp-btn ghost" type="button" data-copy="| a | b |\n|---|---|\n| 1 | 2 |" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>\*转义\*</code></td><td>反斜杠转义特殊字符</td><td><button class="sp-btn ghost" type="button" data-copy="\*转义\*" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>&lt;br&gt;</code></td><td>行内 HTML 换行（部分实现支持）</td><td><button class="sp-btn ghost" type="button" data-copy="&#<;br&#>;" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        </tbody>
+      </table></div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>Markdown 用少量符号表达排版，写文档、README、帖子都很方便。常用语法其实不多：井号写标题，星号写强调，短横线写列表，反引号写代码。但表格、引用、代码块这些稍复杂的写法，隔一段时间容易记不清具体格式，这张表就是随手查用的。</p>
+      <p>表格按元素类型分组：文本样式、列表、链接与图片、代码、引用与分隔线、表格。支持关键词过滤，输入「表格」「链接」就能筛出相关行，每行都能一键复制语法模板，粘到你的文档里改一改就能用。</p>
+      <p>不同平台对 Markdown 的扩展支持不完全一致，比如任务列表、脚注、表格在很多实现里有，但不是最基础的 CommonMark 核心语法。遇到某个写法在目标平台不生效，先查该平台文档。本站的 Markdown 预览工具支持一小部分常用语法，可以边写边看效果。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>标题的井号后面要有空格吗？</summary><p>要。标准写法是「# 空格 标题」，没有空格时多数解析器不会把它当标题。</p></details>
+      <details><summary>怎么换行？</summary><p>行尾加两个空格再换行是硬换行；直接空一行则分段。有些平台支持反斜杠结尾换行，但不通用。</p></details>
+      <details><summary>表格语法为什么复杂？</summary><p>表格需要一行表头、一行分隔线（用短横线）和多行内容，列之间用竖线分隔。写作时对齐分隔线会更易读，但不是必须的。</p></details>
+      <details><summary>内容会上传吗？</summary><p>不会，纯静态页面。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/cheatsheets/linux"><b>Linux 命令速查</b><span>常用命令一页看完</span></a>
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var rows = [["# 标题", "一级标题（## 二级，以此类推）"], ["**加粗**", "加粗文字"], ["*斜体*", "斜体文字"], ["~~删除线~~", "删除线（部分实现支持）"], ["`代码`", "行内代码"], ["- 项目", "无序列表项"], ["1. 项目", "有序列表项"], ["- [ ] 任务", "任务列表（部分实现支持）"], ["[文字](url)", "链接"], ["![说明](url)", "图片"], ["> 引用", "引用块"], ["```语言\\n代码\\n```", "代码块，可指定语言"], ["---", "水平分隔线"], ["| a | b |\\n|---|---|\\n| 1 | 2 |", "表格"], ["\\*转义\\*", "反斜杠转义特殊字符"], ["<br>", "行内 HTML 换行（部分实现支持）"]];
+  var tb = document.getElementById('tbl').querySelector('tbody');
+  var fl = document.getElementById('filter');
+  function render() {
+    var q = fl.value.trim().toLowerCase();
+    var n = 0;
+    Array.prototype.forEach.call(tb.rows, function(tr) {
+      var hit = !q || tr.textContent.toLowerCase().indexOf(q) >= 0;
+      tr.style.display = hit ? '' : 'none'; if (hit) n++;
+    });
+    document.getElementById('count').textContent = '显示 ' + n + ' / 16 条';
+  }
+  fl.addEventListener('input', render);
+  document.getElementById('tbl').addEventListener('click', function(e) {
+    var b = e.target.closest('button[data-copy]'); if (!b) return;
+    cp(b.getAttribute('data-copy'));
+  });
+})();
+</script>
+</body>
+</html>

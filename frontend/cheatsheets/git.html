@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git 常用命令速查表 · 苦海工具箱</title>
+<meta name="description" content="Git 常用命令速查：克隆、提交、分支、合并、回退、远程协作，附搜索过滤与一键复制。纯本地静态页。">
+<link rel="canonical" href="https://kuhai.de5.net/cheatsheets/git">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/cheatsheets/linux.html">速查表</a> › Git 常用命令</nav>
+  <header class="sp-head">
+    <span class="sp-tag">速查表 · 本地运行</span>
+    <h1>Git 常用命令速查表</h1>
+    <p>按分类整理的常用写法，支持关键词过滤与一键复制。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>🌿 Git 常用命令速查表</h2>
+      <input class="sp-input" id="filter" placeholder="输入关键词过滤，如「分支」「404」「cron」…" spellcheck="false">
+      <div class="sp-stat" id="count">共 20 条</div>
+      <div style="overflow-x:auto"><table class="sp-table" id="tbl">
+        <thead><tr><th>写法 / 命令</th><th>说明</th><th></th></tr></thead>
+        <tbody>
+        <tr><td><code>git clone &lt;url&gt;</code></td><td>克隆远程仓库到本地</td><td><button class="sp-btn ghost" type="button" data-copy="git clone &#<;url&#>;" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git status</code></td><td>查看工作区与暂存区状态</td><td><button class="sp-btn ghost" type="button" data-copy="git status" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git add &lt;file&gt;</code></td><td>把文件加入暂存区（. 表示全部）</td><td><button class="sp-btn ghost" type="button" data-copy="git add &#<;file&#>;" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git commit -m "说明"</code></td><td>提交暂存区内容</td><td><button class="sp-btn ghost" type="button" data-copy="git commit -m &#39;说明&#39;" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git log --oneline -5</code></td><td>看最近 5 条提交概要</td><td><button class="sp-btn ghost" type="button" data-copy="git log --oneline -5" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git diff</code></td><td>查看未暂存的改动</td><td><button class="sp-btn ghost" type="button" data-copy="git diff" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git branch</code></td><td>列出本地分支</td><td><button class="sp-btn ghost" type="button" data-copy="git branch" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git checkout -b &lt;name&gt;</code></td><td>新建并切换到分支</td><td><button class="sp-btn ghost" type="button" data-copy="git checkout -b &#<;name&#>;" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git switch &lt;name&gt;</code></td><td>切换到已有分支</td><td><button class="sp-btn ghost" type="button" data-copy="git switch &#<;name&#>;" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git merge &lt;branch&gt;</code></td><td>把指定分支合并到当前分支</td><td><button class="sp-btn ghost" type="button" data-copy="git merge &#<;branch&#>;" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git rebase &lt;branch&gt;</code></td><td>把当前提交挪到目标分支之后</td><td><button class="sp-btn ghost" type="button" data-copy="git rebase &#<;branch&#>;" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git stash</code></td><td>暂存当前改动，清空工作区</td><td><button class="sp-btn ghost" type="button" data-copy="git stash" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git stash pop</code></td><td>恢复上次暂存的改动</td><td><button class="sp-btn ghost" type="button" data-copy="git stash pop" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git reset --hard HEAD~1</code></td><td>丢弃最近一次提交与改动（危险）</td><td><button class="sp-btn ghost" type="button" data-copy="git reset --hard HEAD~1" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git revert &lt;commit&gt;</code></td><td>用新提交撤销某次提交（安全）</td><td><button class="sp-btn ghost" type="button" data-copy="git revert &#<;commit&#>;" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git remote -v</code></td><td>查看远程仓库地址</td><td><button class="sp-btn ghost" type="button" data-copy="git remote -v" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git fetch</code></td><td>拉取远端更新但不合并</td><td><button class="sp-btn ghost" type="button" data-copy="git fetch" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git pull --rebase</code></td><td>拉取并变基到远端最新</td><td><button class="sp-btn ghost" type="button" data-copy="git pull --rebase" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git push origin &lt;branch&gt;</code></td><td>推送分支到远端</td><td><button class="sp-btn ghost" type="button" data-copy="git push origin &#<;branch&#>;" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        <tr><td><code>git log --graph --oneline</code></td><td>图形化查看提交历史</td><td><button class="sp-btn ghost" type="button" data-copy="git log --graph --oneline" style="padding:3px 9px;font-size:12px">复制</button></td></tr>
+        </tbody>
+      </table></div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>Git 是现在最常用的版本控制工具，但命令多、参数细，很多人在日常操作里只会用 add、commit、push 这几个。这张速查表把最常用的一批命令按场景整理出来：从克隆仓库、查看状态，到分支管理、合并回退，再到远程仓库协作，覆盖绝大多数日常工作需要。</p>
+      <p>表格支持关键词过滤：在搜索框里输入「分支」「remote」「回退」之类的词，只会显示包含该词的行，方便在长表里快速定位。每行末尾有复制按钮，点一下就把命令复制到剪贴板，省去手动选择的麻烦。命令里的尖括号是占位符，按实际情况替换。</p>
+      <p>回退类命令要特别小心：reset --hard 会丢弃未提交的改动，revert 则通过新增一次提交来撤销，更安全。推代码到共享仓库时先 pull --rebase，避免覆盖别人的提交；除非明确知道后果，否则不要 force push。所有内容都在本地页面，不联网、不上传。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>reset 和 revert 有什么区别？</summary><p>reset 移动分支指针，可能丢弃提交和改动；revert 新建一个相反的提交来撤销，历史保留，更适合已经共享的提交。</p></details>
+      <details><summary>pull 和 fetch 有什么不同？</summary><p>fetch 只拉取远端更新到本地引用，不改工作区；pull 等于 fetch 加 merge（或 rebase），会直接合并到你当前分支。</p></details>
+      <details><summary>为什么建议 pull --rebase？</summary><p>它把你本地的提交挪到远端最新提交之后，历史是一条直线，比 merge 产生的分叉更清晰，也少一次无意义的合并提交。</p></details>
+      <details><summary>命令会被上传吗？</summary><p>不会。这是纯静态页面，搜索和复制都在浏览器本地完成。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/cheatsheets/linux"><b>Linux 命令速查</b><span>常用命令一页看完</span></a>
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var rows = [["git clone <url>", "克隆远程仓库到本地"], ["git status", "查看工作区与暂存区状态"], ["git add <file>", "把文件加入暂存区（. 表示全部）"], ["git commit -m \"说明\"", "提交暂存区内容"], ["git log --oneline -5", "看最近 5 条提交概要"], ["git diff", "查看未暂存的改动"], ["git branch", "列出本地分支"], ["git checkout -b <name>", "新建并切换到分支"], ["git switch <name>", "切换到已有分支"], ["git merge <branch>", "把指定分支合并到当前分支"], ["git rebase <branch>", "把当前提交挪到目标分支之后"], ["git stash", "暂存当前改动，清空工作区"], ["git stash pop", "恢复上次暂存的改动"], ["git reset --hard HEAD~1", "丢弃最近一次提交与改动（危险）"], ["git revert <commit>", "用新提交撤销某次提交（安全）"], ["git remote -v", "查看远程仓库地址"], ["git fetch", "拉取远端更新但不合并"], ["git pull --rebase", "拉取并变基到远端最新"], ["git push origin <branch>", "推送分支到远端"], ["git log --graph --oneline", "图形化查看提交历史"]];
+  var tb = document.getElementById('tbl').querySelector('tbody');
+  var fl = document.getElementById('filter');
+  function render() {
+    var q = fl.value.trim().toLowerCase();
+    var n = 0;
+    Array.prototype.forEach.call(tb.rows, function(tr) {
+      var hit = !q || tr.textContent.toLowerCase().indexOf(q) >= 0;
+      tr.style.display = hit ? '' : 'none'; if (hit) n++;
+    });
+    document.getElementById('count').textContent = '显示 ' + n + ' / 20 条';
+  }
+  fl.addEventListener('input', render);
+  document.getElementById('tbl').addEventListener('click', function(e) {
+    var b = e.target.closest('button[data-copy]'); if (!b) return;
+    cp(b.getAttribute('data-copy'));
+  });
+})();
+</script>
+</body>
+</html>

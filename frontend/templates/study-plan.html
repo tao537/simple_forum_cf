@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习计划表模板 · 可复制可打印 | 苦海工具箱</title>
+<meta name="description" content="原创学习计划模板：目标、阶段任务、每日安排与复盘，可预览、一键复制、打印。纯本地静态页。">
+<link rel="canonical" href="https://kuhai.de5.net/templates/study-plan">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/templates/study-plan.html">模板</a> › 学习计划表</nav>
+  <header class="sp-head">
+    <span class="sp-tag">模板 · 本地运行</span>
+    <h1>学习计划表</h1>
+    <p>原创模板，可编辑、一键复制到文档、直接打印。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>📅 学习计划表</h2>
+      <p>下面是模板预览，可整体复制到文档或笔记软件，也可以打印。文本可直接在框里修改。</p>
+      <label class="sp-label" for="tpl">模板内容（可编辑）</label>
+      <textarea class="sp-area" id="tpl" spellcheck="false" style="min-height:320px">目标（这一个周期要达成什么）：
+  • 主目标：__________________________
+  • 衡量标准：________________________
+
+阶段划分：
+  阶段一（____~____）：____________，产出：________
+  阶段二（____~____）：____________，产出：________
+  阶段三（____~____）：____________，产出：________
+
+每日固定安排：
+  上午：__________________
+  下午：__________________
+  晚上：__________________
+  机动时间：______________
+
+每周复盘：
+  ✅ 本周完成：______________________
+  ⚠️ 未完成及原因：__________________
+  🔧 下周调整：______________________</textarea>
+      <div class="sp-btns">
+        <button class="sp-btn" type="button" id="copy">复制模板</button>
+        <button class="sp-btn ghost" type="button" id="print">打印</button>
+        <button class="sp-btn ghost" type="button" id="reset">恢复原文</button>
+      </div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>一份能真正执行的学习计划，不在于排得多满，而在于目标清楚、任务可拆、每天知道该做什么。这个模板把计划分成四块：总体目标、阶段划分、每日安排和定期复盘。先定一个具体可达成的目标，再把它拆成几个阶段，每个阶段有明确产出，最后落到每天的固定时间段。</p>
+      <p>很多人做计划失败，是因为把每天排得太满，一旦某天没完成就全盘放弃。这个模板刻意留出弹性：每日安排只列最重要的几件事，并留出机动时间处理临时情况。每周复盘一次，看看哪些完成得好、哪些总拖着，再调整下周的安排，比一次性排满三个月更靠谱。</p>
+      <p>模板内容可以一键复制到文档或笔记软件里，也可以直接打印贴在桌前。所有内容都是原创结构，你可以按需增删改字段。页面是纯静态的，编辑和复制都在浏览器本地完成，计划内容不会上传，写什么只有你自己看得到。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>计划要排到多细？</summary><p>细到每天知道做什么就够了，不必精确到分钟。过度细化反而难以执行，留些机动时间更现实。</p></details>
+      <details><summary>没完成当天的任务怎么办？</summary><p>别自责，看看是任务太重还是时间估少了，把它挪到后面并适当减量。计划是工具，不是考核。</p></details>
+      <details><summary>能打印吗？</summary><p>能。点「打印」会调用浏览器打印功能，建议用 A4、纵向，打印前可在预览里确认排版。</p></details>
+      <details><summary>内容会上传吗？</summary><p>不会，纯本地页面，复制和打印都在浏览器内完成。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/templates/mistake-book"><b>错题整理模板</b><span>错题归纳与复盘</span></a>
+        <a class="sp-link" href="/templates/club-plan"><b>活动策划模板</b><span>社团活动方案</span></a>
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var tpl=document.getElementById('tpl'), ORIG="目标（这一个周期要达成什么）：\n  • 主目标：__________________________\n  • 衡量标准：________________________\n\n阶段划分：\n  阶段一（____~____）：____________，产出：________\n  阶段二（____~____）：____________，产出：________\n  阶段三（____~____）：____________，产出：________\n\n每日固定安排：\n  上午：__________________\n  下午：__________________\n  晚上：__________________\n  机动时间：______________\n\n每周复盘：\n  ✅ 本周完成：______________________\n  ⚠️ 未完成及原因：__________________\n  🔧 下周调整：______________________";
+  document.getElementById('copy').addEventListener('click', function(){ cp(tpl.value); });
+  document.getElementById('print').addEventListener('click', function(){ window.print(); });
+  document.getElementById('reset').addEventListener('click', function(){ tpl.value=ORIG; say('已恢复原文'); });
+})();
+</script>
+</body>
+</html>
