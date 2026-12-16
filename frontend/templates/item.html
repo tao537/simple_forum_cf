@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模板详情 · 模板广场 | 苦海</title>
+<meta name="description" content="查看社区提交的可复用模板详情：分类、简介、作者与正文，纯文本渲染，可一键复制。">
+<link rel="canonical" href="https://kuhai.de5.net/templates/item">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/templates.css">
+</head>
+<body>
+<div class="tp-wrap">
+  <nav class="tp-crumb"><a href="/">首页</a> › <a href="/templates">模板广场</a> › 模板详情</nav>
+  <header class="tp-head">
+    <span class="tp-tag">纯文本模板</span>
+    <h1>模板详情</h1>
+    <p>看结构、看字段，顺手复制走。下面这段说明不依赖脚本，直接可读。</p>
+  </header>
+
+  <main>
+    <div id="tpDetail" aria-live="polite">
+      <section class="tp-card">
+        <h2>正在载入模板</h2>
+        <p>模板正文以纯文本方式保存，页面先做转义再按白名单 Markdown 渲染，不会执行任何自定义 HTML、CSS 或脚本。</p>
+      </section>
+    </div>
+
+    <section class="tp-card">
+      <h2>关于这里的模板</h2>
+      <p>模板广场里的每一份模板都由社区成员提交，管理员审核通过后才会公开。列表页只展示已通过的稿子；待审核、被拒绝或已下架的模板，只有作者本人和管理员能打开这个详情页，页面上方会明确标出当前状态。</p>
+      <p>正文是纯文本，允许标题、列表、粗体、行内代码、代码块和普通链接这类基础 Markdown，不允许脚本、事件属性或自定义样式。点「复制模板正文」会把原始文本放进剪贴板，可以直接粘到自己的笔记、文档或发帖框里再改。</p>
+    </section>
+
+    <section class="tp-card">
+      <h2>常见问题</h2>
+      <p><b>为什么打开显示「暂不可见」？</b><br>这份模板还没通过审核（或已被下架），按规则只对其作者与管理员可见。</p>
+      <p><b>复制下来的格式会乱吗？</b><br>复制的是投稿时的原始纯文本，不含页面样式，粘贴到支持 Markdown 的编辑器里即可继续编辑。</p>
+      <p><b>能直接在这里改别人的模板吗？</b><br>不能。只有作者本人在「我的提交」里可以改稿或撤稿。</p>
+    </section>
+  </main>
+
+  <footer class="tp-foot">
+    <a href="/templates">模板广场</a><a href="/templates/submit">提交模板</a><a href="/templates/my">我的提交</a><a href="/">首页</a>
+  </footer>
+</div>
+<script type="module">
+import { api, auth, escapeHtml, markdown, toast } from '/static-pages.js';
+const box = document.getElementById('tpDetail');
+const id = Number(new URLSearchParams(location.search).get('id')) || 0;
+const STATUS = { pending: '待审核', approved: '已通过', rejected: '未通过 / 已下架' };
+let raw = '';
+if (!id) {
+  box.innerHTML = '<div class="tp-card tp-empty">缺少模板编号，请从 <a href="/templates">模板广场</a> 进入。</div>';
+} else {
+  api('/api/templates/' + id).then((d) => {
+    raw = d.content || '';
+    document.title = escapeHtml(d.title) + ' · 模板广场 | 苦海';
+    const who = escapeHtml(d.author_nickname || d.author_name || '匿名');
+    const notice = d.status !== 'approved'
+      ? '<div class="tp-notice">当前状态：<b>' + (STATUS[d.status] || d.status) + '</b>。此模板暂未公开，仅作者与管理员可见' +
+        (d.review_note ? '；审核备注：' + escapeHtml(d.review_note) : '') + '。</div>'
+      : '';
+    box.innerHTML = '<section class="tp-card">' +
+      notice +
+      '<h2 style="font-size:22px;margin:14px 0 8px">' + escapeHtml(d.title) + '</h2>' +
+      '<div class="tp-meta" style="margin-bottom:16px"><span class="tp-cat">' + escapeHtml(d.category) + '</span>' +
+      '<span>' + who + '</span><span>' + escapeHtml(String(d.created_at || '').slice(0, 16)) + '</span>' +
+      '<span class="tp-badge ' + escapeHtml(d.status) + '">' + (STATUS[d.status] || d.status) + '</span></div>' +
+      '<p class="tp-muted">' + escapeHtml(d.summary || '（未填简介）') + '</p>' +
+      '<div class="tp-md">' + markdown(raw) + '</div>' +
+      '<div class="tp-actions" style="margin-top:18px">' +
+      '<button class="tp-btn" type="button" id="tpCopy">复制模板正文</button>' +
+      '<a class="tp-btn ghost" href="/templates">更多模板</a></div>' +
+      '</section>';
+    document.getElementById('tpCopy').addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(raw);
+        else {
+          const t = document.createElement('textarea');
+          t.value = raw; t.style.position = 'fixed'; t.style.opacity = '0';
+          document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+        }
+      } catch (e) { toast('复制失败，请手动选中', true); }
+    });
+  }).catch((e) => {
+    box.innerHTML = '<div class="tp-card tp-empty">' + escapeHtml(e.message) +
+      '。可以回 <a href="/templates">模板广场</a> 看看别的。</div>';
+  });
+}
+</script>
+</body>
+</html>

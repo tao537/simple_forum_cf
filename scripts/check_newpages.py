@@ -79,7 +79,9 @@ def main():
             p = FRONTEND / d
             if p.exists():
                 files += list(p.rglob("*.html"))
-    files = sorted(set(files))
+    # 模板 UGC 页是动态页（走 /api/），不属于「无 JS 可读纯静态页」的校验范围
+    SKIP = {"templates/submit.html", "templates/my.html", "templates/item.html"}
+    files = sorted(set(f for f in files if str(f.relative_to(FRONTEND)) not in SKIP))
     bad = 0
     for f in files:
         errs, ilen, faq = check(f)

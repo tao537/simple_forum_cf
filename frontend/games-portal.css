@@ -129,3 +129,36 @@ a:hover { text-decoration: underline; }
   .gp-frame { height: 62vh; min-height: 320px; }
   .sp-wrap { padding-left: 12px; padding-right: 12px; }
 }
+
+/* ---- 2026-12-17 追加：游戏门户点击反馈与新页动效对齐 ---- */
+.gp-card, .gp-chip, .gp-start, .gp-full {
+  transition: transform 110ms ease, box-shadow 110ms ease, border-color 110ms ease,
+              background 110ms ease, filter 110ms ease;
+}
+.gp-chip:focus-visible, .gp-start:focus-visible, .gp-full:focus-visible {
+  outline: 2px solid var(--gp-accent); outline-offset: 2px;
+}
+.gp-chip.on { position: relative; }
+.gp-chip.on::after {
+  content: ''; position: absolute; left: 18px; right: 18px; bottom: 7px;
+  height: 2px; border-radius: 2px; background: #fff; opacity: .8;
+  transition: opacity 110ms ease;
+}
+@media (hover: hover) {
+  .gp-card:hover { transform: translateY(-2px); box-shadow: var(--gp-shadow), 0 10px 24px rgba(65, 48, 30, .09); }
+  .gp-start:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(180, 83, 42, .18); }
+  .gp-full:hover { transform: translateY(-1px); }
+}
+/* 点击缩放 + 短暂高亮（按住期间），不用重阴影 */
+.gp-card:active { transform: scale(.985); border-color: var(--gp-accent); box-shadow: 0 0 0 2px rgba(180, 83, 42, .18); }
+.gp-start:active, .gp-full:active, .gp-chip:active { transform: translateY(1px) scale(.98); }
+.gp-stage { box-shadow: 0 1px 2px rgba(65, 48, 30, .05), 0 6px 18px rgba(65, 48, 30, .04); }
+.gp-full { user-select: none; }
+.sp-pop, .sp-shake, .sp-stagger, .sp-copied { will-change: auto; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+  .sp-stagger { opacity: 1 !important; transform: none !important; }
+}

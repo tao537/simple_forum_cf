@@ -145,6 +145,7 @@ def render(page):
 {script}
 }})();
 </script>
+<script type="module" src="/static-pages.js"></script>
 </body>
 </html>
 """

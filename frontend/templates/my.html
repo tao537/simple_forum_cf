@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的提交 · 模板广场 | 苦海</title>
+<meta name="description" content="查看自己提交的模板与审核状态，对待审核或被拒绝的稿子进行编辑或删除。">
+<link rel="canonical" href="https://kuhai.de5.net/templates/my">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/templates.css">
+</head>
+<body>
+<div class="tp-wrap">
+  <nav class="tp-crumb"><a href="/">首页</a> › <a href="/templates">模板广场</a> › 我的提交</nav>
+  <header class="tp-head">
+    <span class="tp-tag">登录后可见</span>
+    <h1>我的提交</h1>
+    <p>这里能看到你投的每一份模板和它的审核状态；待审核或被拒绝的稿子可以再改。</p>
+  </header>
+
+  <main>
+    <div class="tp-actions">
+      <a class="tp-btn" href="/templates/submit">＋ 提交模板</a>
+      <a class="tp-btn ghost" href="/templates">回到模板广场</a>
+    </div>
+
+    <div id="tpNeedLogin" class="tp-card" hidden>
+      <h2>需要先登录</h2>
+      <p>「我的提交」只展示当前账号自己投的稿子。</p>
+      <a class="tp-btn" href="/login.html">去登录</a>
+    </div>
+
+    <section class="tp-card">
+      <h2>投稿列表</h2>
+      <div class="tp-list" id="tpMine" aria-live="polite"><div class="tp-empty">正在载入…</div></div>
+    </section>
+
+    <section class="tp-card">
+      <h2>状态说明</h2>
+      <p><span class="tp-badge pending">待审核</span> 刚提交或改稿后等待管理员处理，此时只有你和管理员能打开详情。</p>
+      <p><span class="tp-badge approved">已通过</span> 已出现在模板广场，大家都能看；通过后不能再改，需要管理员下架。</p>
+      <p><span class="tp-badge rejected">未通过 / 已下架</span> 只有你能看到，可以参考审核备注编辑后重新提交。</p>
+    </section>
+
+    <section class="tp-card">
+      <h2>常见问题</h2>
+      <p><b>改稿之后要重新审核吗？</b><br>要。任何一次编辑都会把状态改回待审核，之前的通过结果不再保留。</p>
+      <p><b>删除能恢复吗？</b><br>不能，删除会直接移除这条投稿，请先确认不再需要。</p>
+    </section>
+  </main>
+
+  <footer class="tp-foot">
+    <a href="/templates">模板广场</a><a href="/templates/submit">提交模板</a><a href="/">首页</a>
+  </footer>
+</div>
+<script type="module">
+import { api, auth, escapeHtml, toast } from '/static-pages.js';
+const box = document.getElementById('tpMine');
+const LABEL = { pending: '待审核', approved: '已通过', rejected: '未通过 / 已下架' };
+async function load() {
+  try {
+    const d = await api('/api/templates/my');
+    const rows = d.rows || [];
+    box.innerHTML = rows.length ? rows.map((r) =>
+      '<article class="tp-card tp-hover" data-id="' + r.id + '">' +
+        '<h3 style="margin:0 0 6px"><a href="/templates/item?id=' + r.id + '">' + escapeHtml(r.title) + '</a></h3>' +
+        '<p class="tp-muted" style="margin:0 0 10px">' + escapeHtml(r.category) + ' · ' + escapeHtml(String(r.created_at || '').slice(0, 16)) + '</p>' +
+        '<p class="tp-muted" style="margin:0 0 12px">' + escapeHtml(r.summary || '（未填简介）') + '</p>' +
+        '<div class="tp-meta" style="margin-bottom:12px"><span class="tp-badge ' + escapeHtml(r.status) + '">' + (LABEL[r.status] || r.status) + '</span>' +
+        '</div>' +
+        '<div class="tp-actions" style="margin:0">' +
+          (r.status === 'approved' ? '' : '<a class="tp-btn soft" href="/templates/submit?edit=' + r.id + '">编辑</a>') +
+          '<button class="tp-btn danger" type="button" data-del="' + r.id + '">删除</button>' +
+        '</div></article>'
+    ).join('') : '<div class="tp-empty">还没有投过稿，去「提交模板」写第一份吧。</div>';
+  } catch (e) {
+    box.innerHTML = '<div class="tp-empty">载入失败：' + escapeHtml(e.message) + '</div>';
+  }
+}
+if (!auth.isLoggedIn()) {
+  document.getElementById('tpNeedLogin').hidden = false;
+  box.innerHTML = '<div class="tp-empty">登录后才能看到自己的投稿。</div>';
+} else {
+  box.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-del]');
+    if (!b) return;
+    if (!confirm('确定删除这份投稿吗？删除后无法恢复。')) return;
+    try {
+      await api('/api/templates/' + b.dataset.del, { method: 'DELETE' });
+      toast('已删除');
+      load();
+    } catch (err) { toast(err.message, true); }
+  });
+  load();
+}
+</script>
+</body>
+</html>
