@@ -88,8 +88,11 @@ async function saveTemplates(
 }
 
 // ==================== 公开：按场景取模板 ====================
-routes.get('/api/templates', async (c) => {
+routes.get('/api/templates', async (c, next) => {
   const scope = String(c.req.query('scope') || '').trim();
+  // 不带 scope 的公开列表交给「模板投稿」模块（UGC approved 列表）；
+  // 带 scope 时保持本模块原有「站长写作模板」行为不变。
+  if (!scope) return next();
   const list = await loadTemplates(c.env.DB);
   const rows = scope ? list.filter((t) => t.scope === normScope(scope)) : list;
   return c.json({
@@ -105,7 +108,9 @@ routes.get('/api/templates', async (c) => {
 });
 
 // ==================== 管理：列表 ====================
-routes.get('/api/admin/templates', async (c) => {
+routes.get('/api/admin/templates', async (c, next) => {
+  // 带 status 的审核列表交给「模板投稿」模块；无 status 保持模板中心原有行为不变。
+  if (c.req.query('status') !== undefined) return next();
   if (!(await requireAdmin(c))) return c.json({ message: '需要管理员权限' }, 403);
   const list = await loadTemplates(c.env.DB);
   return c.json({ templates: list });
