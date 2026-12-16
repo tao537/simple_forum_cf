@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base64 编码解码 · 在线工具 | 苦海工具箱</title>
+<meta name="description" content="文本与 Base64 互转，中文也能正确往返。纯本地运行，不上传内容，附 Base64 用途与常见问题。">
+<link rel="canonical" href="https://kuhai.de5.net/tools/base64">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/tools">工具箱</a> › Base64 编码解码</nav>
+  <header class="sp-head">
+    <span class="sp-tag">编码转换 · 本地运行</span>
+    <h1>Base64 编码解码</h1>
+    <p>把文本编成 Base64，或把 Base64 还原成文本，中文字符往返不乱码。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>Base64 互转</h2>
+      <label class="sp-label" for="src">原文 / Base64 串</label>
+      <textarea class="sp-area" id="src" spellcheck="false" style="min-height:100px"></textarea>
+      <div class="sp-btns">
+        <button class="sp-btn" type="button" id="enc">文本 → Base64</button>
+        <button class="sp-btn ghost" type="button" id="dec">Base64 → 文本</button>
+      </div>
+      <label class="sp-label" for="out">结果</label>
+      <textarea class="sp-area" id="out" spellcheck="false" readonly style="min-height:100px"></textarea>
+      <div class="sp-btns"><button class="sp-btn ghost" type="button" id="copy">复制结果</button></div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>Base64 把任意字节数据用 64 个可打印字符表示，常用于在只支持文本的场合携带二进制内容，比如邮件附件、数据 URL、接口里的图片字段。它只是编码，不是加密，任何人都能一眼解回来，千万别拿它保护密码或令牌。</p>
+      <p>这个工具先把文本按 UTF-8 编成字节，再做 Base64 转换，所以中文、emoji 都能正确往返，不会出现常见工具里那种解码后乱码的情况。解码时会自动忽略空白和换行，方便你直接粘贴长串。</p>
+      <p>转换全程在浏览器本地完成，内容不上传。需要注意 Base64 编码后体积会增加约三分之一，不适合处理很大的文件；大文件请用专门的工具或直接用二进制传输。</p>
+      <p>还有一种常见的变体叫 Base64URL，它把标准写法里的加号和斜杠换成短横线和下划线，并去掉末尾的填充等号，以便直接放进 URL 或文件名。如果你的编码结果要在链接里传，可能需要的是这种变体，本工具输出的是标准 Base64，按需手动替换这几个字符即可。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>Base64 是加密吗？</summary><p>不是。它只是把字节换一种表示方式，没有密钥，任何人都能解码。敏感数据请走加密，不要用 Base64 代替。</p></details>
+      <details><summary>为什么中文解码不乱码？</summary><p>编码时先把文本按 UTF-8 转成字节，解码时再按 UTF-8 转回文本，两端一致就不会乱。早期有些工具直接按单字节处理才导致中文乱码。</p></details>
+      <details><summary>解码提示不合法是怎么回事？</summary><p>Base64 只能包含字母、数字、+ / 和填充符 =，长度也有限制。串里混进了别的字符或被截断，就会报不合法。</p></details>
+      <details><summary>内容会上传吗？</summary><p>不会，纯本地处理。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/games"><b>小游戏</b><span>随时玩一局</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var src=$('src'), out=$('out');
+  function toB64(s) { var bytes = new TextEncoder().encode(s), bin=''; bytes.forEach(function(b){ bin += String.fromCharCode(b); }); return btoa(bin); }
+  function fromB64(s) { var bin = atob(s.replace(/\s+/g, '')), bytes = Uint8Array.from(bin, function(c){ return c.charCodeAt(0); }); return new TextDecoder().decode(bytes); }
+  $('enc').addEventListener('click', function(){ try { out.value = toB64(src.value); say('已编码（中文也能正确往返）'); } catch (e) { say('编码失败：' + e.message, true); } });
+  $('dec').addEventListener('click', function(){ try { out.value = fromB64(src.value); say('已解码'); } catch (e) { say('这段不是合法 Base64', true); } });
+  $('copy').addEventListener('click', function(){ cp(out.value); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文本统计与清洗 · 在线工具 | 苦海工具箱</title>
+<meta name="description" content="统计文本字符数、行数，一键去重行、删空行、排序、清理首尾空格。纯本地运行，内容不上传，附用法说明与常见问题。">
+<link rel="canonical" href="https://kuhai.de5.net/tools/text">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/tools">工具箱</a> › 文本统计与清洗</nav>
+  <header class="sp-head">
+    <span class="sp-tag">文本处理 · 本地运行</span>
+    <h1>文本统计与清洗</h1>
+    <p>粘贴一段文本，实时看到字符与行数统计，并能一键去掉重复行、空行、排序或清理空格。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>文本清洗台</h2>
+      <label class="sp-label" for="src">原文</label>
+      <textarea class="sp-area" id="src" spellcheck="false" placeholder="把文本粘进来…"></textarea>
+      <div class="sp-stat" id="stat">0 字符（不含空白 0） · 0 行（非空 0）</div>
+      <div class="sp-btns">
+        <button class="sp-btn" type="button" id="dedup">去重行</button>
+        <button class="sp-btn ghost" type="button" id="noempty">去空行</button>
+        <button class="sp-btn ghost" type="button" id="asc">升序排序</button>
+        <button class="sp-btn ghost" type="button" id="desc">降序排序</button>
+        <button class="sp-btn ghost" type="button" id="trim">清理首尾空格</button>
+      </div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>整理名单、日志或接口返回的一长串文本时，最费时的往往不是内容本身，而是那些重复的空行、混乱的顺序和看不清的字数。这个工具把最常见的几步清洗动作放在一页里：粘贴文本后，字符数、行数和不含空白的字符数会实时更新，你马上知道手里这段文字有多少内容。</p>
+      <p>「去重行」会删除内容完全相同的行，只保留第一次出现的那一行；「去空行」删掉所有空白行；升序和降序按中文拼音顺序排列，适合给名单排序；「清理首尾空格」则把每一行两端的空白去掉，中间不受影响。这些操作都只改文本，不联网、不保存。</p>
+      <p>需要提醒的是，清洗直接改写在输入框里，操作前如果想保留原文，可以先复制到别处。所有处理都在浏览器本地完成，不会把内容发到任何服务器，处理敏感名单时也能放心使用。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>字符数为什么分「含空白」和「不含空白」？</summary><p>含空白统计所有字符，包括空格、换行和制表符；不含空白把这两类都去掉，更接近「实际字数」，写文案时限字数通常看这个。</p></details>
+      <details><summary>去重的判断标准是什么？</summary><p>按整行内容完全一致判断，两个只是空格数量不同的行不算重复。想先统一格式，可点「清理首尾空格」再去重。</p></details>
+      <details><summary>排序按什么规则？</summary><p>按中文拼音（localeCompare 中文规则）排列，英文按字典序。数字会当作文本处理，所以 10 可能排在 2 前面，这是文本排序的正常现象。</p></details>
+      <details><summary>内容会被上传吗？</summary><p>不会。这是纯静态页面，全部计算在浏览器内完成，刷新或关闭页面内容就没了。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/games"><b>小游戏</b><span>随时玩一局</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var src = $('src'), stat = $('stat');
+  function recount() {
+    var s = src.value, noSpace = s.replace(/\s/g, '').length;
+    var lines = s ? s.split('\n') : [], nonEmpty = lines.filter(function(l){ return l.trim(); }).length;
+    stat.textContent = s.length + ' 字符（不含空白 ' + noSpace + '） · ' + lines.length + ' 行（非空 ' + nonEmpty + '）';
+  }
+  function apply(label, fn) { src.value = fn(src.value.split('\n')).join('\n'); recount(); say(label); }
+  src.addEventListener('input', recount);
+  $('dedup').addEventListener('click', function(){ apply('已去掉重复行', function(ls){ return Array.from(new Set(ls)); }); });
+  $('noempty').addEventListener('click', function(){ apply('已删除空行', function(ls){ return ls.filter(function(l){ return l.trim(); }); }); });
+  $('asc').addEventListener('click', function(){ apply('已按升序排序', function(ls){ return ls.slice().sort(function(a,b){ return a.localeCompare(b,'zh'); }); }); });
+  $('desc').addEventListener('click', function(){ apply('已按降序排序', function(ls){ return ls.slice().sort(function(a,b){ return b.localeCompare(a,'zh'); }); }); });
+  $('trim').addEventListener('click', function(){ apply('已清理每行首尾空格', function(ls){ return ls.map(function(l){ return l.trim(); }); }); });
+  recount();
+})();
+</script>
+</body>
+</html>

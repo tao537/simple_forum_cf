@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>随机数与抽签工具 · 在线工具 | 苦海工具箱</title>
+<meta name="description" content="生成指定范围的随机整数，或从候选名单里不放回抽取。纯本地运行，附抽签用法与常见问题。">
+<link rel="canonical" href="https://kuhai.de5.net/tools/random">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/tools">工具箱</a> › 随机数与抽签</nav>
+  <header class="sp-head">
+    <span class="sp-tag">实用工具 · 本地运行</span>
+    <h1>随机数与抽签</h1>
+    <p>生成随机整数，或从名单里随机抽人——点名、抽奖、分组都能用。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>随机数</h2>
+      <div class="sp-row">
+        <label>最小值<input class="sp-input" id="min" type="number" value="1"></label>
+        <label>最大值<input class="sp-input" id="max" type="number" value="100"></label>
+        <label>数量<input class="sp-input" id="count" type="number" value="1"></label>
+        <button class="sp-btn" type="button" id="roll">生成随机数</button>
+      </div>
+      <h2>名单抽签</h2>
+      <label class="sp-label" for="list">候选项（每行一项）</label>
+      <textarea class="sp-area" id="list" spellcheck="false" style="min-height:100px" placeholder="每行一项，供抽签使用…"></textarea>
+      <div class="sp-btns"><button class="sp-btn ghost" type="button" id="draw">随机抽签</button></div>
+      <label class="sp-label" for="out">结果</label>
+      <textarea class="sp-area" id="out" spellcheck="false" readonly style="min-height:100px"></textarea>
+      <div class="sp-btns"><button class="sp-btn ghost" type="button" id="copy">复制结果</button></div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>随机数是很多小场景的刚需：课堂点名、活动抽奖、随机分组、抽签决定顺序。这个工具提供两种用法。一种是生成指定范围内的随机整数，填好最小值和最大值，一次可以出好几个；另一种是从你粘贴的名单里随机抽取，抽中后不会重复，适合不放回的点名。</p>
+      <p>名单抽签把每行当作一个候选项，抽取数量由上面的「数量」决定，但最多不超过名单人数。抽取过程先把名单复制一份再随机取，不会改动你填的原始名单，抽完可以再点一次重新抽。</p>
+      <p>所有随机都在浏览器本地用 Math.random 完成，不上传名单，适合非正式的趣味场景。如果是需要公平可验证、不能被质疑的正式抽奖，请用专门的、可公开审计的抽奖方案，不要依赖这里的本地随机数。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>抽签会抽到同一个人两次吗？</summary><p>不会。名单抽签采用不放回方式，抽中一项就从临时名单里移除，同一轮里每个人最多被抽中一次。</p></details>
+      <details><summary>随机数是真随机吗？</summary><p>用的是浏览器的 Math.random，属于伪随机，日常点名抽奖够用，但不适合密码学或需要公平审计的正式抽奖。</p></details>
+      <details><summary>名单会被保存或上传吗？</summary><p>不会。名单只存在于当前页面内存里，刷新即清空，也不发往任何服务器。</p></details>
+      <details><summary>能一次抽多个人吗？</summary><p>可以。上面的「数量」填几就抽几个，最多等于名单人数；抽完的结果会逐行显示在结果框。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/games"><b>小游戏</b><span>随时玩一局</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  function roll() {
+    var a=Number($('min').value), b=Number($('max').value), n=Math.max(1, Number($('count').value)||1);
+    if (Number.isNaN(a)||Number.isNaN(b)||a>b) return say('范围不合法', true);
+    var res=[]; for (var i=0;i<n;i++) res.push(String(Math.floor(Math.random()*(b-a+1))+a));
+    $('out').value=res.join(', '); say('生成 '+n+' 个随机整数');
+  }
+  function draw() {
+    var items=$('list').value.split('\n').map(function(x){return x.trim();}).filter(Boolean);
+    if (!items.length) return say('先在列表里填候选项', true);
+    var n=Math.max(1, Math.min(Number($('count').value)||1, items.length));
+    var pool=items.slice(), res=[];
+    for (var i=0;i<n&&pool.length;i++){ var idx=Math.floor(Math.random()*pool.length); res.push(pool.splice(idx,1)[0]); }
+    $('out').value=res.join('\n'); say('抽中 '+res.length+' 项');
+  }
+  $('roll').addEventListener('click', roll);
+  $('draw').addEventListener('click', draw);
+  $('copy').addEventListener('click', function(){ cp($('out').value); });
+})();
+</script>
+</body>
+</html>

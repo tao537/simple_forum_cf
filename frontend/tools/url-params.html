@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>URL 参数解析工具 · 在线工具 | 苦海工具箱</title>
+<meta name="description" content="把 URL 里的查询参数拆成键值对，也能把键值列表编码回 query 串。纯本地运行，附用法与常见问题。">
+<link rel="canonical" href="https://kuhai.de5.net/tools/url-params">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/tools">工具箱</a> › URL 参数解析</nav>
+  <header class="sp-head">
+    <span class="sp-tag">开发工具 · 本地运行</span>
+    <h1>URL 参数解析</h1>
+    <p>粘贴一条 URL 或 query 串，立即列出每个参数的名字和值。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>参数解析</h2>
+      <label class="sp-label" for="src">URL / 参数（a=1&b=2）</label>
+      <textarea class="sp-area" id="src" spellcheck="false" style="min-height:90px"></textarea>
+      <div class="sp-btns">
+        <button class="sp-btn" type="button" id="parse">解析参数</button>
+        <button class="sp-btn ghost" type="button" id="encode">编码为 query</button>
+      </div>
+      <label class="sp-label" for="out">结果（每行 key = value）</label>
+      <textarea class="sp-area" id="out" spellcheck="false" style="min-height:120px"></textarea>
+      <div class="sp-btns"><button class="sp-btn ghost" type="button" id="copy">复制结果</button></div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>调试接口和排查跳转链接时，经常需要看清一条 URL 到底带了哪些参数、每个值是什么。这个工具用浏览器标准的 URLSearchParams 解析查询串，自动帮你去掉问号前面的路径和井号后面的片段，把参数逐行列成 key = value 的形式。</p>
+      <p>它还能做相反的操作：在结果框里按每行一个 key = value 编辑好，点「编码为 query」就会拼成规范的查询串，空格和特殊字符会按规则编码。重复的参数名以后出现的为准，这是 URLSearchParams 的默认行为，多数场景符合预期。</p>
+      <p>解析和编码都在本地完成，不上传链接。粘贴带 token 或会话标识的 URL 时要留意，虽然内容不外传，但别把结果误发到聊天或文档里。处理完建议清空输入框，避免敏感参数留在浏览器当前页面。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>中文参数值会乱码吗？</summary><p>不会。URLSearchParams 按 UTF-8 处理，解析时自动解码，编码时自动转码，中文和 emoji 都能正确往返。</p></details>
+      <details><summary>重复的参数怎么处理？</summary><p>同名参数取最后一个值。这是 URLSearchParams 的标准行为；如果你需要保留所有同名值，得用专门的遍历逻辑。</p></details>
+      <details><summary>为什么只显示 key = value 而不是原始串？</summary><p>目的是让你看清每个参数的含义。「编码为 query」会把编辑后的列表拼回标准查询串。</p></details>
+      <details><summary>链接会上传吗？</summary><p>不会，纯本地解析。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/games"><b>小游戏</b><span>随时玩一局</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var src=$('src'), out=$('out');
+  function parse() {
+    var q = src.value.trim(), i = q.indexOf('?');
+    if (i >= 0) q = q.slice(i + 1);
+    var h = q.indexOf('#'); if (h >= 0) q = q.slice(0, h);
+    if (!q) { out.value=''; return say('没有参数'); }
+    var sp = new URLSearchParams(q), lines = [];
+    sp.forEach(function(v,k){ lines.push(k + ' = ' + v); });
+    out.value = lines.join('\n'); say('解析出 ' + Array.from(sp.keys()).length + ' 个参数');
+  }
+  function encode() {
+    var sp = new URLSearchParams();
+    out.value.split('\n').forEach(function(line){ var i=line.indexOf('='); if (i>0) sp.set(line.slice(0,i).trim(), line.slice(i+1).trim()); });
+    out.value = sp.toString(); say('已编码为 query 串');
+  }
+  $('parse').addEventListener('click', parse);
+  $('encode').addEventListener('click', encode);
+  $('copy').addEventListener('click', function(){ cp(out.value); });
+})();
+</script>
+</body>
+</html>

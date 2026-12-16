@@ -9,7 +9,25 @@
   <url><loc>https://kuhai.de5.net/novel</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://kuhai.de5.net/video</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://kuhai.de5.net/tools</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://kuhai.de5.net/games/daily</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/base-convert</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/base64</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/case</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/color</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/contrast</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/gradient</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/hash</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/html-entity</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kuhai.de5.net/tools/json</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/markdown</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/password</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/random</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/regex</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/text-diff</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/text</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/timestamp</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/url-encode</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/url-params</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/uuid</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/games/daily</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://kuhai.de5.net/cheatsheets/linux</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>

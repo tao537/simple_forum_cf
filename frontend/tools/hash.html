@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文本哈希计算（SHA-256 / SHA-1）· 在线工具 | 苦海工具箱</title>
+<meta name="description" content="在浏览器里用 Web Crypto 计算文本的 SHA-256 或 SHA-1 摘要，输出十六进制。内容不上传，附哈希用途与常见问题。">
+<link rel="canonical" href="https://kuhai.de5.net/tools/hash">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/tools">工具箱</a> › 文本哈希计算</nav>
+  <header class="sp-head">
+    <span class="sp-tag">开发工具 · 本地运行</span>
+    <h1>文本哈希计算</h1>
+    <p>计算一段文本的 SHA-256 或 SHA-1 摘要，用来核对文件、生成简短指纹。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>哈希计算</h2>
+      <label class="sp-label" for="src">原文</label>
+      <textarea class="sp-area" id="src" spellcheck="false" style="min-height:100px"></textarea>
+      <div class="sp-row">
+        <label>算法<select class="sp-input" id="alg"><option value="SHA-256">SHA-256</option><option value="SHA-1">SHA-1</option></select></label>
+        <button class="sp-btn" type="button" id="calc">计算</button>
+      </div>
+      <label class="sp-label" for="out">结果（十六进制）</label>
+      <textarea class="sp-area" id="out" spellcheck="false" readonly style="min-height:70px"></textarea>
+      <div class="sp-btns"><button class="sp-btn ghost" type="button" id="copy">复制结果</button></div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>哈希是把任意长度的内容压缩成固定长度摘要的函数，同样的输入永远得到同样的输出，输入哪怕只改一个字，输出也完全不同。SHA-256 是目前最常用的一种，输出 64 位十六进制字符，常用来核对两份内容是否一致、给资源生成指纹或做内容去重。</p>
+      <p>这个工具用浏览器内置的 Web Crypto 接口计算，不依赖任何第三方库。输入文本后选算法点计算，就能看到十六进制摘要。它适合核对短文本或小段内容；大文件请用系统自带的校验工具，例如 Linux 上的 sha256sum。</p>
+      <p>要特别说明：哈希是单向的，不能从摘要反推出原文，它不是加密也不是签名。校验下载内容时，务必从可信来源获取官方摘要再对比，别只比对别人给你的摘要和文件，那样自证不了真伪。所有计算在本地完成，内容不上传。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>SHA-256 和 SHA-1 选哪个？</summary><p>日常校验优先 SHA-256。SHA-1 已不再被认为抗碰撞安全，只适合兼容旧系统或校验非安全场景的完整性。</p></details>
+      <details><summary>哈希能反推出原文吗？</summary><p>不能。哈希是单向函数，设计中就不可逆。你只能拿一段文本算出摘要去比对，无法从摘要还原内容。</p></details>
+      <details><summary>为什么要在 https 下用？</summary><p>Web Crypto 的 crypto.subtle 只在安全上下文（https 或 localhost）提供。本站是 https，可正常使用；本地直接开 file:// 可能不可用。</p></details>
+      <details><summary>同样的文字每次结果一样吗？</summary><p>一样。哈希是确定性的，同样的输入和算法永远得到同样的输出，这正是它能用于校验的原因。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/games"><b>小游戏</b><span>随时玩一局</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var src=$('src'), out=$('out'), alg=$('alg');
+  $('calc').addEventListener('click', function(){
+    var a = alg.value || 'SHA-256';
+    if (!window.crypto || !crypto.subtle) return say('当前环境不支持加密接口，请在 https 或 localhost 下打开', true);
+    crypto.subtle.digest(a, new TextEncoder().encode(src.value)).then(function(buf){
+      out.value = Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+      say(a + ' 计算完成（长度 ' + out.value.length + '）');
+    }).catch(function(e){ say('计算失败：' + e.message, true); });
+  });
+  $('copy').addEventListener('click', function(){ cp(out.value); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unix 时间戳转换 · 在线工具 | 苦海工具箱</title>
+<meta name="description" content="Unix 时间戳与日期互转，支持秒/毫秒、本地时间与 UTC，显示星期。纯本地运行，附时间戳常见问题。">
+<link rel="canonical" href="https://kuhai.de5.net/tools/timestamp">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/tools">工具箱</a> › 时间戳转换</nav>
+  <header class="sp-head">
+    <span class="sp-tag">开发工具 · 本地运行</span>
+    <h1>时间戳转换</h1>
+    <p>把 10 位或 13 位 Unix 时间戳转成可读日期，或把日期转回时间戳。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>时间戳 → 日期</h2>
+      <div class="sp-row">
+        <label>时间戳<input class="sp-input" id="ts" placeholder="1750000000 或 1750000000000" spellcheck="false"></label>
+        <label>单位<select class="sp-input" id="unit"><option value="s">秒</option><option value="ms">毫秒</option></select></label>
+        <button class="sp-btn" type="button" id="toHuman">转换</button>
+        <button class="sp-btn ghost" type="button" id="now">现在</button>
+      </div>
+      <div class="sp-out" id="human">填写时间戳后显示结果</div>
+      <h2>日期 → 时间戳</h2>
+      <div class="sp-row">
+        <label>日期时间<input class="sp-input" id="dt" type="datetime-local"></label>
+        <button class="sp-btn" type="button" id="toStamp">转换</button>
+      </div>
+      <div class="sp-out" id="back">选择日期后显示结果</div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>Unix 时间戳是从 1970 年 1 月 1 日零点到某一时刻经过的秒数或毫秒数，接口和数据库里很常见，但它对人不可读。这个工具做两件相反的事：把时间戳翻译成日期时间，以及把日期时间翻译回时间戳。</p>
+      <p>10 位一般是秒，13 位一般是毫秒，选错单位会把日期算到 1970 年或遥远的未来。转换结果同时给出本地时间和 UTC 时间，并标出星期几，跨时区排查问题时很有用。反向转换按你设备的本地时区计算，和输出保持一致。</p>
+      <p>「现在」按钮会填入当前毫秒时间戳。所有计算都在浏览器本地完成，不依赖服务器时间，也不联网，结果只反映你设备的时钟和时区设置。</p>
+      <p>排查日志时常见的情况是：接口返回的时间戳看着不对，其实是单位理解错了。把 13 位毫秒值当秒处理，会得到一个 1970 年的日期；把 10 位秒值当毫秒，则会算到几万年以后。先用本工具确认单位，再去找其他原因，往往能省下不少时间。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>10 位和 13 位时间戳怎么区分？</summary><p>10 位通常是秒，13 位通常是毫秒。如果不确定，先按秒试，日期明显不对（比如落在 1970 年）再切成毫秒。</p></details>
+      <details><summary>本地时间和 UTC 为什么不一样？</summary><p>UTC 是全球统一时间，本地时间按你设备的时区偏移换算。interface 里两个都显示，便于跨时区对齐。</p></details>
+      <details><summary>反向转换按哪个时区？</summary><p>按你设备当前时区把「日期时间」理解成本地时间，再换算成时间戳。换台不同时区的设备结果会不同。</p></details>
+      <details><summary>支持负数时间戳吗？</summary><p>1970 年以前的时间戳是负数，工具按数字正常处理，只要落在 JavaScript 日期可表示范围内即可。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/games"><b>小游戏</b><span>随时玩一局</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var ts=$('ts'), unit=$('unit'), dt=$('dt');
+  var pad=function(n){ return String(n).padStart(2,'0'); };
+  function fmt(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
+  function toHuman() {
+    var raw=ts.value.trim(); if(!raw) return;
+    var n=Number(raw); if(!Number.isFinite(n)) return say('不是数字', true);
+    var ms = (unit.value || 's') === 's' ? n*1000 : n, d = new Date(ms);
+    if (isNaN(d.getTime())) return say('超出可表示的日期范围', true);
+    $('human').innerHTML = '<div class="sp-hit">本地：'+fmt(d)+'</div><div class="sp-hit">UTC ：'+d.toUTCString()+'</div><div class="sp-hit">星期：'+['周日','周一','周二','周三','周四','周五','周六'][d.getDay()]+'</div>';
+    say('已转换');
+  }
+  function toStamp() {
+    if(!dt.value) return;
+    var d=new Date(dt.value); if(isNaN(d.getTime())) return say('时间格式不对', true);
+    $('back').innerHTML = '<div class="sp-hit">秒  ：'+Math.floor(d.getTime()/1000)+'</div><div class="sp-hit">毫秒：'+d.getTime()+'</div>';
+    say('已转换');
+  }
+  $('toHuman').addEventListener('click', toHuman);
+  $('toStamp').addEventListener('click', toStamp);
+  $('now').addEventListener('click', function(){ ts.value=String(Date.now()); unit.value='ms'; toHuman(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown 预览工具 · 在线工具 | 苦海工具箱</title>
+<meta name="description" content="把 Markdown 文本实时渲染成可读预览，支持标题、加粗、行内代码和列表。纯本地运行，内容不上传。">
+<link rel="canonical" href="https://kuhai.de5.net/tools/markdown">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/tools">工具箱</a> › Markdown 预览</nav>
+  <header class="sp-head">
+    <span class="sp-tag">写作辅助 · 本地运行</span>
+    <h1>Markdown 预览</h1>
+    <p>左边写 Markdown，右边即时看到排版效果，发文档前先预览一眼。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>Markdown 编辑与预览</h2>
+      <div class="sp-two">
+        <div><label class="sp-label" for="src">Markdown 原文</label><textarea class="sp-area" id="src" spellcheck="false" style="min-height:240px"># 一级标题
+**加粗** 与 `行内代码`
+
+- 列表项一
+- 列表项二
+
+这是一个普通段落。</textarea></div>
+        <div><label class="sp-label">预览</label><div class="sp-out sp-md" id="preview" style="white-space:normal;min-height:240px"></div></div>
+      </div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>Markdown 用简单的符号表达排版：井号是标题，两个星号包住文字是加粗，反引号包住是行内代码，短横线开头是列表。写文档、发帖子、提 issue 时很常见，但符号写对了没有、最终显示成什么样，常常要发出来才知道。这个工具让你在发布前先预览。</p>
+      <p>左侧输入原文，右侧即时渲染，支持多级标题、加粗、行内代码和无序列表。渲染前会先把特殊字符转义，所以原文里的尖括号不会被当成标签执行，用来预览包含代码的片段也安全。改动会实时反映在预览区，不用点按钮。</p>
+      <p>这里实现的是一小套常用语法，不是完整的 Markdown 解析器。表格、链接图片、引用块等更高级的语法不会渲染，会按普通段落显示。需要完整功能时请用专门的 Markdown 编辑器。所有处理在本地完成，内容不上传。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>支持哪些语法？</summary><p>支持多级标题（#）、加粗（**文字**）、行内代码（`代码`）和无序列表（- 或 *）。表格、图片等高级语法不在支持范围。</p></details>
+      <details><summary>为什么表格没渲染成表格？</summary><p>这是精简预览，只覆盖最常用的一小组语法。表格会按普通文本显示，需要完整渲染请用专业 Markdown 工具。</p></details>
+      <details><summary>预览里的代码会执行吗？</summary><p>不会。渲染前先转义了尖括号，原文里的标签只会作为文字显示，不会运行，预览不受影响。</p></details>
+      <details><summary>内容会上传吗？</summary><p>不会，纯本地渲染。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/games"><b>小游戏</b><span>随时玩一局</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var src=$('src'), preview=$('preview');
+  function inline(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>'); }
+  function render() {
+    var lines=src.value.split('\n'), html=[], inList=false;
+    function closeList(){ if(inList){ html.push('</ul>'); inList=false; } }
+    lines.forEach(function(line){
+      var h=line.match(/^(#{1,6})\s+(.+)$/);
+      if(h){ closeList(); var lv=Math.min(h[1].length,6); html.push('<h'+lv+'>'+inline(h[2])+'</h'+lv+'>'); return; }
+      var li=line.match(/^\s*[-*+]\s+(.+)$/);
+      if(li){ if(!inList){ html.push('<ul>'); inList=true; } html.push('<li>'+inline(li[1])+'</li>'); return; }
+      closeList(); if(!line.trim()) return; html.push('<p>'+inline(line)+'</p>');
+    });
+    closeList(); preview.innerHTML=html.join(''); say('预览已更新');
+  }
+  src.addEventListener('input', render);
+  render();
+})();
+</script>
+</body>
+</html>

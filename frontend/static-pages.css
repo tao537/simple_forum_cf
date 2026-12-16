@@ -109,8 +109,34 @@ body {
 }
 .sp-foot a { color: var(--sp-accent); text-decoration: none; margin-right: 14px; }
 .sp-foot a:hover { text-decoration: underline; }
+/* ---- traffic-phase1b 追加：工具/游戏通用展示类（仍为 --sp-* 前缀）---- */
+.sp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sp-out {
+  border: 1px solid var(--sp-line); border-radius: 9px; padding: 11px 13px;
+  background: var(--sp-code-bg); font: 13px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace;
+  min-height: 44px; word-break: break-all;
+}
+.sp-hit { padding: 5px 0; border-bottom: 1px dashed var(--sp-line); }
+.sp-hit:last-child { border-bottom: 0; }
+.sp-swatch { height: 64px; border-radius: 10px; border: 1px solid var(--sp-line); margin: 10px 0; background: transparent; }
+.sp-demo { padding: 18px; border-radius: 9px; border: 1px solid var(--sp-line); margin: 10px 0; text-align: center; }
+.sp-check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; margin-right: 14px; }
+.sp-check input { width: auto; }
+.sp-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.sp-row > label { flex: 1 1 130px; }
+.sp-stat { font-size: 13px; color: var(--sp-dim); margin-top: 8px; }
+.sp-md h1, .sp-md h2, .sp-md h3 { line-height: 1.4; }
+.sp-md code { background: var(--sp-code-bg); border-radius: 5px; padding: 1px 5px; }
+.sp-score { font-size: 22px; font-weight: 700; color: var(--sp-accent); }
+.sp-big-num { font-size: 40px; font-weight: 700; letter-spacing: 3px; text-align: center; margin: 14px 0; }
+.sp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin-top: 12px; }
+.sp-cell {
+  border: 1px solid var(--sp-line); border-radius: 9px; min-height: 62px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  font-size: 13px; background: var(--sp-panel); user-select: none;
+}
+.sp-cell.flipped { background: var(--sp-accent-soft); }
+.sp-cell.matched { background: var(--sp-ok); color: #fff; }
 @media (max-width: 520px) {
-  .sp-head h1 { font-size: 23px; }
-  .sp-wrap { padding: 18px 14px 48px; }
-  .sp-card { padding: 16px; }
+  .sp-two { grid-template-columns: 1fr; }
 }

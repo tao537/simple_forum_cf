@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>颜色格式转换 · 在线工具 | 苦海工具箱</title>
+<meta name="description" content="HEX 与 RGB、RGBa、HSL 互转，显示色块与相对亮度。纯本地运行，附颜色格式说明与常见问题。">
+<link rel="canonical" href="https://kuhai.de5.net/tools/color">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/tools">工具箱</a> › 颜色转换</nav>
+  <header class="sp-head">
+    <span class="sp-tag">设计辅助 · 本地运行</span>
+    <h1>颜色转换</h1>
+    <p>输入一个 HEX 颜色，立即看到 RGB、RGBa、HSL 写法和色块预览。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>颜色转换</h2>
+      <div class="sp-row">
+        <label>HEX<input class="sp-input" id="hex" value="#26456e" spellcheck="false" placeholder="#rgb 或 #rrggbb"></label>
+        <label>取色<input class="sp-input" id="picker" type="color" value="#26456e"></label>
+      </div>
+      <div class="sp-swatch" id="sw"></div>
+      <div class="sp-out" id="out">输入颜色后显示结果</div>
+      <div class="sp-btns"><button class="sp-btn ghost" type="button" id="copy">复制 HEX</button></div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>同一个颜色在不同场合有不同的写法：设计稿里常用 HEX，程序里常用 RGB，调色和写样式时 HSL 更直观。这个工具输入一个 HEX 值，就把它换算成 RGB、带透明度的 RGBa、HSL，并算出相对亮度，同时用色块显示实际颜色。</p>
+      <p>HEX 支持三位和六位写法，三位是六位的缩写（如 #abc 等于 #aabbcc）。右侧的取色器可以直接点选颜色，选中后其他数值会同步更新。相对亮度是一个 0 到 1 的数值，用于判断在这个颜色上放深色还是浅色文字更易读。</p>
+      <p>所有换算都在浏览器本地完成，不上传颜色值。转换结果为标准写法，可直接复制进 CSS 或设计工具。需要注意的是不同显示器色彩有差异，屏幕预览和实际印刷未必完全一致，正式印刷请以专业校色流程为准。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>三位 HEX 和六位有什么区别？</summary><p>三位是六位的缩写，每位重复一次：#abc 等于 #aabbcc。颜色本身没有区别，只是写法长短。</p></details>
+      <details><summary>HSL 里的 H、S、L 是什么意思？</summary><p>分别是色相（0-360 度）、饱和度（百分比）和亮度（百分比）。相比 RGB，HSL 更贴近人对颜色的描述，调深浅和鲜艳度更直观。</p></details>
+      <details><summary>相对亮度有什么用？</summary><p>它按人眼对不同颜色的敏感度加权计算，常用来决定背景上该用黑字还是白字，是对比度和可访问性计算的基础。</p></details>
+      <details><summary>颜色值会被上传吗？</summary><p>不会，纯本地换算。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/games"><b>小游戏</b><span>随时玩一局</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var hex=$('hex'), picker=$('picker'), sw=$('sw'), out=$('out');
+  function sync(value) {
+    var rgb = hexToRgb(value);
+    if (!rgb) { out.textContent=''; sw.style.background='transparent'; return say('HEX 写错了，要 #rgb 或 #rrggbb', true); }
+    var h = rgbToHsl(rgb);
+    sw.style.background = rgbToHex(rgb);
+    out.innerHTML = '<div class="sp-hit">HEX  ' + rgbToHex(rgb).toUpperCase() + '</div>'
+      + '<div class="sp-hit">RGB  ' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + '</div>'
+      + '<div class="sp-hit">RGBa rgba(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ', 1)</div>'
+      + '<div class="sp-hit">HSL  hsl(' + h.h + ', ' + h.s + '%, ' + h.l + '%)</div>'
+      + '<div class="sp-hit">相对亮度 ' + relLum(rgb).toFixed(3) + '</div>';
+    say('已转换');
+  }
+  hex.addEventListener('input', function(){ if (/^#[0-9a-f]{6}$/i.test(hex.value)) picker.value = hex.value; sync(hex.value); });
+  picker.addEventListener('input', function(){ hex.value = picker.value; sync(picker.value); });
+  $('copy').addEventListener('click', function(){ cp(rgbToHex(hexToRgb(hex.value) || {r:0,g:0,b:0})); });
+  sync(hex.value);
+})();
+</script>
+</body>
+</html>

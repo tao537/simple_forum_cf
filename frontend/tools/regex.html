@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正则表达式测试器 · 在线工具 | 苦海工具箱</title>
+<meta name="description" content="在线测试正则表达式，支持 g/i/m 旗标、捕获组、逐条列出命中位置与分组。纯本地运行，附正则用法与常见问题。">
+<link rel="canonical" href="https://kuhai.de5.net/tools/regex">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/tools">工具箱</a> › 正则表达式测试</nav>
+  <header class="sp-head">
+    <span class="sp-tag">开发工具 · 本地运行</span>
+    <h1>正则表达式测试</h1>
+    <p>写下正则和测试文本，即时看到每一处命中、所在位置和捕获组，调试表达式很方便。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>正则测试台</h2>
+      <div class="sp-two">
+        <div><label class="sp-label" for="pat">正则表达式</label><input class="sp-input" id="pat" placeholder="如 \d{3,}" spellcheck="false"></div>
+        <div><label class="sp-label" for="flags">旗标</label><input class="sp-input" id="flags" value="gi" spellcheck="false"></div>
+      </div>
+      <label class="sp-label" for="src">测试文本</label>
+      <textarea class="sp-area" id="src" spellcheck="false" style="min-height:120px"></textarea>
+      <div class="sp-btns"><button class="sp-btn" type="button" id="run">执行匹配</button></div>
+      <label class="sp-label">命中结果</label>
+      <div class="sp-out" id="out">还没有匹配结果</div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>正则表达式写起来快，验证起来却常常让人头疼：到底有没有匹配、匹配了几处、捕获组取到的是不是想要的内容。这个测试器把这些问题一次性回答清楚。左边填表达式和旗标，下面放测试文本，点执行就能逐条看到命中结果。</p>
+      <p>旗标里 g 表示全局匹配（找出所有命中），i 表示忽略大小写，m 表示多行模式。带上 g 时，工具会列出每一处命中的起始位置、匹配到的文本，以及各个捕获组；不带 g 时只匹配第一处。结果最多列出前 200 条，避免超长文本把页面卡住。</p>
+      <p>表达式写错时，页面会直接显示错误信息，而不是静默失败，方便你定位少写的括号或非法的量词。所有匹配都在浏览器本地进行，测试文本不会离开你的设备，拿来调试含敏感信息的日志也合适。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>为什么要加 g 旗标？</summary><p>不加 g 只返回第一处匹配；加上 g 才会遍历整段文本，配合 matchAll 列出所有命中。想统计出现次数时一定要带 g。</p></details>
+      <details><summary>捕获组在哪里看？</summary><p>每条命中后面会列出括号捕获到的分组内容，多个分组用斜杠分隔。没写括号时就没有分组。</p></details>
+      <details><summary>正则报错「Invalid regular expression」怎么办？</summary><p>通常是括号没配对、量词写错或反斜杠被转义。这里填写的是表达式本身，\d 就直接写 \d，不要额外加引号。</p></details>
+      <details><summary>测试文本会上传吗？</summary><p>不会。匹配在浏览器里完成，页面是纯静态的。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/games"><b>小游戏</b><span>随时玩一局</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var pat=$('pat'), flags=$('flags'), src=$('src'), out=$('out');
+  function run() {
+    var re;
+    try { re = new RegExp(pat.value, flags.value || ''); }
+    catch (e) { say('正则写错了：' + e.message, true); return; }
+    var text = src.value;
+    var hits = re.global ? Array.from(text.matchAll(re)) : null;
+    if (!re.global) {
+      var m = text.match(re);
+      if (!m) { out.textContent = '没有匹配到'; say('没有匹配到', true); return; }
+      out.textContent = '命中 1 处：' + m[0];
+      say('命中 1 处（去掉 g 旗标只匹配第一个）');
+      return;
+    }
+    if (!hits.length) { out.textContent = '没有匹配到'; say('没有匹配到', true); return; }
+    var lines = hits.slice(0, 200).map(function(m, i) {
+      var g = m.slice(1).filter(function(x){ return x !== undefined; });
+      return '#' + (i+1) + '  位置 ' + m.index + '  「' + m[0] + '」' + (g.length ? '  分组：' + g.join(' / ') : '');
+    });
+    out.textContent = lines.join('\n');
+    out.style.whiteSpace = 'pre-wrap';
+    say('命中 ' + hits.length + ' 处' + (hits.length > 200 ? '（只列出前 200）' : ''));
+  }
+  $('run').addEventListener('click', run);
+  src.addEventListener('input', run);
+  pat.addEventListener('input', run);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文本逐行对比工具 · 在线工具 | 苦海工具箱</title>
+<meta name="description" content="对比两份文本，逐行列出新增、移除和相同的行数，并展示差异内容。纯本地运行，内容不上传。">
+<link rel="canonical" href="https://kuhai.de5.net/tools/text-diff">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/tools">工具箱</a> › 文本逐行对比</nav>
+  <header class="sp-head">
+    <span class="sp-tag">文本处理 · 本地运行</span>
+    <h1>文本逐行对比</h1>
+    <p>把新旧两版文本放进来，快速看出多了哪些行、少了哪些行。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>逐行对比</h2>
+      <div class="sp-two">
+        <div><label class="sp-label" for="oldT">旧文本（每行一句）</label><textarea class="sp-area" id="oldT" spellcheck="false" style="min-height:160px"></textarea></div>
+        <div><label class="sp-label" for="newT">新文本（每行一句）</label><textarea class="sp-area" id="newT" spellcheck="false" style="min-height:160px"></textarea></div>
+      </div>
+      <div class="sp-btns"><button class="sp-btn" type="button" id="run">开始对比</button></div>
+      <div class="sp-out" id="out" style="margin-top:12px">填入两段文本后点开始对比</div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>核对两份名单、比较配置改动、检查文案修订时，一眼扫过去很容易漏掉细微差别。这个工具按行对比两段文本：先去掉空行并忽略每行首尾空格，再统计新增了多少行、移除了多少行、有多少行两边都有，最后把具体差异列出来。</p>
+      <p>它的比较单位是「整行内容」，所以最适合一行一句或一行一条的场景，例如名单、配置、清单。行内某个字改了，会被算作删了一行旧内容、加了一行新内容，而不是标出字符级的差异。表格和代码请用专门的 diff 工具。</p>
+      <p>结果与差异展示最多列出前 20 条，避免超长文本刷屏，但统计数字是完整的。所有对比都在浏览器本地完成，两段文本不上传，拿来核对内部名单或配置也放心。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>是按字符还是按行对比？</summary><p>按整行对比。某一行里改了一个字，会被当成移除旧行、新增新行。需要字符级差异请用专业 diff 工具。</p></details>
+      <details><summary>空行和行尾空格会影响结果吗？</summary><p>不会。工具会过滤空行并去掉每行首尾空格再比较，只关注有内容的行。</p></details>
+      <details><summary>为什么只列出 20 条差异？</summary><p>为了不让页面被超长结果刷爆。统计的新增、移除、相同行数是完整的，只是明细展示前 20 条。</p></details>
+      <details><summary>文本会上传吗？</summary><p>不会，纯本地对比。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/games"><b>小游戏</b><span>随时玩一局</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  function run() {
+    var a=$('oldT').value.split('\n').map(function(x){return x.trim();}).filter(Boolean);
+    var b=$('newT').value.split('\n').map(function(x){return x.trim();}).filter(Boolean);
+    var as=new Set(a), bs=new Set(b);
+    var added=b.filter(function(x){return !as.has(x);});
+    var removed=a.filter(function(x){return !bs.has(x);});
+    var common=a.filter(function(x){return bs.has(x);}).length;
+    var html='<div class="sp-hit">➕ 新增 '+added.length+' 行</div><div class="sp-hit">➖ 移除 '+removed.length+' 行</div><div class="sp-hit">✅ 共同 '+common+' 行</div>';
+    added.slice(0,20).forEach(function(x){ html+='<div class="sp-hit">＋ '+x+'</div>'; });
+    removed.slice(0,20).forEach(function(x){ html+='<div class="sp-hit">－ '+x+'</div>'; });
+    $('out').innerHTML=html; say('对比完成');
+  }
+  $('run').addEventListener('click', run);
+})();
+</script>
+</body>
+</html>

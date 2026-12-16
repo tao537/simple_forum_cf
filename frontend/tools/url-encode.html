@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>URL 编解码工具 · 在线工具 | 苦海工具箱</title>
+<meta name="description" content="对 URL 或参数值做 encodeURIComponent / decodeURIComponent 编解码，支持中文。纯本地运行，内容不上传。">
+<link rel="canonical" href="https://kuhai.de5.net/tools/url-encode">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/tools">工具箱</a> › URL 编解码</nav>
+  <header class="sp-head">
+    <span class="sp-tag">开发工具 · 本地运行</span>
+    <h1>URL 编解码</h1>
+    <p>把参数值编码成 URL 安全形式，或把 %xx 编码还原成原文，中文也能正确处理。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>URL 编解码</h2>
+      <label class="sp-label" for="src">原文 / 编码串</label>
+      <textarea class="sp-area" id="src" spellcheck="false" style="min-height:100px" placeholder="粘贴 URL 或参数值…"></textarea>
+      <div class="sp-btns">
+        <button class="sp-btn" type="button" id="enc">URL 编码</button>
+        <button class="sp-btn ghost" type="button" id="dec">URL 解码</button>
+      </div>
+      <label class="sp-label" for="out">结果</label>
+      <textarea class="sp-area" id="out" spellcheck="false" readonly style="min-height:100px"></textarea>
+      <div class="sp-btns"><button class="sp-btn ghost" type="button" id="copy">复制结果</button></div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>在 URL 里传参数时，空格、中文、斜杠、& 这些字符不能直接出现，否则会破坏链接结构或被浏览器误解。编码就是把这些字符换成 % 加两位十六进制的形式；解码则反过来，把 %xx 还原成原来的字符。做接口调试、拼接查询串时几乎天天用到。</p>
+      <p>这里用的是 encodeURIComponent，它会连斜杠、问号、等号一起编码，适合编码单个参数值。如果你要编码整个 URL 而保留结构符号，需要的是 encodeURI，两者用途不同，别混用。解码时如果字符串里有残缺的 %xx，会提示你这段不是合法编码。</p>
+      <p>编码结果与浏览器语言环境无关，中文会统一按 UTF-8 逐字节编码。所有处理都在本地完成，不会上传内容，把带 token 的回调链接拿来编解码也不用担心外泄。</p>
+      <p>如果解码后得到的不是原文而是一串乱码，通常说明两端用的字符集不一致：比如对方按 GBK 编码，你这里却按 UTF-8 解码。遇到这种情况，先确认源头使用的字符集，再决定是否换用别的工具处理，别把乱码当成编码错误。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>encodeURIComponent 和 encodeURI 有什么区别？</summary><p>前者连 / ? = & 都编码，适合单个参数值；后者保留这些结构符号，适合编码整条 URL。传参用前者通常更安全。</p></details>
+      <details><summary>解码为什么报错？</summary><p>字符串里有不完整的 %xx（比如单独的 % 或 %G1），就不是合法编码。检查编码串有没有被截断或多复制了字符。</p></details>
+      <details><summary>加号 + 会被还原成空格吗？</summary><p>decodeURIComponent 不会把 + 当空格（那是表单 application/x-www-form-urlencoded 的规则）。如果你需要处理这种场景，先把 + 替换成空格再解码。</p></details>
+      <details><summary>内容会上传吗？</summary><p>不会，纯本地处理。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/games"><b>小游戏</b><span>随时玩一局</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var src=$('src'), out=$('out');
+  $('enc').addEventListener('click', function(){ out.value = encodeURIComponent(src.value); say('已编码'); });
+  $('dec').addEventListener('click', function(){ try { out.value = decodeURIComponent(src.value); say('已解码'); } catch (e) { say('这段不是合法的 URL 编码（可能有残缺的 %xx）', true); } });
+  $('copy').addEventListener('click', function(){ cp(out.value); });
+})();
+</script>
+</body>
+</html>
