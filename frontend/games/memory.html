@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>记忆翻牌游戏 · 小游戏 | 苦海工具箱</title>
+<meta name="description" content="翻开卡片找出配对，记录用时和翻牌次数。纯前端本地运行，适合锻炼记忆力。">
+<link rel="canonical" href="https://kuhai.de5.net/games/memory">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/games">小游戏</a> › 记忆翻牌</nav>
+  <header class="sp-head">
+    <span class="sp-tag">小游戏 · 本地运行</span>
+    <h1>记忆翻牌</h1>
+    <p>翻开两张卡片，找出相同的图案，用最少的步数完成全部配对。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>游戏区</h2>
+      <p>点击卡片翻开，连续翻开两张相同的即可配对消除。共 8 对，看看你用多少步、多少时间完成。</p>
+      <div class="sp-row">
+        <button class="sp-btn" type="button" id="new">开始新游戏</button>
+        <span class="sp-score" id="steps">步数 0</span>
+        <span class="sp-score" id="clock">0s</span>
+      </div>
+      <div class="sp-cards" id="board"></div>
+      <div class="sp-stat" id="stat">点「开始新游戏」洗牌</div>
+      <div class="sp-btns"><button class="sp-btn ghost" type="button" id="share">复制成绩</button></div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>记忆翻牌考验短期记忆：一组卡片背面朝上，每次翻两张，图案相同就配对成功并留在桌上，不同就翻回去。你要记住看过的位置，用尽量少的翻牌次数把全部配对找出来。这里用 16 张牌、8 个图案，难度适中。</p>
+      <p>开局会随机洗牌，点第一张翻开记住图案，再点第二张：相同则消除，不同则稍后自动翻回。工具会统计步数和用时，全部配对完成后弹出成绩。步数越少、时间越短，说明记忆越清楚。</p>
+      <p>游戏完全在本地运行，图案用文字符号表示，不涉及任何版权角色或图片，也不联网、不上传。最好成绩会记在浏览器本地，方便你和上一次比较。多玩几局，你会发现自己找配对越来越快，因为大脑会记住看过的位置，这正是这个游戏锻炼记忆的方式。想增加难度，可以试试刻意只翻没看过的位置，训练有策略的搜索。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>步数怎么算？</summary><p>每连续翻开两张算一步，无论是否配对成功。所以一次准确的配对也算一步，减少无效翻牌就能降低步数。</p></details>
+      <details><summary>成绩会上传吗？</summary><p>不会。用时、步数只用于当前页面显示和本地最好纪录，清除浏览器数据会重置。</p></details>
+      <details><summary>图案会涉及版权吗？</summary><p>不会。图案用常见的符号和 emoji，不涉及任何受版权保护的角色、音乐或商标。</p></details>
+      <details><summary>手机上能玩吗？</summary><p>能，卡片布局采用自适应网格，触屏点击翻牌正常，没有横向滚动。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/games"><b>小游戏</b><span>随时玩一局</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var KEY='kuhai_memory_best';
+  var SYM=['🍎','🍊','🍋','🍇','🍉','🍒','🍑','🥝'];
+  var deck=[], first=null, lock=false, matched=0, steps=0, t0=0, tick=null;
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function newGame(){
+    deck=shuffle(SYM.concat(SYM)); first=null; lock=false; matched=0; steps=0;
+    clearInterval(tick); t0=Date.now();
+    $('steps').textContent='步数 0'; $('clock').textContent='0s';
+    tick=setInterval(function(){ $('clock').textContent=Math.floor((Date.now()-t0)/1000)+'s'; },1000);
+    var b=$('board'); b.innerHTML='';
+    deck.forEach(function(s,i){
+      var c=document.createElement('div'); c.className='sp-cell'; c.textContent='?'; c.dataset.i=i; c.dataset.s=s;
+      c.addEventListener('click', function(){ flip(c); }); b.appendChild(c);
+    });
+    $('stat').textContent='找出全部 8 对'; say('游戏开始');
+  }
+  function flip(c){
+    if(lock||c.classList.contains('flipped')||c.classList.contains('matched')) return;
+    c.classList.add('flipped'); c.textContent=c.dataset.s;
+    if(!first){ first=c; return; }
+    steps++; $('steps').textContent='步数 '+steps;
+    var a=first; first=null;
+    if(a.dataset.s===c.dataset.s){
+      a.classList.add('matched'); c.classList.add('matched'); matched++;
+      if(matched===SYM.length){ clearInterval(tick); var sec=Math.floor((Date.now()-t0)/1000);
+        var best=localStorage.getItem(KEY);
+        if(!best||steps<Number(best.split('/')[0])){ localStorage.setItem(KEY,steps+'/'+sec); say('新纪录！'+steps+' 步'); }
+        else say('完成！'+steps+' 步');
+        $('stat').textContent='全部配对完成，用时 '+sec+' 秒';
+      }
+    } else {
+      lock=true; setTimeout(function(){ a.classList.remove('flipped'); c.classList.remove('flipped'); a.textContent='?'; c.textContent='?'; lock=false; },700);
+    }
+  }
+  $('new').addEventListener('click', newGame);
+  $('share').addEventListener('click', function(){
+    var best=localStorage.getItem(KEY)||'还没通关';
+    cp('我在「苦海工具箱」玩记忆翻牌，最好成绩 '+best+'（步数/秒），来试试？');
+  });
+  newGame();
+})();
+</script>
+</body>
+</html>

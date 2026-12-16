@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>反应速度测试 · 小游戏 | 苦海工具箱</title>
+<meta name="description" content="看到信号变绿立刻点击，测反应时间，取多次平均，成绩保存在本地。纯前端运行。">
+<link rel="canonical" href="https://kuhai.de5.net/games/reaction">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/games">小游戏</a> › 反应测试</nav>
+  <header class="sp-head">
+    <span class="sp-tag">小游戏 · 本地运行</span>
+    <h1>反应速度测试</h1>
+    <p>等信号变绿就马上点，看看你的反应有多快。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>反应区</h2>
+      <p>点击下方大方块开始。它会先变红（请等待），随机延迟后变绿，看到变绿立刻再点一次。</p>
+      <div class="sp-demo" id="pad" style="height:150px;font-size:20px;cursor:pointer;background:#dc2626;color:#fff">点击开始</div>
+      <div class="sp-big-num" id="ms">—</div>
+      <div class="sp-stat" id="stat">还没开始</div>
+      <div class="sp-btns"><button class="sp-btn ghost" type="button" id="share">复制成绩</button></div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>反应速度测试玩法很简单：先点一下大方块让它进入等待状态，方块会变红，经过一段随机时间后突然变绿。你一看到变绿就立刻再点一次，系统记录中间的间隔毫秒数，这就是你的反应时间。</p>
+      <p>之所以加入随机延迟，是为了防止你靠数节奏提前预判。真正测的是看到视觉信号后的反应，而不是猜时间。抢跑（还没变绿就点）会被判定无效，需要重来。建议连测五次取平均，结果更稳定。</p>
+      <p>人的平均反应时间大致在 200 到 300 毫秒之间，偶尔低于 200 毫秒多半是猜中了。测试完全在本地运行，成绩保存在浏览器本地，不联网也不上传。困倦或分心时成绩会明显变差，测之前先集中注意力。建议连续测五次取平均，比单次结果更能反映真实水平，也能看出自己状态随时间的变化。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>为什么随机延迟？</summary><p>固定延迟可以靠数节奏预判，测出来的是猜测而非反应。随机延迟确保你只能靠看到变绿再行动，结果更真实。</p></details>
+      <details><summary>抢跑了怎么办？</summary><p>变绿前点击会被判定抢跑，本次无效，需要重新开始。这是为了防止提前预判刷出假成绩。</p></details>
+      <details><summary>多少毫秒算正常？</summary><p>多数人在 200 到 300 毫秒之间。低于 200 毫秒往往带有猜测成分；疲劳、分心会让数值变高。</p></details>
+      <details><summary>成绩会上传吗？</summary><p>不会。成绩只存在当前浏览器本地，清除数据即重置。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/games"><b>小游戏</b><span>随时玩一局</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var KEY='kuhai_reaction_best';
+  var pad=$('pad'), state='idle', t0=0, timer=null;
+  function resetPad(){ state='idle'; pad.style.background='#dc2626'; pad.textContent='点击开始'; }
+  pad.addEventListener('click', function(){
+    if(state==='idle'){
+      state='wait'; pad.style.background='#dc2626'; pad.textContent='等待变绿…';
+      $('ms').textContent='…'; say('别急，等变绿再点');
+      var delay=1500+Math.random()*3500;
+      clearTimeout(timer);
+      timer=setTimeout(function(){ state='go'; pad.style.background='#0f9d58'; pad.textContent='点！'; t0=Date.now(); },delay);
+    } else if(state==='wait'){
+      clearTimeout(timer); resetPad(); $('ms').textContent='抢跑'; $('stat').textContent='还没开始'; say('抢跑了，点一次重新开始', true);
+    } else if(state==='go'){
+      var ms=Date.now()-t0; state='done'; pad.style.background='#2563eb'; pad.textContent='再点一次重测';
+      $('ms').textContent=ms+' ms';
+      var best=Number(localStorage.getItem(KEY)||0);
+      if(!best||ms<best){ localStorage.setItem(KEY,String(ms)); best=ms; say('新纪录！'+ms+' 毫秒'); }
+      else say('本次 '+ms+' 毫秒');
+      $('stat').textContent='历史最好 '+best+' 毫秒 · 平均约 200-300 毫秒';
+    } else if(state==='done'){ resetPad(); $('ms').textContent='—'; }
+  });
+  $('share').addEventListener('click', function(){
+    var best=localStorage.getItem(KEY);
+    cp(best?('我的反应速度最好 '+best+' 毫秒，来「苦海工具箱」挑战？'):'来「苦海工具箱」测测反应速度？');
+  });
+})();
+</script>
+</body>
+</html>

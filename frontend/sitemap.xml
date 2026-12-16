@@ -29,5 +29,12 @@
   <url><loc>https://kuhai.de5.net/tools/url-params</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kuhai.de5.net/tools/uuid</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kuhai.de5.net/games/daily</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/games/guess-number</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/games/memory</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/games/poem</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/games/random-picker</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/games/reaction</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/games/typing-test</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://kuhai.de5.net/cheatsheets/linux</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/games</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

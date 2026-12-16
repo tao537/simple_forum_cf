@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小游戏合集 · 苦海工具箱</title>
+<meta name="description" content="一组打开即玩的小游戏：随机点名、打字测试、猜数字、记忆翻牌、反应测试、诗词填空，无需登录，纯本地运行。">
+<link rel="canonical" href="https://kuhai.de5.net/games">
+<link rel="stylesheet" href="/static-pages.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › 小游戏</nav>
+  <header class="sp-head">
+    <span class="sp-tag">小游戏 · 打开即玩</span>
+    <h1>小游戏合集</h1>
+    <p>不用登录、无需下载，点开就玩。所有游戏都在浏览器本地运行。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>挑一个开始</h2>
+      <p>这些小游戏都不需要账号，也不用联网。成绩只保存在你自己的浏览器里，刷新或换设备不会同步。</p>
+      <div class="sp-grid">
+        <a class="sp-link" href="/games/random-picker"><b>🎲 随机点名 / 分组</b><span>输入名单，随机点名或分成若干组。</span></a>
+        <a class="sp-link" href="/games/typing-test"><b>⌨️ 60 秒打字测试</b><span>计时一分钟，测打字速度与准确率。</span></a>
+        <a class="sp-link" href="/games/guess-number"><b>🔢 猜数字</b><span>在限定次数内猜出隐藏的数字。</span></a>
+        <a class="sp-link" href="/games/memory"><b>🃏 记忆翻牌</b><span>翻开卡片配对，考验记忆力。</span></a>
+        <a class="sp-link" href="/games/reaction"><b>⚡ 反应速度测试</b><span>看到信号立刻点击，测你的反应时间。</span></a>
+        <a class="sp-link" href="/games/poem"><b>📖 诗词接龙填空</b><span>公版诗词填空，试试你的积累。</span></a>
+        <a class="sp-link" href="/games/daily"><b>🎯 每日一题</b><span>24点 · 每天动动脑</span></a>
+      </div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>这里收集了一组轻量的小游戏，适合课间、通勤或工作间隙放松一下。随机点名可以帮老师或活动主持人公平地抽人，打字测试和反应测试能测测手速，猜数字和记忆翻牌锻炼脑力，诗词填空则是公版古典诗词的小练习。</p>
+      <p>所有游戏都是纯前端页面，打开就能玩，不需要注册登录，也不会联网。你的成绩只会存在当前浏览器里，用来显示历史最好记录，不会上传到任何地方。清除浏览器数据或换一台设备，记录就会重新开始。</p>
+      <p>游戏以手机和电脑浏览器都能玩为标准设计，手机上没有横向滚动条。想玩更多脑力题，可以试试「每日一题」的 24 点；想找实用功能，去工具箱看看那些本地小工具。玩得开心，也别忘了休息眼睛。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>需要登录或联网吗？</summary><p>都不需要。所有游戏是静态页面，打开即玩，成绩只存在当前浏览器本地。</p></details>
+      <details><summary>成绩会保存多久？</summary><p>成绩存在浏览器本地存储里，直到你清除站点数据或换设备。清除后记录会重置。</p></details>
+      <details><summary>手机上能玩吗？</summary><p>可以。页面做了移动端适配，没有横向滚动，触屏操作正常。</p></details>
+      <details><summary>这些游戏免费吗？</summary><p>免费。页面无广告、无内购、无登录墙，纯粹图个方便。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/games/daily"><b>每日一题</b><span>24点数字游戏</span></a>
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流游戏心得</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+
+})();
+</script>
+</body>
+</html>
