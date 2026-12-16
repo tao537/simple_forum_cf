@@ -118,8 +118,21 @@ SEO 地基：
 ## sitemap
 - `scripts/gen-sitemap.py` 自动生成，现 37 个 URL（含 18 工具页 + 7 游戏页），排除 admin/login/user/blog 动态页
 
+## 批次4（commit `58b870a`）：速查/模板/文章/营销稿
+- 速查 5 页：`/cheatsheets/git` `/cheatsheets/regex` `/cheatsheets/markdown` `/cheatsheets/http` `/cheatsheets/cron`（linux 已做，不重做）——静态长文 + 关键词过滤 + 一键复制
+- 模板 3 页：`/templates/study-plan` `/templates/mistake-book` `/templates/club-plan`——可编辑 + 复制 + 打印
+- 文章 4 篇：`/articles/building-a-static-tool-site` `/articles/why-split-tools` `/articles/cloudflare-pages-workers-notes` `/articles/static-tools-advantages`——因 blog.html 是动态页，文章走 /articles/ 独立路径，不动 blog
+- 营销稿：`marketing/readme-update-draft.md`、`marketing/juejin-csdn-outline.md`、`marketing/zhihu-draft.md`（均不自动发布）
+- 生成器：`scripts/gen_cheatsheets.py`、`gen_templates.py`、`gen_articles.py`
+- 验收：新页静态检查全过（文章正文走 sp-intro 段，387-486 字）；Edge CDP 交互 7 项全过（速查过滤/复制、模板编辑/恢复/打印、文章结构）；线上抽查 12 页 + 旧页 10 页全 200
+
+## 最终验收（全部分批推送后）
+- sitemap：49 个 URL（tools 19 + games 8 + cheatsheets 6 + templates 3 + articles 4 + 9 现有页），无 admin/login/user 敏感页
+- 所有新页分类抽查 + 全部旧页 + SEO 文件：全部 200
+- 说明：Pages 逐文件发布导致个别新页首次 curl 返回 404（regex/study-plan/password/guess-number 等），重试均立即 200，非真实失败
+
 ## 本轮跳过 / 失败
-- 跳过：无
-- 失败页：无（poem bug 在发布前发现并修复）
+- 跳过：无（用户要求 P0 优先，P1 也全部完成）
+- 失败页：无（poem clue 索引 bug、文章正文结构问题均在发布前发现并修复）
 - L2 / L3：无
-- 说明：Pages 逐文件发布导致个别新页首次 curl 返回 404，重试均立即 200，非真实失败
+- 说明：`cheatsheets/linux.html` 为第一批历史页，说明正文 221 字未达本轮新增的 280 字校验标准；按「不重做已完成页面」要求保持原样，已上线且此前验收通过
