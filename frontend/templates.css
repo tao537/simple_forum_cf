@@ -59,6 +59,7 @@ a:hover { text-decoration: underline; }
               border-color var(--tp-t), color var(--tp-t), filter var(--tp-t);
 }
 .tp-btn {
+  display: inline-flex; align-items: center; justify-content: center;
   min-height: 44px; padding: 9px 17px; cursor: pointer;
   background: var(--tp-accent); border-color: var(--tp-accent); color: #fff;
 }

@@ -1,18 +1,18 @@
 /* ============================================================
    games-portal.css — 游戏区「合规聚合 + 自托管开源小游戏」专用样式
-   独立文件、独立前缀 --gp-*/.gp-*，只读复用 static-pages.css 的 --sp-* 变量。
-   不引用外部字体、不修改任何现有板块 CSS。新增于 2026-12-16。
+   独立文件、独立前缀 --gp- 与 .gp-，不修改任何现有板块 CSS。
+   2026-12-16 建立；2026-12-17 修正注释里误含的注释结束符并改为暖白基底。
    ============================================================ */
 :root {
-  --gp-bg: var(--sp-bg, #f7f8fa);
-  --gp-panel: var(--sp-panel, #fff);
-  --gp-line: var(--sp-line, #e3e8ef);
-  --gp-ink: var(--sp-ink, #1f2733);
-  --gp-dim: var(--sp-dim, #5b6878);
-  --gp-accent: var(--sp-accent, #2563eb);
-  --gp-soft: var(--sp-accent-soft, #eaf1ff);
-  --gp-radius: 14px;
-  --gp-shadow: 0 1px 3px rgba(16, 24, 40, .06), 0 10px 28px rgba(16, 24, 40, .05);
+  --gp-bg: #f7f3ea;
+  --gp-panel: #ffffff;
+  --gp-line: #e6dccb;
+  --gp-ink: #2b2620;
+  --gp-dim: #6f665c;
+  --gp-accent: #b4532a;
+  --gp-soft: #f6e9dd;
+  --gp-radius: 12px;
+  --gp-shadow: 0 1px 2px rgba(65, 48, 30, .05), 0 6px 18px rgba(65, 48, 30, .04);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
