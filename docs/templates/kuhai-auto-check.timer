@@ -1,0 +1,12 @@
+[Unit]
+Description=Kuhai readonly auto-check timer (twice daily)
+
+[Timer]
+# 示例：每天 10:00 与 20:00 各巡检一次（仅模板，未启用）
+OnCalendar=*-*-* 10:00:00
+OnCalendar=*-*-* 20:00:00
+Persistent=false
+RandomizedDelaySec=180
+
+[Install]
+WantedBy=timers.target

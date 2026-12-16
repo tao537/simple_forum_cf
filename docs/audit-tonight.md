@@ -78,3 +78,48 @@ SEO 地基：
 4. 处理 `logs/decision-needed.md` 里的未决项
 
 > — 由 WorkBuddy/Hunyuan 于 2026-12-16 建立：traffic-phase1 执行与验收审计
+
+---
+
+# 第二轮：traffic-phase1b（2026-12-16 23:08 – 23:2x）
+
+> 执行：WorkBuddy/Hunyuan　目标：补齐工具独立页、小游戏、速查/模板/文章准备、无人值守规则与巡检。
+> 分支：从 main 新建 `feat/traffic-phase1b`，每批 commit 后合并 main 再 push；未直接改 main 后不验证就推。
+
+## 状态确认（动手前）
+- 工作区干净，起始 HEAD `2b17378`，无冲突
+- 已完成文件全部存在、未重做：3 个 P0 页 + robots/sitemap/static-pages.css + 全部 docs/marketing/scripts
+- 线上：新页 6 个 + 旧页 9 个全部 200
+- **blog.html 是动态页**（调 `/api/blogs`），故后续静态文章走 `/articles/<slug>.html`，不动 blog
+- 微信通道：按用户说明不再配置（原生完成消息可达用户微信）；L2/L3 仍写文件
+
+## 批次1（commit `153b538`）：18 个工具独立页
+- `/tools/text` `/tools/case` `/tools/regex` `/tools/url-encode` `/tools/base64` `/tools/timestamp`
+- `/tools/hash` `/tools/password` `/tools/uuid` `/tools/color` `/tools/contrast` `/tools/html-entity`
+- `/tools/url-params` `/tools/base-convert` `/tools/random` `/tools/markdown` `/tools/text-diff` `/tools/gradient`
+- 功能从 tools.js 等价移植为纯本地 JS（none 调 `/api/*`）；每页唯一 SEO 字段、说明 300-600 字、FAQ 4 条、底部内链
+- 生成器：`scripts/pagegen.py` + `gen_tools{,2,3,4}.py`；校验器 `scripts/check_newpages.py`
+- `/tools` 加「独立工具页」直达区（19 个链接，最小改动，未碰原弹窗功能）
+- 验收：19 页静态检查全过；Edge CDP 真实交互 16 项全过；线上抽查 11 页 + 旧页 9 页全 200（个别 404 为发布延迟，重试即 200）
+
+## 批次2（commit `69bea8e`）：游戏列表 + 6 个小游戏
+- `/games`（列表页）、`/games/random-picker`、`/games/typing-test`、`/games/guess-number`、`/games/memory`、`/games/reaction`、`/games/poem`
+- 每页玩法说明 300-600 字 + FAQ 4 条 + 复制成绩文案 + 回 `/forum`；localStorage key 均带 `kuhai_` 前缀；移动端适配无横向滚动
+- 题库为公版诗词/符号图案，无版权内容
+- 验收：7 页静态检查全过；Edge CDP 交互测得 5 项一次通过，另 2 项为测试脚本设计问题——排查后修复了 poem 页 clue 索引 bug（`cur[3]`→`cur[2]`），猜数字经二分法 7 次内必胜确认功能正常；复验全过。线上 7 页 + 旧页 9 页全 200
+- 修 bug 时重新生成并复验通过后才推送，坏页未发布
+
+## 批次3（本批）：无人值守与巡检资产
+- `docs/unattended-rules.md`：角色（DSH=调度/监督/控制方，WorkBody=执行方）、返校运行约定、红线禁止清单、失败停止规则、人工确认清单
+- `scripts/auto-check.mjs`：只读巡检 14 个关键 URL，输出 `logs/auto/YYYY-MM-DD.md` + 待确认清单，支持 `--dry-run`；不 push、不 deploy、不改仓库数据
+- `docs/templates/`：systemd user service/timer 模板（每天 10:00/20:00 示例）+ DSH 任务卡模板 + WorkBody 回报模板；**仅模板，未安装未启用**
+- 巡检自测：dry-run 14/14 正常且未写文件；正常模式写出当天日志
+
+## sitemap
+- `scripts/gen-sitemap.py` 自动生成，现 37 个 URL（含 18 工具页 + 7 游戏页），排除 admin/login/user/blog 动态页
+
+## 本轮跳过 / 失败
+- 跳过：无
+- 失败页：无（poem bug 在发布前发现并修复）
+- L2 / L3：无
+- 说明：Pages 逐文件发布导致个别新页首次 curl 返回 404，重试均立即 200，非真实失败

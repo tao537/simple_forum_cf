@@ -1,0 +1,9 @@
+[Unit]
+Description=Kuhai readonly auto-check (traffic-phase1b)
+Documentation=file:///home/zhong/Disk_R/DesktopProject/project/simple_forum_cf/docs/unattended-rules.md
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/zhong/Disk_R/DesktopProject/project/simple_forum_cf
+ExecStart=/usr/bin/node /home/zhong/Disk_R/DesktopProject/project/simple_forum_cf/scripts/auto-check.mjs
+# 只读巡检：脚本不 push / 不 deploy / 不写密钥与数据，只新建当天日志。
