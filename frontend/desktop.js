@@ -561,12 +561,14 @@ function dockIcon(item) {
 }
 
 /* ---------- 文件夹网格 / 抽屉 ---------- */
-/* 展示层归并：原始 FOLDERS 不动，仅把相近分组合并成 13 组，items 全量拼接，链接不丢。
-   配合每页 8 格（4 列 × 2 行）共 2 页；加上「我的添加」与「添加图标」也不超过 16 格。 */
+/* 展示层适度拆散：原始 FOLDERS 不动，把 25 个原始分组整理成 16 组（核心/街机、阅读/漫画分别拆开），
+   每页 8 格（4 列 × 2 行）共 2 页正好排满 16 格；「添加图标」移到分页栏。 */
 const FOLDER_GROUPS = [
   { id: 'ai',      name: 'AI工具',     ids: ['ai'] },
-  { id: 'core',    name: '核心游戏',   ids: ['core', 'arcade'] },
-  { id: 'read',    name: '阅读漫画',   ids: ['read', 'comic'] },
+  { id: 'core',    name: '苦海核心',   ids: ['core'] },
+  { id: 'arcade',  name: '街机游戏',   ids: ['arcade'] },
+  { id: 'read',    name: '阅读速查',   ids: ['read'] },
+  { id: 'comic',   name: '漫画小说',   ids: ['comic'] },
   { id: 'links',   name: '常用工具',   ids: ['links', 'util', 't002_工具'] },
   { id: 'anime',   name: '二次元 ACG', ids: ['anime', 'dm', 'acg'] },
   /* 原「其他」62 条按 T002 分类拆开；AI 16 条已在 ai 组，不重复 */
@@ -598,10 +600,10 @@ function allFolders() {
   return list;
 }
 
-/* ---------- 文件夹翻页：4 列 × 2 行，每页 8 格（含「添加图标」），共 2 页 ---------- */
+/* ---------- 文件夹翻页：4 列 × 2 行，每页 8 格，共 2 页（16 组正好排满） ---------- */
 const FOLDER_PAGE = { idx: 0, size: 8 };
 function folderEntries() {
-  return [...allFolders().map((f) => ({ type: 'folder', f })), { type: 'add' }];
+  return allFolders().map((f) => ({ type: 'folder', f }));
 }
 function folderPageCount() { return Math.max(1, Math.ceil(folderEntries().length / FOLDER_PAGE.size)); }
 function renderPager() {
@@ -637,28 +639,17 @@ function renderFolders() {
   const list = folderEntries().slice(FOLDER_PAGE.idx * FOLDER_PAGE.size, (FOLDER_PAGE.idx + 1) * FOLDER_PAGE.size);
   for (const entry of list) {
     const wrap = document.createElement('div');
-    wrap.className = 'dk-folder' + (entry.type === 'add' ? ' dk-folder-add' : '');
+    wrap.className = 'dk-folder';
     const box = document.createElement('button');
     box.className = 'dk-folder-box';
     box.type = 'button';
-    if (entry.type === 'folder') {
-      const f = entry.f;
-      box.setAttribute('aria-label', f.name + '，' + f.items.length + ' 个入口');
-      for (const item of f.items.slice(0, 4)) box.appendChild(makeIcon(item));
-      box.addEventListener('click', () => openDrawer(f));
-    } else {
-      box.setAttribute('aria-label', '添加自定义图标');
-      const plus = document.createElement('span');
-      plus.className = 'dk-ic';
-      plus.style.gridColumn = '1 / -1';
-      plus.style.gridRow = '1 / -1';
-      plus.textContent = '+';
-      box.appendChild(plus);
-      box.addEventListener('click', () => { $('dkModalMask').hidden = false; $('dkModal').hidden = false; });
-    }
+    const f = entry.f;
+    box.setAttribute('aria-label', f.name + '，' + f.items.length + ' 个入口');
+    for (const item of f.items.slice(0, 4)) box.appendChild(makeIcon(item));
+    box.addEventListener('click', () => openDrawer(f));
     const name = document.createElement('span');
     name.className = 'dk-folder-name';
-    name.textContent = entry.type === 'add' ? '添加图标' : entry.f.name;
+    name.textContent = f.name;
     wrap.appendChild(box);
     wrap.appendChild(name);
     grid.appendChild(wrap);
@@ -928,6 +919,7 @@ function bind() {
   // 文件夹翻页：按钮 / 左右方向键 / 手机左右滑动
   $('dkPagePrev').addEventListener('click', () => setFolderPage(FOLDER_PAGE.idx - 1));
   $('dkPageNext').addEventListener('click', () => setFolderPage(FOLDER_PAGE.idx + 1));
+  $('dkAddBtn').addEventListener('click', () => { $('dkModalMask').hidden = false; $('dkModal').hidden = false; });
   document.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
