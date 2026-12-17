@@ -294,7 +294,8 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 .dk-app:hover { transform: translateY(-2px); background: #f0eaff; }
 .dk-app:active { transform: scale(.96); }
 .dk-app .dk-ic { width: 46px; height: 46px; border-radius: 26%; font-size: 22px; flex: none; }
-.dk-app-name { font-size: 11px; font-weight: 600; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-app-name, .dk-link-name { font-size: 11px; font-weight: 600; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-link-name { color: #4a4268; line-height: 1.3; }
 .dk-app-ext { font-size: 9px; color: #9a92ad; }
 
 /* ---------- 弹窗 / Toast ---------- */

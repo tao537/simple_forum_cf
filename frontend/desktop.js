@@ -348,7 +348,8 @@ function appLink(item) {
   if (item.ext) { a.target = '_blank'; a.rel = 'noopener'; }
   a.appendChild(makeIcon(item));
   const n = document.createElement('span');
-  n.className = 'dk-app-name';
+  /* 用独立类名，避免与菜单栏 .dk-app-name 撞车（手机端菜单栏规则会 display:none） */
+  n.className = 'dk-link-name';
   n.textContent = item.n;
   a.appendChild(n);
   const s = document.createElement('span');
