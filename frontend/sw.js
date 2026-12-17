@@ -10,10 +10,11 @@
    策略：网络优先，成功则写入缓存；离线时回退缓存（忽略 ?v= 查询串）。
    版本常量升一位，activate 时清理所有旧版 kuhai-music-* 缓存。
    新增于 2026-12-17（music-save）；2026-12-17 追加桌面首页静态壳（v2）；
-   2026-12-17 19:10 补 workbench 资源（v3）；19:16 默认首页定为简约版，/workbench 为复杂版（v4）。
+   2026-12-17 19:10 补 workbench 资源（v3）；19:16 默认首页定为简约版，/workbench 为复杂版（v4）；
+   19:35 简约版版面自适应 + 图标 4×2 两页，刷新静态壳（v5）。
    ============================================================ */
 
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE_PREFIX = 'kuhai-music-';
 const CACHE = CACHE_PREFIX + VERSION;
 

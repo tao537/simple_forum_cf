@@ -379,16 +379,41 @@ function dockIcon(item) {
 }
 
 /* ---------- 文件夹网格 / 抽屉 ---------- */
+/* 展示层归并：原始 FOLDERS 不动，仅把相近分组合并成 13 组，items 全量拼接，链接不丢。
+   配合每页 8 格（4 列 × 2 行）共 2 页；加上「我的添加」与「添加图标」也不超过 16 格。 */
+const FOLDER_GROUPS = [
+  { id: 'ai',      name: 'AI工具',     ids: ['ai'] },
+  { id: 'core',    name: '苦海核心',   ids: ['core'] },
+  { id: 'arcade',  name: '街机游戏',   ids: ['arcade'] },
+  { id: 'media',   name: '影音娱乐',   ids: ['media', 'fun'] },
+  { id: 'read',    name: '阅读漫画',   ids: ['read', 'comic'] },
+  { id: 'links',   name: '常用工具',   ids: ['links', 'util'] },
+  { id: 'anime',   name: '二次元 ACG', ids: ['anime', 'dm', 'acg'] },
+  { id: 'more',    name: '其他',       ids: ['more'] },
+  { id: 'pic',     name: '美图壁纸',   ids: ['pic'] },
+  { id: 'soft',    name: '软件下载',   ids: ['soft'] },
+  { id: 'res',     name: '资源搜索',   ids: ['res'] },
+  { id: 'office',  name: '办公管理',   ids: ['office', 'work'] },
+  { id: 'finance', name: '股票资讯',   ids: ['finance'] },
+];
 function allFolders() {
+  const map = new Map(FOLDERS.map((f) => [f.id, f]));
+  const list = FOLDER_GROUPS.map((g) => ({
+    id: g.id, name: g.name,
+    tint: (map.get(g.ids[0]) && map.get(g.ids[0]).tint) || ['#7b8fd0', '#3f528f'],
+    items: g.ids.flatMap((id) => (map.get(id) && map.get(id).items) || []),
+  }));
   const custom = LS.get('dk_custom_v2', []);
-  const list = FOLDERS.slice();
   if (custom.length) list.push({ id: 'custom', name: '我的添加', tint: ['#6fa9a0', '#2e6b62'], items: custom });
   return list;
 }
 
-/* ---------- 文件夹翻页：每页 5 个文件夹 + 1 个「添加图标」，与 6 列网格对齐 ---------- */
-const FOLDER_PAGE = { idx: 0, size: 5 };
-function folderPageCount() { return Math.max(1, Math.ceil(allFolders().length / FOLDER_PAGE.size)); }
+/* ---------- 文件夹翻页：4 列 × 2 行，每页 8 格（含「添加图标」），共 2 页 ---------- */
+const FOLDER_PAGE = { idx: 0, size: 8 };
+function folderEntries() {
+  return [...allFolders().map((f) => ({ type: 'folder', f })), { type: 'add' }];
+}
+function folderPageCount() { return Math.max(1, Math.ceil(folderEntries().length / FOLDER_PAGE.size)); }
 function renderPager() {
   const nav = $('dkPager'), total = folderPageCount();
   if (!nav) return;
@@ -419,43 +444,35 @@ function renderFolders() {
   if (FOLDER_PAGE.idx > total - 1) FOLDER_PAGE.idx = total - 1;
   const grid = $('dkFolderGrid');
   grid.textContent = '';
-  const list = allFolders().slice(FOLDER_PAGE.idx * FOLDER_PAGE.size, (FOLDER_PAGE.idx + 1) * FOLDER_PAGE.size);
-  for (const f of list) {
+  const list = folderEntries().slice(FOLDER_PAGE.idx * FOLDER_PAGE.size, (FOLDER_PAGE.idx + 1) * FOLDER_PAGE.size);
+  for (const entry of list) {
     const wrap = document.createElement('div');
-    wrap.className = 'dk-folder';
+    wrap.className = 'dk-folder' + (entry.type === 'add' ? ' dk-folder-add' : '');
     const box = document.createElement('button');
     box.className = 'dk-folder-box';
     box.type = 'button';
-    box.setAttribute('aria-label', f.name + '，' + f.items.length + ' 个入口');
-    for (const item of f.items.slice(0, 4)) box.appendChild(makeIcon(item));
-    box.addEventListener('click', () => openDrawer(f));
+    if (entry.type === 'folder') {
+      const f = entry.f;
+      box.setAttribute('aria-label', f.name + '，' + f.items.length + ' 个入口');
+      for (const item of f.items.slice(0, 4)) box.appendChild(makeIcon(item));
+      box.addEventListener('click', () => openDrawer(f));
+    } else {
+      box.setAttribute('aria-label', '添加自定义图标');
+      const plus = document.createElement('span');
+      plus.className = 'dk-ic';
+      plus.style.gridColumn = '1 / -1';
+      plus.style.gridRow = '1 / -1';
+      plus.textContent = '+';
+      box.appendChild(plus);
+      box.addEventListener('click', () => { $('dkModalMask').hidden = false; $('dkModal').hidden = false; });
+    }
     const name = document.createElement('span');
     name.className = 'dk-folder-name';
-    name.textContent = f.name;
+    name.textContent = entry.type === 'add' ? '添加图标' : entry.f.name;
     wrap.appendChild(box);
     wrap.appendChild(name);
     grid.appendChild(wrap);
   }
-  // 添加图标
-  const wrap = document.createElement('div');
-  wrap.className = 'dk-folder dk-folder-add';
-  const box = document.createElement('button');
-  box.className = 'dk-folder-box';
-  box.type = 'button';
-  box.setAttribute('aria-label', '添加自定义图标');
-  const plus = document.createElement('span');
-  plus.className = 'dk-ic';
-  plus.style.gridColumn = '1 / -1';
-  plus.style.gridRow = '1 / -1';
-  plus.textContent = '+';
-  box.appendChild(plus);
-  box.addEventListener('click', () => { $('dkModalMask').hidden = false; $('dkModal').hidden = false; });
-  const name = document.createElement('span');
-  name.className = 'dk-folder-name';
-  name.textContent = '添加图标';
-  wrap.appendChild(box);
-  wrap.appendChild(name);
-  grid.appendChild(wrap);
   renderPager();
 }
 
@@ -1153,6 +1170,8 @@ async function installRun() {
   renderInstallUI();
 }
 function installArm() {
+  /* 微信内置浏览器不支持直接安装，自动弹窗只会挡住页面；仅保留手动入口 */
+  if (INSTALL_WECHAT) return;
   if (INSTALL.startedAt || INSTALL.autoDone || installAsked() || INSTALL.installed || installStandalone()) return;
   INSTALL.startedAt = Date.now();
   INSTALL.timer = setTimeout(() => {

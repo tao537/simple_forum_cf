@@ -48,10 +48,11 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 
 /* ---------- 主舞台 ---------- */
 .dk-stage {
-  position: relative; max-width: 1180px; margin: 0 auto;
-  padding: 58px 40px 40px; display: flex; flex-direction: column;
+  position: relative; max-width: 1120px; min-height: 100vh; margin: 0 auto;
+  padding: clamp(30px, 3.4vw, 48px) clamp(18px, 3vw, 40px) 24px;
+  display: flex; flex-direction: column;
 }
-.dk-topright { position: absolute; top: 48px; right: 38px; display: flex; align-items: flex-start; gap: 8px; z-index: 5; }
+.dk-topright { position: absolute; top: clamp(26px, 2.8vw, 40px); right: clamp(14px, 2.6vw, 38px); display: flex; align-items: flex-start; gap: 8px; z-index: 5; }
 .dk-topright-col { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .dk-pill {
   display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 6px 14px;
@@ -80,13 +81,13 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 @media (prefers-reduced-motion: reduce) { .dk-music-pill[aria-pressed="true"] .dk-music-note { animation: none; } }
 /* 版本切换：统一走页脚胶囊按钮，右上胶囊列不再叠第三行 */
 
-.dk-clockbox { position: absolute; top: 62px; left: 40px; z-index: 3; color: #3b3358; text-shadow: 0 2px 12px rgba(255, 255, 255, .75); }
-.dk-clock { font-size: 62px; font-weight: 700; line-height: 1; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+.dk-clockbox { position: absolute; top: clamp(36px, 3.8vw, 54px); left: clamp(18px, 3vw, 40px); z-index: 3; color: #3b3358; text-shadow: 0 2px 12px rgba(255, 255, 255, .75); }
+.dk-clock { font-size: clamp(44px, 4.4vw, 62px); font-weight: 700; line-height: 1; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
 .dk-date { margin-top: 8px; font-size: 13px; font-weight: 600; color: #5b5278; letter-spacing: .5px; }
 
 .dk-searchcard {
-  position: absolute; top: 54px; left: 50%; transform: translateX(-50%); z-index: 4;
-  width: 470px; max-width: calc(100vw - 380px); padding: 12px 16px 10px;
+  position: absolute; top: clamp(30px, 3.2vw, 46px); left: 50%; transform: translateX(-50%); z-index: 4;
+  width: clamp(320px, 30vw, 420px); max-width: calc(100vw - 440px); padding: 12px 16px 10px;
   background: rgba(255,255,255,.9); backdrop-filter: blur(18px);
   border: 1px solid rgba(255,255,255,.9); border-radius: 18px;
   box-shadow: 0 12px 34px rgba(66,54,118,.14);
@@ -113,11 +114,11 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 
 /* ---------- 第一行 6 张磨砂白卡 ---------- */
 .dk-widgets {
-  margin-top: 140px; display: grid; gap: 18px;
+  margin-top: clamp(126px, 10vw, 144px); display: grid; gap: clamp(12px, 1.4vw, 18px);
   grid-template-columns: 1fr 2.15fr 2.15fr 1fr 1fr 1.12fr;
 }
 .dk-card {
-  position: relative; height: 160px; padding: 11px 12px 22px; overflow: hidden;
+  position: relative; height: clamp(120px, 15vh, 160px); padding: 11px 12px 22px; overflow: hidden;
   background: var(--dk-card); backdrop-filter: blur(18px);
   border: 1px solid var(--dk-line); border-radius: var(--dk-radius);
   box-shadow: var(--dk-shadow);
@@ -186,10 +187,11 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 .dk-since-input { margin-top: 6px; width: 100%; max-width: 118px; border: 1px solid #ece7f5; border-radius: 8px; background: #faf8ff; color: var(--dk-ink); font-size: 10px; padding: 3px 4px; min-height: 26px; }
 
 /* ---------- 文件夹网格 ---------- */
-.dk-folders { margin-top: 34px; }
-.dk-foldergrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 34px; min-height: 134px; }
+.dk-folders { margin-top: clamp(20px, 2.4vw, 32px); }
+/* 文件夹：每页 8 个，4 列 × 2 行；尺寸随窗口自适应 */
+.dk-foldergrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px clamp(18px, 3vw, 40px); }
 /* 文件夹翻页 */
-.dk-pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 22px; }
+.dk-pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; }
 .dk-page-btn {
   width: 30px; height: 30px; border-radius: 99px; border: 1px solid rgba(255,255,255,.8);
   background: rgba(255,255,255,.66); backdrop-filter: blur(10px); color: #574d78;
@@ -206,7 +208,7 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 .dk-page-hint { font-size: 10.5px; font-weight: 600; color: rgba(70,60,105,.62); }
 .dk-folder { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; }
 .dk-folder-box {
-  width: 112px; height: 112px; padding: 11px;
+  width: clamp(80px, min(8.4vw, 11vh), 112px); height: clamp(80px, min(8.4vw, 11vh), 112px); padding: 11px;
   display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 7px;
   background: rgba(255,255,255,.44); backdrop-filter: blur(14px);
   border: 1px solid rgba(255,255,255,.66); border-radius: 22px;
@@ -254,7 +256,7 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 .dk-dock.dk-collapsed .dk-dock-hide { transform: rotate(180deg); }
 .dk-dock-empty { font-size: 10px; color: rgba(255,255,255,.6); padding: 0 8px; white-space: nowrap; }
 
-.dk-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 22px; font-size: 10.5px; color: rgba(60,50,95,.62); }
+.dk-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: clamp(14px, 1.8vw, 22px); font-size: 10.5px; color: rgba(60,50,95,.62); }
 .dk-footer a:hover { text-decoration: underline; }
 /* 版本切换：简约版 → 复杂版（页脚按钮，手机端也可见） */
 .dk-foot-switch {
@@ -326,16 +328,29 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 @keyframes dkDrawerIn { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes dkDrawerInMobile { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 
+/* ---------- 中等窗口：头部绝对定位改文档流，随窗口自适应不压叠 ---------- */
+@media (max-width: 1080px) {
+  .dk-clockbox { position: static; order: 0; }
+  .dk-topright { position: static; order: 1; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
+  .dk-topright-col { flex-direction: row; }
+  .dk-searchcard { position: static; order: 2; transform: none; width: 100%; max-width: none; margin-top: 12px; }
+  .dk-widgets { order: 3; margin-top: 22px; }
+  .dk-folders { order: 4; }
+  .dk-footer { order: 5; }
+  .dk-dock { order: 6; }
+}
+
 /* ---------- 手机：全屏桌面，不套手机壳 ---------- */
 @media (max-width: 767px) {
-  .dk-stage { padding: 38px 13px 150px; }
-  .dk-topright { top: 36px; right: 12px; }
-  /* 切换入口统一在页脚按钮，右上胶囊列只有两行，不压住搜索框 */
-  .dk-pill { min-height: 30px; padding: 4px 10px; font-size: 10.5px; }
-  .dk-clockbox { position: static; color: #fff; }
+  .dk-stage { padding: 20px 13px 20px; }
+  .dk-clockbox { position: static; order: 0; color: #fff; }
   .dk-clock { font-size: 36px; }
   .dk-date { margin-top: 3px; font-size: 11.5px; }
-  .dk-searchcard { position: static; transform: none; width: 100%; max-width: none; margin-top: 10px; padding: 10px 12px 8px; border-radius: 16px; }
+  /* 胶囊组改文档流横排，不再压住时钟与搜索框；切换入口统一在页脚按钮 */
+  .dk-topright { position: static; order: 1; justify-content: flex-end; flex-wrap: wrap; margin-top: 10px; gap: 6px; }
+  .dk-topright-col { flex-direction: row; }
+  .dk-pill { min-height: 30px; padding: 4px 10px; font-size: 10.5px; }
+  .dk-searchcard { position: static; order: 2; transform: none; width: 100%; max-width: none; margin-top: 10px; padding: 10px 12px 8px; border-radius: 16px; }
   .dk-airow { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   .dk-airow::-webkit-scrollbar { display: none; }
   .dk-ai { flex: none; }
@@ -346,20 +361,20 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
   }
   .dk-mweather span:last-child { margin-left: auto; font-weight: 500; color: #8d86a0; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46%; text-align: right; }
   .dk-widgets {
-    margin-top: 12px; display: flex; gap: 12px; overflow-x: auto;
+    order: 3; margin-top: 16px; display: flex; gap: 12px; overflow-x: auto;
     scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none;
   }
   .dk-widgets::-webkit-scrollbar { display: none; }
-  .dk-card { flex: 0 0 76vw; max-width: 310px; height: 164px; scroll-snap-align: start; }
+  .dk-card { flex: 0 0 72vw; max-width: 280px; height: 150px; scroll-snap-align: start; }
   .dk-w-hot, .dk-w-count { flex-basis: 86vw; }
   .dk-hotlist li { height: 22px; font-size: 11px; }
-  .dk-foldergrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 10px; }
-  .dk-folders { margin-top: 20px; }
+  .dk-foldergrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
+  .dk-folders { order: 4; margin-top: 20px; }
   .dk-folder-box { width: 100%; height: auto; aspect-ratio: 1; padding: 8px; border-radius: 18px; gap: 5px; }
   .dk-ic { font-size: 17px; }
   .dk-folder-name { font-size: 11px; }
   .dk-dock {
-    position: fixed; left: 9px; right: 9px; bottom: 8px; margin: 0; align-self: auto;
+    position: static; order: 6; align-self: stretch; margin: 12px 0 0;
     gap: 7px; padding: 8px 9px; border-radius: 16px; overflow-x: auto; scrollbar-width: none;
   }
   .dk-dock::-webkit-scrollbar { display: none; }
@@ -367,7 +382,7 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
   .dk-dock.dk-collapsed { transform: translateY(calc(100% - 22px)); }
   .dk-dock-label { font-size: 9px; letter-spacing: 1px; }
   .dk-dock-hide { flex: none; }
-  .dk-footer { flex-direction: column; gap: 4px; margin-top: 14px; font-size: 10px; }
+  .dk-footer { order: 5; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 10px; }
   .dk-drawer { left: 0; bottom: 0; transform: none; width: 100%; max-height: 80vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); animation-name: dkDrawerInMobile; }
   .dk-drawer-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .dk-drawer-tip { display: none; }
@@ -375,7 +390,6 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
   .dk-cat { right: 4px; top: 26px; }
 }
 @media (max-width: 360px) {
-  .dk-foldergrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .dk-card { flex-basis: 84vw; }
 }
 
@@ -584,7 +598,8 @@ span.dk-status { cursor: default; }
   .dk-menus, .dk-app-name, .dk-menu-date, .dk-wifi { display: none; }
   .dk-menu-right { gap: 1px; }
   .dk-status, .dk-menu-item { min-width: 22px; height: 22px; }
-  .dk-dock { position: fixed; margin: 0; transform: none; }
+  /* Dock 跟随文档流排在页脚之后，不用 fixed：微信内置浏览器长截图会把固定元素画到顶部 */
+  .dk-dock { position: static; margin: 12px 0 0; transform: none; }
   .dk-dock.dk-collapsed { transform: translateY(calc(100% - 22px)); }
   .dk-control { top: 32px; right: 10px; width: min(288px, calc(100vw - 20px)); }
   .dk-menu-pop { top: 30px; left: 8px; min-width: 200px; }
