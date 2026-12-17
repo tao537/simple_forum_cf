@@ -26,6 +26,7 @@
   <url><loc>https://kuhai.de5.net/tools/text-diff</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kuhai.de5.net/tools/text</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kuhai.de5.net/tools/timestamp</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuhai.de5.net/tools/totp</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kuhai.de5.net/tools/url-encode</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kuhai.de5.net/tools/url-params</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://kuhai.de5.net/tools/uuid</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>

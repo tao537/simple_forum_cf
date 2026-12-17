@@ -72,6 +72,7 @@ const FOLDERS = [
     L('时间戳', '/tools/timestamp', '⏱️', '#6d84b8', '#37477e'),
     L('文本对比', '/tools/text-diff', '⇄', '#6fa89a', '#2f6b5e'),
     L('密码生成', '/tools/password', '🔑', '#c58a55', '#8a5429'),
+    L('2FA 验证码', '/tools/totp', '🔐', '#4d9c93', '#225b55'),
     L('全部工具', '/tools', '🧰', '#7c91a8', '#40536b'),
   ] },
   { id: 'finance', name: '股票资讯', tint: ['#d08a72', '#9c513c'], items: [

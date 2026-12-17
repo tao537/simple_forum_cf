@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>两步验证码生成器（TOTP / HOTP）· 在线工具 | 苦海工具箱</title>
+<meta name="description" content="在浏览器里用 Web Crypto 生成 TOTP / HOTP 两步验证码，支持 otpauth 链接、SHA-1/256/512、6/8 位、倒计时与本机账户保存。密钥不上传，附原理与常见问题。">
+<link rel="canonical" href="https://kuhai.de5.net/tools/totp">
+<link rel="stylesheet" href="/static-pages.css">
+<link rel="stylesheet" href="/2fa.css">
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/tools">工具箱</a> › 两步验证码生成器</nav>
+  <header class="sp-head">
+    <span class="sp-tag">安全工具 · 本地运行</span>
+    <h1>两步验证码生成器</h1>
+    <p>把密钥粘进来，就能看到当前动态验证码和剩余秒数。全程只在你这台浏览器里算。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>1 · 填入密钥</h2>
+      <label class="sp-label" for="faSecret">Base32 密钥，或直接粘贴 otpauth 开头的配置链接</label>
+      <input class="sp-input" id="faSecret" type="text" spellcheck="false" autocomplete="off" placeholder="例如 JBSWY3DPEHPK3PXP，或 otpauth://totp/…">
+      <p class="fa-hint">空格、连字符和小写会自动规整；配置链接里的发行方、算法、位数、周期会自动带入下方选项。</p>
+      <div class="sp-row" style="margin-top:12px">
+        <label>备注名<input class="sp-input" id="faLabel" type="text" placeholder="例如 GitHub · 我的账号" spellcheck="false"></label>
+        <label>模式<select class="sp-input" id="faMode"><option value="totp">TOTP · 按时间</option><option value="hotp">HOTP · 按计数</option></select></label>
+        <label>算法<select class="sp-input" id="faAlgo"><option value="SHA-1">SHA-1（最常见）</option><option value="SHA-256">SHA-256</option><option value="SHA-512">SHA-512</option></select></label>
+        <label>位数<select class="sp-input" id="faDigits"><option value="6">6 位</option><option value="8">8 位</option></select></label>
+        <label>周期 / 计数<select class="sp-input" id="faPeriod"><option value="30">30 秒</option><option value="60">60 秒</option></select></label>
+        <label id="faCounterWrap" hidden>计数值<input class="sp-input" id="faCounter" type="number" min="0" step="1" value="0"></label>
+      </div>
+      <div class="sp-btns">
+        <button class="sp-btn" type="button" id="faGen">生成验证码</button>
+        <button class="sp-btn ghost" type="button" id="faSave">保存到本机</button>
+        <button class="sp-btn ghost" type="button" id="faClear">清空输入</button>
+      </div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+
+      <hr class="fa-sep">
+
+      <h2>2 · 当前验证码</h2>
+      <div class="fa-panel">
+        <div class="fa-code-line">
+          <div class="fa-code empty" id="faCode" aria-live="polite">—— ——</div>
+          <div class="fa-ring-wrap" id="faRingWrap">
+            <svg class="fa-ring" viewBox="0 0 44 44" aria-hidden="true">
+              <circle class="fa-ring-bg" cx="22" cy="22" r="19"></circle>
+              <circle class="fa-ring-fg" id="faRing" cx="22" cy="22" r="19"></circle>
+            </svg>
+            <div class="fa-ring-num" id="faSecs">—</div>
+          </div>
+          <div class="fa-meta">
+            <div class="fa-meta-row"><span id="faModeText">TOTP · 30 秒一轮</span><span id="faAlgoText">SHA-1 · 6 位</span></div>
+            <div class="fa-bar"><i id="faBar"></i></div>
+            <div class="fa-next" id="faNext">下一组：<b>—— ——</b></div>
+          </div>
+        </div>
+        <div class="sp-btns">
+          <button class="sp-btn ghost" type="button" id="faCopy">复制验证码</button>
+          <button class="sp-btn ghost" type="button" id="faNextBtn" hidden>生成下一个（HOTP）</button>
+        </div>
+      </div>
+
+      <hr class="fa-sep">
+
+      <h2>3 · 本机账户 <span class="fa-badge" id="faCount">0 个</span></h2>
+      <p class="fa-hint">保存只写入当前浏览器的本机存储，不会发往任何服务器；共用电脑用完可删除或清空全部。</p>
+      <div class="fa-list" id="faList"></div>
+      <div class="sp-btns"><button class="fa-mini danger" type="button" id="faClearAll">清空全部本机账户</button></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>两步验证里的六位数字不是网站凭空发来的，而是你的设备和网站各算一次、互相核对的结果。网站在开通两步验证时给你一串 Base32 密钥，之后双方都用这串密钥加上一个不断变化的计数器去做 HMAC 运算，再截取成固定位数的十进制数字。按时间变化的叫 TOTP，通常每 30 秒换一组；按次数变化的叫 HOTP，每用一次计数器加一。这个页面把这套运算完整搬到浏览器里，用系统内置的 Web Crypto 接口完成，不需要安装扩展，也不需要任何第三方服务。</p>
+      <p>用法很简单：把密钥或开通时给的 otpauth 配置链接粘进输入框，选好算法、位数和周期，就能看到当前验证码、剩余秒数的圆环以及下一组预览，点一下即可复制。常见的 SHA-1、SHA-256、SHA-512，六位和八位，以及 30 秒和 60 秒周期都支持；少数按次数变化的场景可以切到 HOTP 模式手动推进计数器。如果你有多个账号，可以把它们连同备注名一起保存到本机，之后打开页面点一下就切换，省得每次翻找那串长密钥。</p>
+      <p>需要认真说明的是，密钥等价于半个登录凭证：所有计算都在本地完成，页面不发送网络请求，输入也不会写进网址；只有你主动点「保存到本机」时，密钥才会存进当前浏览器的本机存储，别的设备看不到。共用电脑、临时设备上建议用完就删，长期保存请优先使用正规的验证器应用并做好设备锁屏。另外验证码依赖准确的时间，若和网站总是对不上，先校准本机时钟，再核对算法、位数与周期是否和开通时给出的参数一致。这个页面适合临时查看和自测，不替代正式的验证器与备份码管理。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>生成的验证码和网站对不上怎么办？</summary><p>先校准本机系统时间，TOTP 对时钟很敏感，通常允许前后一个周期的误差。再核对算法（默认 SHA-1）、位数（默认 6 位）和周期（默认 30 秒）是否与开通页面给出的参数一致，最后确认密钥没有漏字符或混入多余符号。</p></details>
+      <details><summary>密钥会被上传到服务器吗？</summary><p>不会。页面不发起任何网络请求，HMAC 运算由浏览器的 Web Crypto 在本地完成，输入也不会拼进网址。只有你主动点「保存到本机」才会写入当前浏览器的本机存储，可在下方账户列表里逐条删除或一次清空。</p></details>
+      <details><summary>可以直接粘贴 otpauth 开头的配置链接吗？</summary><p>可以。粘进密钥框后会自动识别里面的密钥、发行方、算法、位数、周期与计数值，并回填到下方选项，备注名也会带上发行方信息。识别只做字符串解析，不访问链接指向的任何地址。</p></details>
+      <details><summary>支持哪些算法和参数？</summary><p>算法支持 SHA-1、SHA-256、SHA-512；位数支持 6 位和 8 位；时间型周期支持 30 秒和 60 秒。计数型可手动填写并推进计数值。绝大多数网站用默认的 SHA-1、6 位、30 秒即可。</p></details>
+      <details><summary>为什么要显示下一组验证码？</summary><p>方便你预判即将切换的数值，也便于核对代码是否按周期推进。当前组到期后页面会自动算出新的一组，无需手动刷新。注意下一组在它自己的周期到来之前通常是无效的。</p></details>
+      <details><summary>保存的账户能在手机和电脑之间同步吗？</summary><p>不能。本机存储只属于当前浏览器和当前设备，两边需要各自添加一次。换设备或清理浏览器数据前，请保留好原始密钥或网站提供的备份码。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="/tools/password"><b>密码生成</b><span>生成本地随机密码</span></a>
+        <a class="sp-link" href="/tools/hash"><b>文本哈希</b><span>摘要与指纹计算</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot">
+    <a href="/tools">工具箱</a>
+    <a href="/games">小游戏</a>
+    <a href="/cheatsheets/linux">速查表</a>
+    <a href="/forum">论坛</a>
+    <a href="/">首页</a>
+  </footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    if (!text) return say('还没有可复制的内容', true);
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+
+  var STORE = 'kuhai_2fa_accounts';
+  var CIRC = 119.38;
+  var st = { secret: '', label: '', algo: 'SHA-1', digits: 6, period: 30, mode: 'totp', counter: 0, id: '' };
+  var curCounter = -1, seq = 0, ticker = null;
+
+  // ---------- Base32 解码（RFC 4648 字母表，忽略空格/连字符/填充） ----------
+  function b32(raw) {
+    var s = String(raw || '').toUpperCase().replace(/[\s\-=]/g, '');
+    if (!s) return null;
+    if (!/^[A-Z2-7]+$/.test(s)) return null;
+    var bits = '', i, out = [];
+    for (i = 0; i < s.length; i++) bits += ('00000' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(s[i]).toString(2)).slice(-5);
+    for (i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2));
+    return new Uint8Array(out);
+  }
+
+  // ---------- RFC 4226 动态截断 + RFC 6238 时间计数器 ----------
+  function hotp(keyBytes, counter, algo, digits) {
+    var buf = new Uint8Array(8), c = BigInt(counter), i;
+    for (i = 7; i >= 0; i--) { buf[i] = Number(c & 0xffn); c >>= 8n; }
+    return crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: algo }, false, ['sign'])
+      .then(function (k) { return crypto.subtle.sign('HMAC', k, buf); })
+      .then(function (sig) {
+        var h = new Uint8Array(sig), o = h[h.length - 1] & 0x0f;
+        var n = ((h[o] & 0x7f) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+        return String(n % Math.pow(10, digits)).padStart(digits, '0');
+      });
+  }
+
+  function group(code) {
+    if (!code) return '—— ——';
+    return code.length === 8 ? code.slice(0, 4) + ' ' + code.slice(4) : code.slice(0, 3) + ' ' + code.slice(3);
+  }
+
+  // ---------- otpauth 配置链接解析（只做字符串解析，不访问任何地址） ----------
+  function parseUri(raw) {
+    var s = String(raw || '').trim();
+    if (s.toLowerCase().indexOf('otpauth://') !== 0) return null;
+    try {
+      var u = new URL(s), q = u.searchParams;
+      var secret = (q.get('secret') || '').replace(/[\s\-]/g, '');
+      if (!secret) return null;
+      var label = decodeURIComponent((u.pathname || '').replace(/^\//, '')) || '';
+      var issuer = q.get('issuer') || '';
+      var algo = (q.get('algorithm') || 'SHA1').toUpperCase().replace(/[-_]/g, '');
+      algo = 'SHA-' + algo.replace(/^SHA/, '');
+      if (['SHA-1', 'SHA-256', 'SHA-512'].indexOf(algo) < 0) algo = 'SHA-1';
+      var digits = Number(q.get('digits') || 6) === 8 ? 8 : 6;
+      var period = Number(q.get('period') || 30) === 60 ? 60 : 30;
+      var mode = (u.host || '').toLowerCase() === 'hotp' ? 'hotp' : 'totp';
+      var counter = Math.max(0, Math.floor(Number(q.get('counter') || 0)) || 0);
+      var name = issuer && label ? issuer + ' · ' + label : (label || issuer);
+      return { secret: secret, label: name, algo: algo, digits: digits, period: period, mode: mode, counter: counter };
+    } catch (e) { return null; }
+  }
+
+  // ---------- 本机账户 ----------
+  function load() {
+    try { var a = JSON.parse(localStorage.getItem(STORE) || '[]'); return Array.isArray(a) ? a : []; }
+    catch (e) { return []; }
+  }
+  function save(a) {
+    try { localStorage.setItem(STORE, JSON.stringify(a)); return true; }
+    catch (e) { say('本机存储不可用，无法保存', true); return false; }
+  }
+  function renderList() {
+    var a = load(), box = $('faList');
+    $('faCount').textContent = a.length + ' 个';
+    box.textContent = '';
+    if (!a.length) { var d = document.createElement('div'); d.className = 'fa-empty'; d.textContent = '还没有保存的账户。填好密钥后点「保存到本机」。'; box.appendChild(d); return; }
+    a.forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'fa-item' + (st.id && st.id === it.id ? ' on' : '');
+      var nm = document.createElement('div'); nm.className = 'fa-item-name'; nm.textContent = it.label || '未命名账户';
+      var sub = document.createElement('div'); sub.className = 'fa-item-sub';
+      sub.textContent = it.mode.toUpperCase() + ' · ' + it.algo + ' · ' + it.digits + ' 位';
+      var use = document.createElement('button'); use.type = 'button'; use.className = 'fa-mini'; use.textContent = '使用';
+      use.addEventListener('click', function () { fill(it); apply('已切换到「' + (it.label || '未命名账户') + '」'); });
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'fa-mini danger'; del.textContent = '删除';
+      del.addEventListener('click', function () {
+        var left = load().filter(function (x) { return x.id !== it.id; });
+        if (save(left)) { renderList(); say('已删除本机账户'); }
+      });
+      row.appendChild(nm); row.appendChild(sub); row.appendChild(use); row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+  function fill(it) {
+    $('faSecret').value = it.secret || '';
+    $('faLabel').value = it.label || '';
+    $('faAlgo').value = it.algo || 'SHA-1';
+    $('faDigits').value = String(it.digits || 6);
+    $('faPeriod').value = String(it.period || 30);
+    $('faMode').value = it.mode || 'totp';
+    $('faCounter').value = String(it.counter || 0);
+    st.id = it.id || '';
+    syncMode();
+  }
+
+  // ---------- 表单 ----------
+  function syncMode() {
+    var hotp = $('faMode').value === 'hotp';
+    $('faPeriod').disabled = hotp;
+    $('faCounterWrap').hidden = !hotp;
+    $('faNextBtn').hidden = !hotp;
+    $('faRingWrap').classList.toggle('off', hotp);
+  }
+  function readForm() {
+    var raw = $('faSecret').value.trim();
+    var uri = parseUri(raw);
+    if (uri) { fill(uri); raw = uri.secret; }
+    var bytes = b32(raw);
+    if (!bytes || !bytes.length) { say('密钥不合法：只接受 A-Z、2-7 的 Base32 字符，或 otpauth 配置链接', true); return false; }
+    st.secret = String(raw).toUpperCase().replace(/[\s\-=]/g, '');
+    st.label = $('faLabel').value.trim();
+    st.algo = $('faAlgo').value;
+    st.digits = Number($('faDigits').value) === 8 ? 8 : 6;
+    st.period = Number($('faPeriod').value) === 60 ? 60 : 30;
+    st.mode = $('faMode').value === 'hotp' ? 'hotp' : 'totp';
+    st.counter = Math.max(0, Math.floor(Number($('faCounter').value) || 0));
+    if (!window.crypto || !crypto.subtle) { say('当前环境不支持加密接口，请在 https 或 localhost 下打开', true); return false; }
+    return true;
+  }
+  function apply(prefix) {
+    syncMode();
+    if (!readForm()) return;
+    syncMode();
+    curCounter = -1;
+    $('faModeText').textContent = st.mode === 'hotp' ? 'HOTP · 计数 ' + st.counter : 'TOTP · ' + st.period + ' 秒一轮';
+    $('faAlgoText').textContent = st.algo + ' · ' + st.digits + ' 位';
+    renderList();
+    tick();
+    say((prefix ? prefix + '；' : '') + '验证码已按当前参数生成');
+  }
+  function compute(counter) {
+    var mine = ++seq, bytes = b32(st.secret);
+    if (!bytes) return;
+    hotp(bytes, counter, st.algo, st.digits).then(function (code) {
+      if (mine !== seq) return;
+      $('faCode').textContent = group(code);
+      $('faCode').classList.remove('empty');
+      $('faCode').dataset.raw = code;
+      return hotp(bytes, counter + 1, st.algo, st.digits);
+    }).then(function (next) {
+      if (mine !== seq || !next) return;
+      $('faNext').innerHTML = '下一组：<b>' + group(next) + '</b>';
+    }).catch(function (e) { if (mine === seq) say('计算失败：' + e.message, true); });
+  }
+  function tick() {
+    if (st.mode === 'hotp') {
+      $('faSecs').textContent = '—';
+      $('faRing').style.strokeDashoffset = String(CIRC);
+      $('faBar').style.width = '100%';
+      if (curCounter !== st.counter) { curCounter = st.counter; compute(st.counter); }
+      return;
+    }
+    var now = Date.now() / 1000;
+    var counter = Math.floor(now / st.period);
+    var remain = st.period - (now % st.period);
+    $('faSecs').textContent = String(Math.ceil(remain));
+    $('faRing').style.strokeDashoffset = String(CIRC * (1 - remain / st.period));
+    $('faBar').style.width = (remain / st.period * 100).toFixed(1) + '%';
+    if (counter !== curCounter) { curCounter = counter; compute(counter); }
+  }
+
+  // ---------- 接线 ----------
+  $('faGen').addEventListener('click', function () { apply(); });
+  $('faMode').addEventListener('change', function () { syncMode(); });
+  ['faAlgo', 'faDigits', 'faPeriod', 'faCounter'].forEach(function (id) {
+    $(id).addEventListener('change', function () { if (st.secret) apply(); });
+  });
+  $('faSecret').addEventListener('change', function () { if (parseUri(this.value)) { fill(parseUri(this.value)); say('已识别配置链接，点「生成验证码」即可'); } });
+  $('faCopy').addEventListener('click', function () { cp($('faCode').dataset.raw || ''); });
+  $('faNextBtn').addEventListener('click', function () {
+    st.counter += 1; $('faCounter').value = String(st.counter);
+    $('faModeText').textContent = 'HOTP · 计数 ' + st.counter;
+    curCounter = -1; tick(); say('计数值已推进到 ' + st.counter);
+  });
+  $('faSave').addEventListener('click', function () {
+    if (!readForm()) return;
+    var a = load();
+    var item = {
+      id: st.id || ('a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+      label: st.label || '未命名账户', secret: st.secret, algo: st.algo,
+      digits: st.digits, period: st.period, mode: st.mode, counter: st.counter
+    };
+    var idx = a.findIndex(function (x) { return x.id === item.id; });
+    if (idx >= 0) a[idx] = item; else a.push(item);
+    if (!save(a)) return;
+    st.id = item.id;
+    renderList();
+    say('已保存到本机浏览器（密钥不会上传）');
+  });
+  $('faClear').addEventListener('click', function () {
+    st.id = ''; st.secret = ''; curCounter = -1; seq++;
+    ['faSecret', 'faLabel', 'faCounter'].forEach(function (id) { $(id).value = id === 'faCounter' ? '0' : ''; });
+    $('faCode').textContent = '—— ——'; $('faCode').classList.add('empty'); delete $('faCode').dataset.raw;
+    $('faNext').innerHTML = '下一组：<b>—— ——</b>';
+    $('faSecs').textContent = '—'; $('faRing').style.strokeDashoffset = String(CIRC); $('faBar').style.width = '0%';
+    renderList(); say('已清空当前输入');
+  });
+  $('faClearAll').addEventListener('click', function () {
+    if (save([])) { st.id = ''; renderList(); say('已清空全部本机账户'); }
+  });
+
+  // 初次载入：有保存的账户就带出第一个，否则只显示空态
+  var first = load()[0];
+  if (first) { fill(first); apply('已载入本机保存的账户'); }
+  else { syncMode(); renderList(); }
+  ticker = setInterval(function () { if (st.secret) tick(); }, 400);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && st.secret) tick(); });
+})();
+</script>
+<script type="module" src="/static-pages.js"></script>
+</body>
+</html>
