@@ -194,7 +194,7 @@ function toast(msg) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => t.classList.remove('wb-show'), 1800);
 }
-async function getJson(url, ms = 9000) {
+async function getJson(url, ms = 12000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms);
   try {
@@ -306,8 +306,10 @@ async function loadWeather() {
     $('wbWeatherText').textContent = '天气暂时无法获取';
     $('wbWeatherRange').textContent = '接口暂不可用，稍后自动重试';
     $('wbWeatherAqi').textContent = 'AQI --';
+    if (wRetry++ < 1) setTimeout(loadWeather, 6000);
   }
 }
+let wRetry = 0;
 
 /* ---------------- 全网热搜（uapis 热榜 via /api/proxy） ---------------- */
 const HOT_LABEL = { baidu: '百度热搜', weibo: '微博热搜', zhihu: '知乎热榜', '36kr': '36氪热榜' };
@@ -351,6 +353,7 @@ function renderHot(d, cached) {
   $('wbHotFoot').textContent = `${cached ? '缓存 · ' : ''}${HOT_LABEL[hotType] || '全网热搜'}${t ? ' · 更新于 ' + t : ''}`;
 }
 async function loadHot() {
+  hotRetry = hotRetry || 0;
   document.querySelectorAll('#wbHotTabs .wb-tab').forEach((b) => {
     const on = b.dataset.hot === hotType;
     b.classList.toggle('wb-on', on);
@@ -358,7 +361,8 @@ async function loadHot() {
   });
   $('wbHotList').innerHTML = '<li class="wb-wait">正在获取真实热榜…</li>';
   try {
-    const d = await getJson(prox('https://uapis.cn/api/v1/misc/hotboard?type=' + encodeURIComponent(hotType)), 12000);
+    const d = await getJson(prox('https://uapis.cn/api/v1/misc/hotboard?type=' + encodeURIComponent(hotType)), 15000);
+    hotRetry = 0;
     LS.set('hot_cache_' + hotType, { ts: Date.now(), d });
     renderHot(d, false);
   } catch {
@@ -368,16 +372,19 @@ async function loadHot() {
     } catch {
       $('wbHotList').innerHTML = '<li class="wb-wait">暂时无法获取实时热搜，稍后会自动重试</li>';
       $('wbHotFoot').textContent = HOT_LABEL[hotType] || '全网热搜';
+      if (hotRetry++ < 1) setTimeout(loadHot, 7000);
     }
   }
 }
+let hotRetry = 0;
 
 /* ---------------- NBA 比分（ESPN scoreboard via /api/proxy） ---------------- */
 let nbaGames = [];
 let nbaIdx = 0;
 async function loadNba() {
   try {
-    const d = await getJson(prox('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard'));
+    const d = await getJson(prox('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard'), 15000);
+    nbaRetry = 0;
     nbaGames = d.events || [];
     LS.set('nba_cache', { ts: Date.now(), games: nbaGames });
     renderNba(false);
@@ -387,9 +394,11 @@ async function loadNba() {
     else {
       $('wbNbaBody').innerHTML = '<div class="wb-wait">体育数据暂时无法获取</div>';
       $('wbNbaFoot').textContent = 'NBA · 接口暂不可用';
+      if (nbaRetry++ < 1) setTimeout(loadNba, 7000);
     }
   }
 }
+let nbaRetry = 0;
 function renderNba(cached) {
   const body = $('wbNbaBody');
   const foot = $('wbNbaFoot');
