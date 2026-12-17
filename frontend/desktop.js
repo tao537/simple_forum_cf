@@ -1,210 +1,520 @@
 /* ============================================================
-   desktop.js — 手机桌面式导航实验页专用脚本，仅 /desktop 引用。
-   原生 ES module，无任何 import、fetch、外部依赖、外部字体或 CDN。
-   数据来源：页面内静态目录 #dkDir（无 JS 时链接本身已可用）。
-   新增于 2026-12-17。
+   desktop.js — 苦海桌面（个人起始页 / 个人 OS），仅 /desktop 引用。
+   原生 ES module，无框架、无外部字体图片 CDN、不改 common.js。
+   真实数据：热搜 / 天气 / 站点图标一律经后端白名单代理 /api/proxy。
+   重做于 2026-12-17（desktop-os-v2）。
    ============================================================ */
 
+const PROXY = 'https://api.kuhai.de5.net/api/proxy';
+const proxyUrl = (u) => PROXY + '?target=' + encodeURIComponent(u);
 const $ = (id) => document.getElementById(id);
-const THEME_KEY = 'dk_theme_v1';
-const THEMES = [
-  { key: 'warm', label: '暖白' },
-  { key: 'deep', label: '深空' },
-  { key: 'minimal', label: '极简' },
-];
-const QUOTES = [
-  '苦海无涯，回头是岸。',
-  '不必着急，好工具都藏在后面。',
-  '把今天的难，写成明天的模板。',
-  '万事尽头，终将如意；若不如意，说明还没到尽头。',
-  '你不是在摸鱼，你是在给灵魂充电。',
-  '慢一点没关系，页面是静态的，不会跑。',
-  '今天宜：整理一个速查表，顺手点开一局 2048。',
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 隐私模式忽略 */ } },
+};
+
+/* ---------- 入口数据：站内本地彩色徽章 / 外站真实 favicon ---------- */
+const L = (n, u, e, c1, c2) => ({ n, u, e, c1, c2 });
+const X = (n, u, domain, e) => ({ n, u, domain, e: e || n.slice(0, 1), ext: true });
+
+const AI = [
+  X('豆包', 'https://www.doubao.com/chat/', 'doubao.com', '🫘'),
+  X('元宝', 'https://yuanbao.tencent.com', 'yuanbao.tencent.com', '💠'),
+  X('通义千问', 'https://chat.qwen.ai', 'chat.qwen.ai', '🌀'),
+  X('DeepSeek', 'https://chat.deepseek.com', 'chat.deepseek.com', '🐳'),
+  X('Kimi', 'https://kimi.moonshot.cn', 'kimi.moonshot.cn', '🌙'),
+  X('智谱清言', 'https://chatglm.cn', 'chatglm.cn', '✦'),
 ];
 
-/* ---------- 数据：从静态目录读取 ---------- */
-const groups = [...document.querySelectorAll('.dk-dir-group')].map((g) => ({
-  key: g.dataset.folder,
-  title: g.dataset.title || g.querySelector('h3')?.textContent || '文件夹',
-  items: [...g.querySelectorAll('li a')].map((a) => ({
-    name: a.dataset.name || a.textContent.trim(),
-    icon: a.dataset.icon || '🔗',
-    kw: a.dataset.kw || '',
-    href: a.getAttribute('href'),
-    ext: a.target === '_blank',
-  })),
-}));
-const groupByKey = Object.fromEntries(groups.map((g) => [g.key, g]));
+const FOLDERS = [
+  { id: 'ai', name: 'AI工具', tint: ['#8f7ae6', '#5d4bb0'], items: AI },
+  { id: 'core', name: '苦海核心', tint: ['#6f87d8', '#33478f'], items: [
+    L('苦海音乐', '/music', '🎵', '#2f5fa8', '#152a5c'),
+    L('公版书库', '/novel', '📚', '#a9763f', '#6b3f22'),
+    L('苦海论坛', '/forum', '💬', '#3f5f9e', '#1e2f5e'),
+    L('工具箱', '/tools', '🧰', '#7c91a8', '#40536b'),
+    L('站点导航', '/nav', '🧭', '#4d9c93', '#225b55'),
+    L('模板广场', '/templates', '📋', '#e08a45', '#a85426'),
+  ] },
+  { id: 'arcade', name: '街机游戏', tint: ['#9b6ce0', '#5b3a9e'], items: [
+    L('游戏门户', '/games', '🕹️', '#7b4fd0', '#3d2385'),
+    L('2048', '/games/2048', '🔢', '#e0a34a', '#a86a1d'),
+    L('贪吃蛇', '/games/snake', '🐍', '#4fa86a', '#256b3d'),
+    L('打砖块', '/games/breakout', '🧱', '#e0705a', '#9c3b2c'),
+    L('扫雷', '/games/minesweeper', '💣', '#6f7d95', '#37425b'),
+    L('每日一题', '/games/daily', '🎯', '#d76a9c', '#8c3563'),
+  ] },
+  { id: 'media', name: '音乐影音', tint: ['#e58a9a', '#a84d68'], items: [
+    L('苦海音乐', '/music', '🎵', '#2f5fa8', '#152a5c'),
+    X('Spotify', 'https://open.spotify.com', 'open.spotify.com', '🎧'),
+    X('网易云音乐', 'https://music.163.com', 'music.163.com', '🎶'),
+    X('QQ音乐', 'https://y.qq.com', 'y.qq.com', '♫'),
+    X('豆瓣电影榜', 'https://movie.douban.com/chart', 'movie.douban.com', '🎬'),
+  ] },
+  { id: 'read', name: '阅读速查', tint: ['#6fa9a0', '#2e6b62'], items: [
+    L('公版书库', '/novel', '📚', '#a9763f', '#6b3f22'),
+    L('Linux 速查', '/cheatsheets/linux', '🐧', '#5b7fc0', '#2b4172'),
+    L('Git 速查', '/cheatsheets/git', '🌿', '#e07a4c', '#9c4524'),
+    L('模板广场', '/templates', '📋', '#e08a45', '#a85426'),
+    L('文章', '/articles', '✍️', '#8a76c4', '#4c3c86'),
+    L('速查表', '/cheatsheets/linux', '📖', '#4d9c93', '#225b55'),
+  ] },
+  { id: 'links', name: '外链常用', tint: ['#7b8fd0', '#3f528f'], items: [
+    X('知乎', 'https://www.zhihu.com', 'zhihu.com', '知'),
+    X('哔哩哔哩', 'https://www.bilibili.com', 'bilibili.com', '📺'),
+    X('GitHub', 'https://github.com', 'github.com', '🐙'),
+    X('MDN', 'https://developer.mozilla.org/zh-CN/', 'developer.mozilla.org', '📘'),
+    X('Cloudflare', 'https://dash.cloudflare.com', 'dash.cloudflare.com', '☁️'),
+    X('V2EX', 'https://www.v2ex.com', 'v2ex.com', 'V'),
+  ] },
+  { id: 'office', name: '办公效率', tint: ['#72a6c9', '#38628a'], items: [
+    L('JSON 工具', '/tools/json', '{}', '#5a8bc4', '#2b4f80'),
+    L('时间戳', '/tools/timestamp', '⏱️', '#6d84b8', '#37477e'),
+    L('文本对比', '/tools/text-diff', '⇄', '#6fa89a', '#2f6b5e'),
+    L('密码生成', '/tools/password', '🔑', '#c58a55', '#8a5429'),
+    L('全部工具', '/tools', '🧰', '#7c91a8', '#40536b'),
+  ] },
+  { id: 'finance', name: '股票资讯', tint: ['#d08a72', '#9c513c'], items: [
+    X('东方财富', 'https://www.eastmoney.com', 'eastmoney.com', '📈'),
+    X('雪球', 'https://xueqiu.com', 'xueqiu.com', '❄️'),
+    X('澎湃新闻', 'https://www.thepaper.cn', 'thepaper.cn', '📰'),
+    X('IT之家', 'https://www.ithome.com', 'ithome.com', '🖥️'),
+  ] },
+  { id: 'work', name: '办公管理', tint: ['#8d9bb8', '#515f80'], items: [
+    X('腾讯文档', 'https://docs.qq.com', 'docs.qq.com', '📄'),
+    X('飞书', 'https://www.feishu.cn', 'feishu.cn', '🕊️'),
+    X('石墨文档', 'https://shimo.im', 'shimo.im', '✏️'),
+    X('Notion', 'https://www.notion.so', 'notion.so', 'N'),
+  ] },
+];
 
-/* ---------- 主题 ---------- */
-let themeIndex = 0;
-function applyTheme(key, save) {
-  const i = Math.max(0, THEMES.findIndex((t) => t.key === key));
-  themeIndex = i;
-  document.documentElement.setAttribute('data-dk-theme', THEMES[i].key);
-  $('dkTheme').textContent = THEMES[i].label + ' ▾';
-  $('dkTheme').setAttribute('aria-label', '切换桌面主题，当前：' + THEMES[i].label);
-  if (save) {
-    try { localStorage.setItem(THEME_KEY, THEMES[i].key); } catch (e) { /* 隐私模式忽略 */ }
+const RECOMMEND = [
+  X('知乎', 'https://www.zhihu.com', 'zhihu.com', '知'),
+  X('哔哩哔哩', 'https://www.bilibili.com', 'bilibili.com', '📺'),
+  X('GitHub', 'https://github.com', 'github.com', '🐙'),
+  X('MDN', 'https://developer.mozilla.org/zh-CN/', 'developer.mozilla.org', '📘'),
+  X('DeepSeek', 'https://chat.deepseek.com', 'chat.deepseek.com', '🐳'),
+  X('豆包', 'https://www.doubao.com/chat/', 'doubao.com', '🫘'),
+  X('豆瓣', 'https://www.douban.com', 'douban.com', '豆'),
+  X('V2EX', 'https://www.v2ex.com', 'v2ex.com', 'V'),
+];
+
+/* ---------- 图标：外站真实 favicon 优先，失败回退本地彩色徽章 ---------- */
+function makeIcon(item, cls) {
+  const el = document.createElement('span');
+  el.className = cls || 'dk-ic';
+  el.style.setProperty('--i1', item.c1 || '#8b7be0');
+  el.style.setProperty('--i2', item.c2 || '#5b4ea8');
+  el.textContent = item.e || '•';
+  if (item.domain) {
+    const img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.referrerPolicy = 'no-referrer';
+    img.src = proxyUrl('https://favicon.im/' + item.domain);
+    img.addEventListener('error', () => img.remove(), { once: true });
+    el.textContent = '';
+    el.appendChild(img);
+    el.title = item.n;
+  }
+  return el;
+}
+
+function toast(msg) {
+  const t = $('dkToast');
+  t.textContent = msg;
+  t.classList.add('dk-show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove('dk-show'), 1600);
+}
+
+function remember(item) {
+  const list = LS.get('dk_recent_v2', []);
+  const next = [item, ...list.filter((x) => x.u !== item.u)].slice(0, 8);
+  LS.set('dk_recent_v2', next);
+  renderDock();
+}
+
+function openItem(item, ev) {
+  remember(item);
+  if (item.ext) {
+    if (ev) ev.preventDefault();
+    window.open(item.u, '_blank', 'noopener');
   }
 }
-(function initTheme() {
-  let saved = '';
-  try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) { /* 忽略 */ }
-  applyTheme(saved || 'warm', false);
-  $('dkTheme').addEventListener('click', () => {
-    applyTheme(THEMES[(themeIndex + 1) % THEMES.length].key, true);
-    tap($('dkTheme'));
-  });
-})();
 
-/* ---------- 状态栏时钟 ---------- */
-(function initClock() {
-  const el = $('dkClock');
-  const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
-  const tick = () => {
-    const d = new Date();
-    const hh = String(d.getHours()).padStart(2, '0');
-    const mm = String(d.getMinutes()).padStart(2, '0');
-    el.textContent = `${hh}:${mm} · ${d.getMonth() + 1}/${d.getDate()} 周${WEEK[d.getDay()]}`;
-    el.title = d.toLocaleDateString('zh-CN');
-  };
-  tick();
-  setInterval(tick, 30000);
-})();
-
-/* ---------- 每日一句 ---------- */
-(function initQuote() {
-  const q = $('dkQuote');
-  if (q) q.textContent = QUOTES[Math.floor(Date.now() / 86400000) % QUOTES.length];
-})();
-
-/* ---------- 点击反馈 ---------- */
-function tap(el) {
-  if (!el) return;
-  el.classList.add('dk-tap');
-  setTimeout(() => el.classList.remove('dk-tap'), 170);
+function appLink(item) {
+  const a = document.createElement('a');
+  a.className = 'dk-app';
+  a.href = item.u;
+  if (item.ext) { a.target = '_blank'; a.rel = 'noopener'; }
+  a.appendChild(makeIcon(item));
+  const n = document.createElement('span');
+  n.className = 'dk-app-name';
+  n.textContent = item.n;
+  a.appendChild(n);
+  const s = document.createElement('span');
+  s.className = 'dk-app-ext';
+  s.textContent = item.ext ? '外链 ↗' : '站内';
+  a.appendChild(s);
+  a.addEventListener('click', (ev) => openItem(item, ev));
+  return a;
 }
-document.addEventListener('click', (e) => {
-  const t = e.target.closest('.dk-icon, .dk-item, .dk-dock a');
-  if (t) tap(t);
-});
 
-/* ---------- 文件夹子屏 ---------- */
-const view = $('dkFolderView');
-let openKey = '';
+function dockIcon(item) {
+  const a = document.createElement('a');
+  a.className = 'dk-dock-ic';
+  a.href = item.u;
+  a.title = item.n;
+  if (item.ext) { a.target = '_blank'; a.rel = 'noopener'; }
+  a.style.setProperty('--i1', item.c1 || '#8b7be0');
+  a.style.setProperty('--i2', item.c2 || '#5b4ea8');
+  a.textContent = item.e || '•';
+  if (item.domain) {
+    const img = document.createElement('img');
+    img.alt = item.n;
+    img.loading = 'lazy';
+    img.src = proxyUrl('https://favicon.im/' + item.domain);
+    img.addEventListener('error', () => img.remove(), { once: true });
+    a.textContent = '';
+    a.appendChild(img);
+  }
+  a.addEventListener('click', (ev) => openItem(item, ev));
+  return a;
+}
 
-function buildFolder(key) {
-  const g = groupByKey[key];
+/* ---------- 文件夹网格 / 抽屉 ---------- */
+function allFolders() {
+  const custom = LS.get('dk_custom_v2', []);
+  const list = FOLDERS.slice();
+  if (custom.length) list.push({ id: 'custom', name: '我的添加', tint: ['#6fa9a0', '#2e6b62'], items: custom });
+  return list;
+}
+
+function renderFolders() {
   const grid = $('dkFolderGrid');
   grid.textContent = '';
-  if (!g) return;
-  $('dkFolderTitle').textContent = `${g.title}`;
-  $('dkFolderCount').textContent = `${g.items.length} 项`;
-  g.items.forEach((it) => {
+  for (const f of allFolders()) {
+    const wrap = document.createElement('div');
+    wrap.className = 'dk-folder';
+    const box = document.createElement('button');
+    box.className = 'dk-folder-box';
+    box.type = 'button';
+    box.setAttribute('aria-label', f.name + '，' + f.items.length + ' 个入口');
+    for (const item of f.items.slice(0, 4)) box.appendChild(makeIcon(item));
+    box.addEventListener('click', () => openDrawer(f));
+    const name = document.createElement('span');
+    name.className = 'dk-folder-name';
+    name.textContent = f.name;
+    wrap.appendChild(box);
+    wrap.appendChild(name);
+    grid.appendChild(wrap);
+  }
+  // 添加图标
+  const wrap = document.createElement('div');
+  wrap.className = 'dk-folder dk-folder-add';
+  const box = document.createElement('button');
+  box.className = 'dk-folder-box';
+  box.type = 'button';
+  box.setAttribute('aria-label', '添加自定义图标');
+  const plus = document.createElement('span');
+  plus.className = 'dk-ic';
+  plus.style.gridColumn = '1 / -1';
+  plus.style.gridRow = '1 / -1';
+  plus.textContent = '+';
+  box.appendChild(plus);
+  box.addEventListener('click', () => { $('dkModalMask').hidden = false; $('dkModal').hidden = false; });
+  const name = document.createElement('span');
+  name.className = 'dk-folder-name';
+  name.textContent = '添加图标';
+  wrap.appendChild(box);
+  wrap.appendChild(name);
+  grid.appendChild(wrap);
+}
+
+function openDrawer(f) {
+  $('dkDrawerTitle').textContent = f.name + ' · ' + f.items.length + ' 个入口';
+  const g = $('dkDrawerGrid');
+  g.textContent = '';
+  for (const item of f.items) g.appendChild(appLink(item));
+  $('dkMask').hidden = false;
+  $('dkDrawer').hidden = false;
+}
+function closeDrawer() { $('dkMask').hidden = true; $('dkDrawer').hidden = true; }
+
+function renderDock() {
+  const recent = $('dkRecent');
+  recent.textContent = '';
+  const list = LS.get('dk_recent_v2', []);
+  if (!list.length) {
+    const s = document.createElement('span');
+    s.className = 'dk-dock-empty';
+    s.textContent = '点几个图标试试';
+    recent.appendChild(s);
+  } else for (const item of list.slice(0, 6)) recent.appendChild(dockIcon(item));
+  const rec = $('dkRecommend');
+  rec.textContent = '';
+  for (const item of RECOMMEND) rec.appendChild(dockIcon(item));
+}
+
+/* ---------- 真实数据：热搜 ---------- */
+const HOT_LABEL = { weibo: '微博热搜', zhihu: '知乎热榜', douyin: '抖音热榜', baidu: '百度热搜', bilibili: 'B站热门', toutiao: '今日头条' };
+
+async function getJson(url) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000); // 上游慢时降级，不无限等待
+  try {
+    const r = await fetch(proxyUrl(url), { cache: 'no-store', signal: ctrl.signal });
+    if (!r.ok) throw new Error('proxy ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+
+function fmtUpdate(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const b = new Date(d.getTime() + 8 * 3600000); // 接口 update_time 为 UTC，转北京时间展示
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(b.getUTCMonth() + 1)}-${p(b.getUTCDate())} ${p(b.getUTCHours())}:${p(b.getUTCMinutes())}`;
+}
+
+function renderHot(data, label, cached) {
+  const list = (data && Array.isArray(data.list)) ? data.list.slice(0, 8) : [];
+  const ol = $('dkHotList');
+  ol.textContent = '';
+  if (!list.length) throw new Error('empty hot list');
+  list.forEach((it, i) => {
+    const li = document.createElement('li');
+    const num = document.createElement('span');
+    num.className = 'dk-hot-num';
+    num.textContent = String(it.index || i + 1);
     const a = document.createElement('a');
-    a.className = 'dk-item';
-    a.href = it.href;
-    a.dataset.name = it.name;
-    a.dataset.kw = it.kw;
-    if (it.ext) { a.target = '_blank'; a.rel = 'noopener'; }
-    const ico = document.createElement('span');
-    ico.className = 'dk-ico';
-    ico.setAttribute('aria-hidden', 'true');
-    ico.textContent = it.icon;
-    const lab = document.createElement('span');
-    lab.className = 'dk-label';
-    lab.textContent = it.name;
-    a.append(ico, lab);
-    grid.appendChild(a);
+    a.href = it.url || '#';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = it.title || '';
+    a.title = it.hot_value ? `${it.title} · 热度 ${it.hot_value}` : it.title;
+    a.addEventListener('click', () => remember({ n: it.title, u: it.url, e: '🔥', ext: true }));
+    li.appendChild(num);
+    li.appendChild(a);
+    const info = (it.extra && Array.isArray(it.extra.info)) ? it.extra.info.join(' ') : '';
+    const realTag = ['新', '沸', '爆', '热'].find((t) => info.includes(t));
+    const tag = document.createElement('span');
+    tag.className = 'dk-hot-tag' + (realTag === '新' ? ' dk-tag-blue' : '');
+    tag.textContent = realTag || (i < 3 ? '热' : '');
+    if (tag.textContent) li.appendChild(tag);
+    ol.appendChild(li);
+  });
+  const t = data.update_time ? fmtUpdate(data.update_time) : '';
+  $('dkHotTime').textContent = cached ? `缓存数据 ${t}` : `更新时间：${t || '接口未提供'}`;
+  $('dkHotSource').textContent = label;
+}
+
+async function loadHot() {
+  const platform = LS.get('dk_hot_platform_v2', 'weibo');
+  $('dkHotPlatform').value = platform;
+  $('dkHotTime').textContent = '更新时间：获取中';
+  $('dkHotList').innerHTML = '<li class="dk-hot-wait">正在获取真实热榜…</li>';
+  try {
+    const data = await getJson('https://uapis.cn/api/v1/misc/hotboard?type=' + encodeURIComponent(platform));
+    LS.set('dk_hot_cache_v2', { ts: Date.now(), platform, data });
+    renderHot(data, HOT_LABEL[platform] || platform, false);
+  } catch {
+    const cache = LS.get('dk_hot_cache_v2', null);
+    if (cache && cache.data && cache.platform === platform) {
+      try { renderHot(cache.data, (HOT_LABEL[platform] || platform) + '（离线缓存）', true); }
+      catch { showHotFail(); }
+    } else showHotFail();
+  }
+}
+function showHotFail() {
+  $('dkHotTime').textContent = '暂时无法获取';
+  $('dkHotList').innerHTML = '<li class="dk-hot-wait">暂时无法获取实时热搜，稍后会自动重试</li>';
+  $('dkHotSource').textContent = '';
+}
+
+/* ---------- 真实数据：天气 ---------- */
+const WEATHER_EMOJI = [['晴', '☀️'], ['云', '☁️'], ['阴', '🌥️'], ['雨', '🌧️'], ['雪', '❄️'], ['雾', '🌫️'], ['雷', '⛈️'], ['风', '💨']];
+function weatherEmoji(w) {
+  for (const [k, e] of WEATHER_EMOJI) if (String(w || '').includes(k)) return e;
+  return '🌤️';
+}
+async function loadWeather() {
+  const city = LS.get('dk_city_v2', '北京');
+  $('dkCity').value = city;
+  try {
+    const d = await getJson('https://uapis.cn/api/v1/misc/weather?city=' + encodeURIComponent(city) + '&extended=true&forecast=true');
+    if (typeof d.temperature !== 'number') throw new Error('bad weather');
+    $('dkTemp').innerHTML = Math.round(d.temperature) + '<small>℃</small>';
+    $('dkWeatherIcon').textContent = weatherEmoji(d.weather);
+    $('dkAqi').textContent = (typeof d.aqi === 'number') ? `AQI ${d.aqi} · ${d.aqi_category || ''}` : 'AQI 暂无数据';
+    $('dkTempRange').textContent = `${d.weather || '—'} 最低${typeof d.temp_min === 'number' ? Math.round(d.temp_min) : '--'}° 最高${typeof d.temp_max === 'number' ? Math.round(d.temp_max) : '--'}°`;
+    const m = String(d.report_time || '').match(/\d{2}:\d{2}/);
+    $('dkWeatherTime').textContent = m ? m[0] : '';
+    $('dkMWeather').innerHTML = '';
+    const a = document.createElement('span'); a.textContent = `${weatherEmoji(d.weather)} ${d.city || city} ${Math.round(d.temperature)}℃`;
+    const b = document.createElement('span'); b.textContent = `${d.weather || ''} · AQI ${typeof d.aqi === 'number' ? d.aqi : '--'}`;
+    $('dkMWeather').appendChild(a); $('dkMWeather').appendChild(b);
+  } catch {
+    $('dkTemp').innerHTML = '--<small>℃</small>';
+    $('dkAqi').textContent = '暂时无法获取';
+    $('dkTempRange').textContent = '天气接口暂不可用';
+    $('dkWeatherTime').textContent = '';
+    $('dkMWeather').textContent = '天气暂时无法获取';
+  }
+}
+
+/* ---------- 时钟 / 日历 / 倒计时 / 木鱼 / 纪念日 ---------- */
+const p2 = (n) => String(n).padStart(2, '0');
+function dayOfYear(d) { return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000); }
+function weekOfYear(d) { return Math.ceil((dayOfYear(d) + new Date(d.getFullYear(), 0, 1).getDay()) / 7); }
+function lunarText(d) {
+  try {
+    // Intl 中国农历：day 只支持 numeric，'long' 会抛 RangeError，这里自己转中文日
+    const parts = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { month: 'long', day: 'numeric' }).formatToParts(d);
+    const m = parts.find((x) => x.type === 'month');
+    const n = Number(parts.find((x) => x.type === 'day')?.value || 0);
+    const CN = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+    const day = !n ? '' : n <= 10 ? '初' + (n === 10 ? '十' : CN[n]) : n < 20 ? '十' + CN[n - 10] : n === 20 ? '二十' : n < 30 ? '廿' + CN[n - 20] : '三十';
+    return `农历 ${m ? m.value : ''}${day}`;
+  } catch { return '农历'; }
+}
+function renderClock() {
+  const now = new Date();
+  $('dkClock').textContent = `${p2(now.getHours())}:${p2(now.getMinutes())}`;
+  const wd = new Intl.DateTimeFormat('zh-CN', { weekday: 'long' }).format(now);
+  $('dkDate').textContent = `${now.getMonth() + 1}月${now.getDate()}日 ${wd} ${lunarText(now)}`;
+  $('dkCalMonth').textContent = `${now.getFullYear()}年${now.getMonth() + 1}月`;
+  $('dkCalDay').textContent = now.getDate();
+  $('dkCalWeek').textContent = `第${dayOfYear(now)}天 第${weekOfYear(now)}周`;
+  $('dkCalLunar').textContent = lunarText(now);
+}
+function nextTarget(kind, now) {
+  const d = new Date(now);
+  const at = (y, m, day, h = 0) => new Date(y, m, day, h, 0, 0);
+  if (kind === 'offwork') { const t = at(d.getFullYear(), d.getMonth(), d.getDate(), 18); return t > now ? t : at(d.getFullYear(), d.getMonth(), d.getDate() + 1, 18); }
+  if (kind === 'weekend') { const diff = (6 - d.getDay() + 7) % 7 || 7; return at(d.getFullYear(), d.getMonth(), d.getDate() + diff); }
+  if (kind === 'payday') { const t = at(d.getFullYear(), d.getMonth(), 15); return t > now ? t : at(d.getFullYear(), d.getMonth() + 1, 15); }
+  if (kind === 'newyear') return at(d.getFullYear() + 1, 0, 1);
+  if (kind === 'gaokao') { const t = at(d.getFullYear(), 5, 7, 9); return t > now ? t : at(d.getFullYear() + 1, 5, 7, 9); }
+  return at(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+}
+const COUNT_LABEL = { offwork: '距离下班还有', weekend: '距离周末还有', payday: '距离发薪日还有', newyear: '距离元旦还有', gaokao: '距离高考还有' };
+function renderCount() {
+  const kind = LS.get('dk_count_v2', 'offwork');
+  $('dkCountTarget').value = kind;
+  $('dkCountLabel').textContent = COUNT_LABEL[kind] || '距离目标还有';
+  const now = new Date();
+  const diff = Math.max(0, nextTarget(kind, now) - now);
+  const totalH = Math.floor(diff / 3600000);
+  const mm = Math.floor(diff / 60000) % 60;
+  const ss = Math.floor(diff / 1000) % 60;
+  const hm = totalH > 99 ? `${Math.floor(totalH / 24)}天${p2(totalH % 24)} : ${p2(mm)} : ${p2(ss)}` : `${p2(totalH)} : ${p2(mm)} : ${p2(ss)}`;
+  $('dkCountDigits').textContent = hm;
+  const fri = (5 - now.getDay() + 7) % 7;
+  $('dkMiniFri').textContent = fri === 0 ? '今天' : fri + '天';
+  const pay = new Date(now.getFullYear(), now.getMonth(), 15) > now ? new Date(now.getFullYear(), now.getMonth(), 15) : new Date(now.getFullYear(), now.getMonth() + 1, 15);
+  $('dkMiniPay').textContent = Math.ceil((pay - now) / 86400000) + '天';
+  $('dkMiniDay').textContent = dayOfYear(now);
+}
+function renderFish() {
+  const n = LS.get('dk_fish_v2', 0);
+  $('dkFishCount').textContent = `已敲 ${n} 次`;
+}
+function renderSince() {
+  const start = LS.get('dk_since_v2', '1993-10-05');
+  $('dkSinceInput').value = start;
+  const s = new Date(start + 'T00:00:00');
+  const days = isNaN(s.getTime()) ? 0 : Math.max(0, Math.floor((new Date() - s) / 86400000));
+  $('dkSinceDays').innerHTML = days + '<small>天</small>';
+}
+
+/* ---------- 交互绑定 ---------- */
+function bind() {
+  $('dkWallBtn').addEventListener('click', () => {
+    const cur = Number(document.body.dataset.wall || 0);
+    const next = (cur + 1) % 4;
+    document.body.dataset.wall = String(next);
+    LS.set('dk_wall_v2', next);
+    toast('已切换壁纸 ' + (next + 1) + '/4');
+  });
+  $('dkSearchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = $('dkSearchInput').value.trim();
+    if (!q) return;
+    window.open('https://www.bing.com/search?q=' + encodeURIComponent(q), '_blank', 'noopener');
+    toast('已在 Bing 打开搜索');
+  });
+  $('dkAiRow').querySelector('[data-ai="ask"]').addEventListener('click', () => {
+    $('dkAiMask').hidden = false; $('dkAiModal').hidden = false;
+  });
+  $('dkAiClose').addEventListener('click', () => { $('dkAiMask').hidden = true; $('dkAiModal').hidden = true; });
+  $('dkAiMask').addEventListener('click', () => { $('dkAiMask').hidden = true; $('dkAiModal').hidden = true; });
+  $('dkHotPlatform').addEventListener('change', (e) => { LS.set('dk_hot_platform_v2', e.target.value); loadHot(); });
+  $('dkCity').addEventListener('change', (e) => { LS.set('dk_city_v2', e.target.value); loadWeather(); });
+  $('dkCountTarget').addEventListener('change', (e) => { LS.set('dk_count_v2', e.target.value); renderCount(); });
+  $('dkFishBtn').addEventListener('click', () => {
+    const n = LS.get('dk_fish_v2', 0) + 1;
+    LS.set('dk_fish_v2', n);
+    renderFish();
+    const b = $('dkFishBtn');
+    b.classList.add('dk-hit');
+    setTimeout(() => b.classList.remove('dk-hit'), 160);
+  });
+  $('dkSinceInput').addEventListener('change', (e) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) return;
+    LS.set('dk_since_v2', e.target.value);
+    renderSince();
+    toast('纪念日已保存');
+  });
+  $('dkBack').addEventListener('click', closeDrawer);
+  $('dkMask').addEventListener('click', closeDrawer);
+  $('dkDockHide').addEventListener('click', () => {
+    const d = document.querySelector('.dk-dock');
+    d.classList.toggle('dk-collapsed');
+    $('dkDockHide').textContent = d.classList.contains('dk-collapsed') ? '展开 ⌃' : '隐藏 ⌄';
+  });
+  $('dkCustomCancel').addEventListener('click', () => { $('dkModalMask').hidden = true; $('dkModal').hidden = true; });
+  $('dkModalMask').addEventListener('click', () => { $('dkModalMask').hidden = true; $('dkModal').hidden = true; });
+  $('dkCustomSave').addEventListener('click', () => {
+    const name = $('dkCustomName').value.trim().slice(0, 16);
+    const raw = $('dkCustomUrl').value.trim();
+    let u;
+    try { u = new URL(raw); } catch { $('dkModalMsg').textContent = '网址格式不正确'; return; }
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') { $('dkModalMsg').textContent = '只支持 http/https'; return; }
+    if (!name) { $('dkModalMsg').textContent = '请填名称'; return; }
+    const list = LS.get('dk_custom_v2', []);
+    list.push({ n: name, u: u.href, domain: u.hostname, e: name.slice(0, 1), ext: true });
+    LS.set('dk_custom_v2', list);
+    renderFolders();
+    $('dkModalMask').hidden = true; $('dkModal').hidden = true;
+    $('dkCustomName').value = ''; $('dkCustomUrl').value = ''; $('dkModalMsg').textContent = '';
+    toast('已添加「' + name + '」');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    closeDrawer();
+    $('dkMask').hidden = true;
+    $('dkModalMask').hidden = true; $('dkModal').hidden = true;
+    $('dkAiMask').hidden = true; $('dkAiModal').hidden = true;
   });
 }
 
-function openFolder(key) {
-  if (!groupByKey[key]) return;
-  openKey = key;
-  buildFolder(key);
-  view.hidden = false;
-  $('dkScreen').setAttribute('aria-hidden', 'true');
-  applyFilter($('dkKw').value);
-  $('dkFolderGrid').scrollTop = 0;
-  $('dkBack').focus({ preventScroll: true });
+/* ---------- 启动 ---------- */
+function boot() {
+  document.body.dataset.wall = String(LS.get('dk_wall_v2', 0));
+  renderFolders();
+  renderDock();
+  renderClock();
+  renderCount();
+  renderFish();
+  renderSince();
+  bind();
+  loadHot();
+  loadWeather();
+  setInterval(renderCount, 1000);
+  setInterval(renderClock, 30000);
+  setInterval(() => { if ($('dkHotTime').textContent === '暂时无法获取') loadHot(); }, 120000);
 }
-function closeFolder() {
-  openKey = '';
-  view.hidden = true;
-  $('dkScreen').removeAttribute('aria-hidden');
-  applyFilter($('dkKw').value);
-}
-$('dkGrid').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-open]');
-  if (btn) { e.preventDefault(); openFolder(btn.dataset.open); }
-});
-$('dkBack').addEventListener('click', closeFolder);
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && openKey) { closeFolder(); $('dkKw').focus(); }
-});
 
-/* ---------- 搜索过滤 ---------- */
-function hay(el) {
-  return ((el.dataset.name || '') + ' ' + (el.dataset.kw || '') + ' ' + (el.textContent || '')).toLowerCase();
-}
-function applyFilter(raw) {
-  const k = String(raw || '').trim().toLowerCase();
-  let hits = 0;
-  const scan = (els) => {
-    els.forEach((el) => {
-      const ok = !k || hay(el).includes(k);
-      el.classList.toggle('dk-hidden', !ok);
-      el.classList.toggle('dk-hit', !!k && ok);
-      if (k && ok) hits++;
-    });
-  };
-  scan([...$('dkGrid').querySelectorAll('.dk-icon')]);
-  scan([...document.querySelectorAll('.dk-dock a')]);
-  if (openKey) scan([...$('dkFolderGrid').querySelectorAll('.dk-item')]);
-  const hint = $('dkSearchHint');
-  hint.textContent = k ? (hits ? `${hits} 个结果` : '无匹配') : '';
-  $('dkFolderCount').textContent = k
-    ? (groupByKey[openKey] ? `${hits} / ${groupByKey[openKey].items.length} 项` : '')
-    : (groupByKey[openKey] ? `${groupByKey[openKey].items.length} 项` : '');
-  return hits;
-}
-function firstHit() {
-  if (openKey) return $('dkFolderGrid').querySelector('.dk-item:not(.dk-hidden)');
-  return $('dkGrid').querySelector('.dk-icon:not(.dk-hidden)') ||
-    document.querySelector('.dk-dock a:not(.dk-hidden)');
-}
-function openTarget(el) {
-  if (!el) return;
-  if (el.dataset.open) { openFolder(el.dataset.open); return; }
-  const href = el.getAttribute('href');
-  if (!href) return;
-  if (el.target === '_blank') window.open(href, '_blank', 'noopener');
-  else window.location.href = href;
-}
-$('dkKw').addEventListener('input', () => applyFilter($('dkKw').value));
-$('dkKw').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    e.preventDefault();
-    if (!$('dkKw').value.trim()) return;
-    const el = firstHit();
-    if (el) { tap(el); openTarget(el); }
-  }
-});
-$('dkClear').addEventListener('click', () => {
-  $('dkKw').value = '';
-  applyFilter('');
-  $('dkKw').focus();
-});
-
-/* ---------- 随手打开 ---------- */
-$('dkRandom').addEventListener('click', () => {
-  const pool = [...(groupByKey.tools?.items || []), ...(groupByKey.games?.items || [])]
-    .filter((it) => !it.ext);
-  if (!pool.length) return;
-  const pick = pool[Math.floor(Math.random() * pool.length)];
-  $('dkSearchHint').textContent = '即将打开：' + pick.name;
-  tap($('dkRandom'));
-  window.location.href = pick.href;
-});
+boot();

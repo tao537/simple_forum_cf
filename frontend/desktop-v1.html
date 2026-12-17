@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-dk-theme="warm">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" href="data:,">
+<title>桌面模式 · 苦海</title>
+<meta name="description" content="苦海站点的手机桌面式导航实验页：工具箱、街机、速查模板、文章、论坛、公版书院与常用外链，一屏直达。纯静态、无外部依赖。" />
+<link rel="canonical" href="https://kuhai.de5.net/desktop-v1" />
+<link rel="stylesheet" href="/desktop-v1.css" />
+</head>
+<body>
+
+<main class="dk-page">
+
+  <h1 class="dk-h1">桌面模式 <span>· 苦海</span></h1>
+  <p class="dk-lead">一个实验性的导航壳：把站内工具、小游戏、速查表、模板、文章与常用外链，摆成手机桌面的图标。每个图标都指向真实可用的页面；不替换现有首页，可随时从导航返回。</p>
+
+  <!-- ============ 手机桌面壳 ============ -->
+  <section class="dk-phone" id="dkPhone" aria-label="手机桌面">
+
+    <!-- 状态栏 -->
+    <header class="dk-status">
+      <span class="dk-status-time" id="dkClock">--:--</span>
+      <span class="dk-status-site">⌬ 苦海 · 桌面</span>
+      <button type="button" class="dk-theme-btn" id="dkTheme" aria-label="切换桌面主题">暖白 ▾</button>
+    </header>
+
+    <!-- 搜索栏 -->
+    <div class="dk-search">
+      <span class="dk-search-ico" aria-hidden="true">🔍</span>
+      <input id="dkKw" type="search" placeholder="搜工具、游戏、模板、外链…" autocomplete="off" spellcheck="false" aria-label="搜索桌面图标" />
+      <button type="button" class="dk-search-clear" id="dkClear" aria-label="清空搜索">×</button>
+      <span class="dk-search-hint" id="dkSearchHint" aria-live="polite"></span>
+    </div>
+
+    <!-- 主屏 -->
+    <div class="dk-screen" id="dkScreen">
+      <div class="dk-grid" id="dkGrid">
+        <button type="button" class="dk-icon dk-folder" data-open="tools" data-name="工具箱" data-kw="工具 工具箱 tools 小工具">
+          <span class="dk-ico">🧰</span><span class="dk-label">工具箱</span><span class="dk-folder-dot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="dk-icon dk-folder" data-open="games" data-name="街机" data-kw="游戏 街机 games 小游戏 开源 2048 扫雷">
+          <span class="dk-ico">🎮</span><span class="dk-label">街机</span><span class="dk-folder-dot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="dk-icon dk-folder" data-open="ref" data-name="速查 / 模板" data-kw="速查 模板 cheatsheets templates 命令 参考">
+          <span class="dk-ico">🗂️</span><span class="dk-label">速查 / 模板</span><span class="dk-folder-dot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="dk-icon dk-folder" data-open="read" data-name="文章" data-kw="文章 阅读 articles 笔记 技术">
+          <span class="dk-ico">📖</span><span class="dk-label">文章</span><span class="dk-folder-dot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="dk-icon dk-folder" data-open="out" data-name="外链" data-kw="外链 站外 GitHub MDN Cloudflare 官网 开源">
+          <span class="dk-ico">🔗</span><span class="dk-label">外链</span><span class="dk-folder-dot" aria-hidden="true"></span>
+        </button>
+        <a class="dk-icon" href="/forum" data-name="论坛" data-kw="论坛 forum 发帖 讨论 社区"><span class="dk-ico">⌬</span><span class="dk-label">论坛</span></a>
+        <a class="dk-icon" href="/novel" data-name="公版书院" data-kw="书院 小说 novel 公版 阅读 维基文库"><span class="dk-ico">📚</span><span class="dk-label">公版书院</span></a>
+        <a class="dk-icon" href="/templates" data-name="模板广场" data-kw="模板 广场 templates 投稿 审核 复制"><span class="dk-ico">🗒️</span><span class="dk-label">模板广场</span></a>
+        <a class="dk-icon" href="/nav" data-name="苦海导航" data-kw="导航 nav 首页 索引 全部入口"><span class="dk-ico">🧭</span><span class="dk-label">苦海导航</span></a>
+      </div>
+
+      <!-- 小组件 -->
+      <div class="dk-widgets">
+        <div class="dk-widget dk-widget-random">
+          <b>🎲 随手打开</b>
+          <p>从工具和小游戏里随机挑一个</p>
+          <button type="button" id="dkRandom">随机打开一个</button>
+        </div>
+        <div class="dk-widget dk-widget-stat">
+          <b>📊 站点速览</b>
+          <ul id="dkStats">
+            <li><b>19</b> 工具</li><li><b>11</b> 游戏</li><li><b>4</b> 文章</li><li><b>3</b> 模板</li>
+          </ul>
+          <p>静态计数，不请求后端接口</p>
+        </div>
+        <div class="dk-widget dk-widget-quote">
+          <b>✍️ 每日一句</b>
+          <p id="dkQuote">苦海无涯，回头是岸。</p>
+          <span>本地文案，按日期轮换，不抓外站</span>
+        </div>
+      </div>
+
+      <p class="dk-pager" aria-hidden="true">● ○</p>
+    </div>
+
+    <!-- 文件夹覆盖层（内容由 desktop.js 从下方静态目录生成） -->
+    <div class="dk-folder-view" id="dkFolderView" hidden>
+      <div class="dk-folder-head">
+        <button type="button" class="dk-back" id="dkBack">← 主屏</button>
+        <b id="dkFolderTitle">文件夹</b>
+        <span class="dk-folder-count" id="dkFolderCount"></span>
+      </div>
+      <div class="dk-folder-grid" id="dkFolderGrid"></div>
+      <p class="dk-folder-tip">点图标直接打开 · 外链在新窗口</p>
+    </div>
+
+    <!-- Dock -->
+    <nav class="dk-dock" aria-label="常用入口">
+      <a href="/tools" data-name="工具" data-kw="工具 tools"><span>🧰</span><b>工具</b></a>
+      <a href="/games" data-name="游戏" data-kw="游戏 games 街机"><span>🎮</span><b>游戏</b></a>
+      <a href="/templates" data-name="模板 / 速查" data-kw="模板 速查 templates cheatsheets"><span>🗂️</span><b>模板/速查</b></a>
+      <a href="/forum" data-name="论坛" data-kw="论坛 forum"><span>⌬</span><b>论坛</b></a>
+    </nav>
+  </section>
+
+  <p class="dk-phone-note">🖥️ 宽屏下居中显示手机框；窄屏下自动铺满整屏。主题、搜索、文件夹只在本地运行，不上传任何数据。</p>
+
+  <!-- ============ 静态说明与全部入口（无 JS 也可直接使用） ============ -->
+  <section class="dk-dir" id="dkDir" aria-label="桌面全部入口">
+    <h2>桌面说明与全部入口</h2>
+    <p>本页是导航实验页，不替换现有首页。上方桌面里的图标与下方链接完全一致；即使脚本没有运行，也能从这里直接进入所有页面。桌面只收录站内工具、速查表、模板、文章、合规开源小游戏、论坛、公版小说与公开外链，不含资源封面、提取码或任何成人内容外链。壁纸由 CSS 渐变绘制，图标为 emoji，无外部字体、图片与 CDN。</p>
+
+    <div class="dk-dir-group" data-folder="tools" data-title="工具箱" data-icon="🧰">
+      <h3>🧰 工具箱</h3>
+      <ul>
+        <li><a href="/tools" data-icon="🧰" data-name="工具箱首页" data-kw="工具 tools 首页 合集">工具箱首页</a></li>
+        <li><a href="/tools/json" data-icon="{}" data-name="JSON 格式化" data-kw="json 格式化 校验 工具">JSON 格式化</a></li>
+        <li><a href="/tools/base64" data-icon="🔤" data-name="Base64 编解码" data-kw="base64 编码 解码 工具">Base64 编解码</a></li>
+        <li><a href="/tools/base-convert" data-icon="🔢" data-name="进制转换" data-kw="进制 二进制 十六进制 转换">进制转换</a></li>
+        <li><a href="/tools/case" data-icon="Aa" data-name="大小写转换" data-kw="大小写 驼峰 转换 文本">大小写转换</a></li>
+        <li><a href="/tools/color" data-icon="🎨" data-name="颜色工具" data-kw="颜色 色值 hex rgb 转换">颜色工具</a></li>
+        <li><a href="/tools/contrast" data-icon="◐" data-name="对比度检测" data-kw="对比度 无障碍 wcag 颜色">对比度检测</a></li>
+        <li><a href="/tools/gradient" data-icon="🌈" data-name="CSS 渐变" data-kw="渐变 css gradient 配色">CSS 渐变</a></li>
+        <li><a href="/tools/hash" data-icon="#️⃣" data-name="哈希计算" data-kw="hash 哈希 md5 sha 摘要">哈希计算</a></li>
+        <li><a href="/tools/html-entity" data-icon="&lt;&gt;" data-name="HTML 实体" data-kw="html 实体 转义 escape">HTML 实体</a></li>
+        <li><a href="/tools/markdown" data-icon="📝" data-name="Markdown 预览" data-kw="markdown md 预览 渲染">Markdown 预览</a></li>
+        <li><a href="/tools/password" data-icon="🔑" data-name="密码生成" data-kw="密码 随机 生成 强度">密码生成</a></li>
+        <li><a href="/tools/random" data-icon="🎲" data-name="随机数" data-kw="随机数 抽签 范围">随机数</a></li>
+        <li><a href="/tools/regex" data-icon=".*" data-name="正则测试" data-kw="正则 regex 匹配 测试">正则测试</a></li>
+        <li><a href="/tools/text-diff" data-icon="⇄" data-name="文本对比" data-kw="diff 文本 对比 差异">文本对比</a></li>
+        <li><a href="/tools/text" data-icon="📄" data-name="文本统计" data-kw="文本 字数 统计 行数">文本统计</a></li>
+        <li><a href="/tools/timestamp" data-icon="⏱️" data-name="时间戳" data-kw="时间戳 unix timestamp 日期">时间戳</a></li>
+        <li><a href="/tools/url-encode" data-icon="🌐" data-name="URL 编码" data-kw="url 编码 解码 encode">URL 编码</a></li>
+        <li><a href="/tools/url-params" data-icon="❓" data-name="URL 参数" data-kw="url 参数 query 解析">URL 参数</a></li>
+        <li><a href="/tools/uuid" data-icon="🆔" data-name="UUID 生成" data-kw="uuid guid 生成 随机">UUID 生成</a></li>
+      </ul>
+    </div>
+
+    <div class="dk-dir-group" data-folder="games" data-title="街机" data-icon="🎮">
+      <h3>🎮 街机（自托管开源游戏 + 站内原创小游戏）</h3>
+      <ul>
+        <li><a href="/games" data-icon="🎮" data-name="游戏门户" data-kw="游戏 games 门户 列表 合集">游戏门户</a></li>
+        <li><a href="/games/2048" data-icon="🔢" data-name="2048" data-kw="2048 数字 合成 开源 MIT">2048</a></li>
+        <li><a href="/games/snake" data-icon="🐍" data-name="贪吃蛇" data-kw="贪吃蛇 snake 开源 MIT canvas">贪吃蛇</a></li>
+        <li><a href="/games/breakout" data-icon="🧱" data-name="打砖块" data-kw="打砖块 breakout 开源 MIT">打砖块</a></li>
+        <li><a href="/games/minesweeper" data-icon="💣" data-name="扫雷" data-kw="扫雷 minesweeper 开源 MIT">扫雷</a></li>
+        <li><a href="/games/daily" data-icon="🎯" data-name="每日一题" data-kw="每日一题 24点 数字">每日一题</a></li>
+        <li><a href="/games/guess-number" data-icon="❓" data-name="猜数字" data-kw="猜数字 二分 小游戏">猜数字</a></li>
+        <li><a href="/games/memory" data-icon="🧠" data-name="记忆翻牌" data-kw="记忆 翻牌 配对 小游戏">记忆翻牌</a></li>
+        <li><a href="/games/poem" data-icon="📜" data-name="诗词填空" data-kw="诗词 填空 古诗 小游戏">诗词填空</a></li>
+        <li><a href="/games/random-picker" data-icon="🎲" data-name="随机抽选" data-kw="随机 抽选 抽签 决定">随机抽选</a></li>
+        <li><a href="/games/reaction" data-icon="⚡" data-name="反应测试" data-kw="反应 速度 测试 小游戏">反应测试</a></li>
+        <li><a href="/games/typing-test" data-icon="⌨️" data-name="打字测试" data-kw="打字 速度 测试 wpm">打字测试</a></li>
+      </ul>
+    </div>
+
+    <div class="dk-dir-group" data-folder="ref" data-title="速查 / 模板" data-icon="🗂️">
+      <h3>🗂️ 速查 / 模板</h3>
+      <ul>
+        <li><a href="/cheatsheets/linux" data-icon="🐧" data-name="Linux 命令速查" data-kw="linux 命令 速查 shell">Linux 命令速查</a></li>
+        <li><a href="/cheatsheets/git" data-icon="🌿" data-name="Git 速查" data-kw="git 速查 命令 版本控制">Git 速查</a></li>
+        <li><a href="/cheatsheets/regex" data-icon=".*" data-name="正则速查" data-kw="正则 速查 regex 语法">正则速查</a></li>
+        <li><a href="/cheatsheets/http" data-icon="🌐" data-name="HTTP 状态码" data-kw="http 状态码 速查 响应">HTTP 状态码</a></li>
+        <li><a href="/cheatsheets/cron" data-icon="⏰" data-name="Cron 表达式" data-kw="cron 定时 表达式 速查">Cron 表达式</a></li>
+        <li><a href="/cheatsheets/markdown" data-icon="📝" data-name="Markdown 速查" data-kw="markdown 速查 语法 md">Markdown 速查</a></li>
+        <li><a href="/templates" data-icon="🗒️" data-name="模板广场" data-kw="模板 广场 投稿 审核 社区">模板广场</a></li>
+        <li><a href="/templates/study-plan" data-icon="📅" data-name="学习计划模板" data-kw="学习计划 模板 可复制">学习计划模板</a></li>
+        <li><a href="/templates/club-plan" data-icon="🏫" data-name="社团计划模板" data-kw="社团 计划 模板 可复制">社团计划模板</a></li>
+        <li><a href="/templates/mistake-book" data-icon="📕" data-name="错题本模板" data-kw="错题本 模板 可复制">错题本模板</a></li>
+      </ul>
+    </div>
+
+    <div class="dk-dir-group" data-folder="read" data-title="文章" data-icon="📖">
+      <h3>📖 文章</h3>
+      <ul>
+        <li><a href="/articles/building-a-static-tool-site" data-icon="🛠️" data-name="建一个静态工具站" data-kw="文章 静态 工具站 建站">建一个静态工具站</a></li>
+        <li><a href="/articles/cloudflare-pages-workers-notes" data-icon="☁️" data-name="Cloudflare Pages / Workers 笔记" data-kw="文章 cloudflare pages workers 笔记">Cloudflare Pages / Workers 笔记</a></li>
+        <li><a href="/articles/static-tools-advantages" data-icon="⚡" data-name="静态工具的优势" data-kw="文章 静态 工具 优势 性能">静态工具的优势</a></li>
+        <li><a href="/articles/why-split-tools" data-icon="🧩" data-name="为什么拆分工具页" data-kw="文章 拆分 工具页 seo 结构">为什么拆分工具页</a></li>
+      </ul>
+    </div>
+
+    <div class="dk-dir-group" data-folder="out" data-title="外链" data-icon="🔗">
+      <h3>🔗 外链（新窗口打开，均为官网或开源站）</h3>
+      <ul>
+        <li><a href="https://github.com" target="_blank" rel="noopener" data-icon="🐙" data-name="GitHub" data-kw="外链 github 代码 开源">GitHub ↗</a></li>
+        <li><a href="https://developer.mozilla.org/zh-CN/" target="_blank" rel="noopener" data-icon="📘" data-name="MDN" data-kw="外链 mdn 文档 web 标准">MDN ↗</a></li>
+        <li><a href="https://dash.cloudflare.com" target="_blank" rel="noopener" data-icon="☁️" data-name="Cloudflare" data-kw="外链 cloudflare 控制台 workers pages">Cloudflare ↗</a></li>
+        <li><a href="https://regex101.com" target="_blank" rel="noopener" data-icon=".*" data-name="regex101" data-kw="外链 regex101 正则 调试">regex101 ↗</a></li>
+        <li><a href="https://caniuse.com" target="_blank" rel="noopener" data-icon="📐" data-name="Can I use" data-kw="外链 caniuse 兼容性 浏览器">Can I use ↗</a></li>
+        <li><a href="https://stackoverflow.com" target="_blank" rel="noopener" data-icon="💬" data-name="Stack Overflow" data-kw="外链 stackoverflow 问答 报错">Stack Overflow ↗</a></li>
+      </ul>
+    </div>
+
+    <p class="dk-dir-foot">返回 <a href="/">现有首页</a> · <a href="/nav">苦海导航</a> · <a href="/games">游戏门户</a> · <a href="/templates">模板广场</a></p>
+  </section>
+
+  <noscript><p class="dk-noscript">脚本未运行：上方桌面图标中的文件夹需要脚本展开，请直接使用「桌面说明与全部入口」里的链接，效果相同。</p></noscript>
+</main>
+
+<script type="module" src="/desktop-v1.js"></script>
+</body>
+</html>
