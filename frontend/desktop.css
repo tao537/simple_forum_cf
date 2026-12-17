@@ -78,6 +78,13 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 .dk-music-pill[aria-pressed="true"] .dk-music-note { animation: dkNotePulse 1.6s ease-in-out infinite; }
 @keyframes dkNotePulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.22); } }
 @media (prefers-reduced-motion: reduce) { .dk-music-pill[aria-pressed="true"] .dk-music-note { animation: none; } }
+/* 版本切换：简约版 → 复杂版（与动态壁纸、轻音乐同列） */
+.dk-switch-pill {
+  justify-content: center; text-decoration: none; font-weight: 700;
+  background: rgba(255,255,255,.82); border-color: rgba(90,120,210,.35); color: #3f5bb0;
+}
+.dk-switch-pill:hover { background: #fff; color: #2f4aa0; text-decoration: none; box-shadow: 0 8px 20px rgba(72,90,160,.2); }
+.dk-switch-pill:active { transform: scale(.96); }
 
 .dk-clockbox { position: absolute; top: 62px; left: 40px; z-index: 3; color: #3b3358; text-shadow: 0 2px 12px rgba(255, 255, 255, .75); }
 .dk-clock { font-size: 62px; font-weight: 700; line-height: 1; letter-spacing: 1px; font-variant-numeric: tabular-nums; }

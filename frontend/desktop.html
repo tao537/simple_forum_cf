@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>苦海桌面 · 你的个人起始页</title>
-<meta name="description" content="苦海桌面：浅色柔和的个人起始页。实时热搜、城市天气、倒计时、日历、电子木鱼、纪念日，以及 AI 工具、苦海音乐、公版书库、街机游戏、工具箱、速查模板等合规入口，一屏直达。">
-<link rel="canonical" href="https://kuhai.de5.net/">
+<title>苦海桌面 · 简约版</title>
+<meta name="description" content="苦海桌面（简约版）：浅色柔和的个人起始页。实时热搜、城市天气、倒计时、日历、电子木鱼、纪念日，以及 AI 工具、苦海音乐、公版书库、街机游戏、工具箱、速查模板等合规入口，一屏直达。">
+<link rel="canonical" href="https://kuhai.de5.net/desktop">
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#e9e4f7">
 <link rel="manifest" href="/manifest-desktop.webmanifest">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="苦海桌面">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="/desktop.css">
+<link rel="stylesheet" href="/desktop.css?v=20261217">
 </head>
 <body data-wall="0" data-live="1">
 
@@ -95,6 +95,7 @@
     <div class="dk-topright-col">
       <button class="dk-pill dk-live" id="dkLiveBtn" type="button" title="关闭动态壁纸（回到静态柔光）" aria-pressed="true"><span class="dk-live-dot"></span><span class="dk-live-text">动态 · 开</span></button>
       <button class="dk-pill dk-music-pill" id="dkMusicPill" type="button" title="播放轻音乐（本机合成，无网络请求）" aria-pressed="false"><span class="dk-music-note" aria-hidden="true">♫</span><span class="dk-music-text">轻音乐 · 关</span></button>
+      <a class="dk-pill dk-switch-pill" href="/" title="切换到复杂版（苦海工作台）">◈ 复杂版</a>
     </div>
     <button class="dk-pill" id="dkWallBtn" type="button" title="切换浅色壁纸">⟳ 换个背景</button>
   </div>
@@ -239,8 +240,8 @@
   </section>
 
   <footer class="dk-footer">
-    <span>苦海桌面 · 数据来自公开接口，失败时自动降级</span>
-    <span><a href="/workbench">工作台</a> · <a href="/portal">经典首页</a> · <a href="/nav">站点导航</a> · <a href="/desktop-v1">旧版桌面</a> · <button class="dk-inst-foot" id="dkFootInstall" type="button">⬇ 安装到本机</button></span>
+    <span>苦海桌面（简约版）· 数据来自公开接口，失败时自动降级</span>
+    <span><a href="/">复杂版</a> · <a href="/portal">经典首页</a> · <a href="/nav">站点导航</a> · <a href="/desktop-v1">旧版桌面</a> · <button class="dk-inst-foot" id="dkFootInstall" type="button">⬇ 安装到本机</button></span>
   </footer>
 
   <!-- 底部 Dock：紧随内容，不再与上方拉开大空隙 -->
@@ -324,6 +325,6 @@
   </div>
 </noscript>
 
-<script type="module" src="/desktop.js"></script>
+<script type="module" src="/desktop.js?v=20261217"></script>
 </body>
 </html>

@@ -2,328 +2,219 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>苦海 · 个人起始页</title>
-<meta name="description" content="苦海桌面：浅色柔和的个人起始页。实时热搜、城市天气、倒计时、日历、电子木鱼、纪念日，以及 AI 工具、苦海音乐、公版书库、街机游戏、工具箱、速查模板等合规入口，一屏直达。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>苦海工作台 · 复杂版</title>
+<meta name="description" content="苦海工作台（复杂版）：星空壁纸下的个人起始页，实时天气、全网热搜、NBA 比分、待办事项、实时翻译、备忘录、习惯打卡与常用网站一屏直达。">
 <link rel="canonical" href="https://kuhai.de5.net/">
-<link rel="icon" href="data:,">
-<meta name="theme-color" content="#e9e4f7">
-<link rel="manifest" href="/manifest-desktop.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="苦海桌面">
-<link rel="apple-touch-icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="/desktop.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23161a4a'/%3E%3Ctext x='50' y='72' font-size='54' text-anchor='middle' fill='%23c9d4ff' font-family='serif'%3E%E6%B5%B7%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/workbench.css?v=20261217">
 </head>
-<body data-wall="0" data-live="1">
-
-<!-- 壁纸：纯 CSS 渐变 + 柔光波纹，无任何外链图片 -->
-<div class="dk-wall" aria-hidden="true">
-  <span class="dk-wave dk-wave-a"></span>
-  <span class="dk-wave dk-wave-b"></span>
-  <span class="dk-wave dk-wave-c"></span>
-  <span class="dk-glow dk-glow-a"></span>
-  <span class="dk-glow dk-glow-b"></span>
-</div>
-
-
-<!-- macOS 风格菜单栏：固定在屏幕顶端，磨砂半透明 -->
-<header class="dk-menubar" aria-label="桌面菜单栏">
-  <div class="dk-menu-left">
-    <button class="dk-status dk-apple" id="dkAppleBtn" type="button" title="关于这台桌面" aria-label="关于这台桌面">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-        <path d="M16.2 12.8c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.3-.1-2.6.8-3.3.8-.7 0-1.8-.8-2.9-.8-1.5 0-2.9.9-3.6 2.2-1.6 2.7-.4 6.7 1.1 8.9.8 1.1 1.6 2.3 2.8 2.2 1.1 0 1.5-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.1 2.7-2.2.8-1.2 1.2-2.4 1.2-2.5 0 0-2.3-.9-2.5-3.6z"/>
-        <path d="M14 5.9c.6-.7 1-1.7.9-2.7-.9 0-2 .6-2.6 1.3-.6.7-1.1 1.7-.9 2.7 1 0 2-.5 2.6-1.3z"/>
-      </svg>
-    </button>
-    <span class="dk-app-name">苦海桌面</span>
-    <nav class="dk-menus" aria-label="应用菜单">
-      <button class="dk-menu-item" data-menu="file" type="button">文件</button>
-      <button class="dk-menu-item" data-menu="edit" type="button">编辑</button>
-      <button class="dk-menu-item" data-menu="view" type="button">显示</button>
-      <button class="dk-menu-item" data-menu="go" type="button">前往</button>
-      <button class="dk-menu-item" data-menu="window" type="button">窗口</button>
-      <button class="dk-menu-item" data-menu="help" type="button">帮助</button>
-    </nav>
-  </div>
-  <div class="dk-menu-right">
-    <button class="dk-status dk-music-status" id="dkMusicBtn" type="button" title="播放轻音乐" aria-label="播放轻音乐" aria-pressed="false">
-      <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M15.5 2.2v9.3a3 3 0 1 1-1.6-2.65V5.1l-6.2 1.4v7.1a3 3 0 1 1-1.6-2.65V5.25z"/></svg>
-    </button>
-    <button class="dk-status dk-inst-status" id="dkInstallBtn" type="button" title="安装到本机" aria-label="安装到本机" aria-pressed="false">
-      <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5v9"/><path d="M6.5 8.5 10 12l3.5-3.5"/><path d="M3.5 14.5v2h13v-2"/></svg>
-    </button>
-    <span class="dk-status dk-wifi" title="已连接" aria-hidden="true">
-      <svg viewBox="0 0 20 16" width="15" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1.5 5.2a13 13 0 0 1 17 0"/><path d="M4.3 8.4a9 9 0 0 1 11.4 0"/><path d="M7.1 11.4a5 5 0 0 1 5.8 0"/><circle cx="10" cy="14" r="1.1" fill="currentColor" stroke="none"/></svg>
-    </span>
-    <button class="dk-status" id="dkControlBtn" type="button" title="控制中心" aria-label="控制中心" aria-expanded="false">
-      <svg viewBox="0 0 20 16" width="15" height="12" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="7" height="12" rx="3.5" opacity=".55"/><rect x="12" y="2" width="7" height="12" rx="3.5" opacity=".55"/><rect x="8.2" y="2.8" width="3.6" height="3.6" rx="1.8"/><rect x="8.2" y="9.6" width="3.6" height="3.6" rx="1.8"/></svg>
-    </button>
-    <span class="dk-menu-date" id="dkMenuDate">--</span>
-    <span class="dk-menu-clock" id="dkMenuClock">--:--</span>
-  </div>
-</header>
-
-<!-- 菜单栏下拉 -->
-<div class="dk-pop dk-menu-pop" id="dkMenuPop" hidden role="menu" aria-label="下拉菜单"></div>
-
-<!-- 控制中心 -->
-<section class="dk-pop dk-control" id="dkControl" hidden aria-label="控制中心">
-  <div class="dk-ctl-hd"><strong>控制中心</strong><button class="dk-ctl-x" id="dkControlClose" type="button" aria-label="关闭控制中心">✕</button></div>
-  <div class="dk-ctl-card">
-    <div class="dk-ctl-row">
-      <button class="dk-ctl-toggle" id="dkControlMusic" type="button" aria-pressed="false"><span>♫</span></button>
-      <div class="dk-ctl-info"><b>轻音乐</b><small>环境舒缓 · 本机合成</small></div>
-    </div>
-    <label class="dk-ctl-vol">音量 <input id="dkMusicVol" type="range" min="0" max="100" value="35" aria-label="轻音乐音量"></label>
-  </div>
-  <div class="dk-ctl-card">
-    <div class="dk-ctl-row"><span class="dk-ctl-ico">◉</span><div class="dk-ctl-info"><b>动态壁纸</b><small>柔光缓慢流动</small></div><button class="dk-ctl-switch" id="dkControlLive" type="button" aria-pressed="true">开</button></div>
-    <div class="dk-ctl-row"><span class="dk-ctl-ico">🎨</span><div class="dk-ctl-info"><b>桌面外观</b><small>4 套浅色渐变</small></div><button class="dk-ctl-switch" id="dkControlWall" type="button">切换</button></div>
-  </div>
-  <div class="dk-ctl-card dk-inst-ctl">
-    <div class="dk-ctl-row"><span class="dk-ctl-ico">⬇</span><div class="dk-ctl-info"><b>安装到本机</b><small id="dkInstCtlHint">独立窗口 · 离线可用</small></div><button class="dk-ctl-switch" id="dkControlInstall" type="button">安装</button></div>
-  </div>
-  <div class="dk-ctl-foot">⌘ 苦海桌面 · 数据来自公开接口</div>
-</section>
-
-<main class="dk-stage">
-
-  <!-- 右上胶囊 -->
-  <div class="dk-topright">
-    <a class="dk-pill" href="/forum" target="_blank" rel="noopener" title="到苦海论坛反馈问题" aria-label="反馈问题">✎ <span class="dk-fb-text">反馈问题</span></a>
-    <div class="dk-topright-col">
-      <button class="dk-pill dk-live" id="dkLiveBtn" type="button" title="关闭动态壁纸（回到静态柔光）" aria-pressed="true"><span class="dk-live-dot"></span><span class="dk-live-text">动态 · 开</span></button>
-      <button class="dk-pill dk-music-pill" id="dkMusicPill" type="button" title="播放轻音乐（本机合成，无网络请求）" aria-pressed="false"><span class="dk-music-note" aria-hidden="true">♫</span><span class="dk-music-text">轻音乐 · 关</span></button>
-    </div>
-    <button class="dk-pill" id="dkWallBtn" type="button" title="切换浅色壁纸">⟳ 换个背景</button>
-  </div>
-
-  <!-- 左上大时钟 -->
-  <header class="dk-clockbox">
-    <div class="dk-clock" id="dkClock">--:--</div>
-    <div class="dk-date" id="dkDate">加载中…</div>
-  </header>
-
-  <!-- 中上搜索卡 + AI 胶囊 -->
-  <section class="dk-searchcard" aria-label="搜索与 AI 快捷入口">
-    <form class="dk-searchrow" id="dkSearchForm" role="search">
-      <span class="dk-search-ico" aria-hidden="true">🔍</span>
-      <input id="dkSearchInput" class="dk-searchinput" type="search" placeholder="搜你想搜 看你想看" autocomplete="off" aria-label="搜索">
-      <button class="dk-searchgo" type="submit" aria-label="搜索">搜索</button>
-    </form>
-    <div class="dk-airow" id="dkAiRow">
-      <button class="dk-ai dk-ai-ask" data-ai="ask" type="button"><span class="dk-ai-dot">✦</span>问AI</button>
-      <a class="dk-ai" href="https://www.doubao.com/chat/" target="_blank" rel="noopener" data-name="豆包"><span class="dk-ai-dot">🫘</span>豆包</a>
-      <a class="dk-ai" href="https://yuanbao.tencent.com" target="_blank" rel="noopener" data-name="元宝"><span class="dk-ai-dot">💠</span>元宝</a>
-      <a class="dk-ai" href="https://chat.qwen.ai" target="_blank" rel="noopener" data-name="通义千问"><span class="dk-ai-dot">🌀</span>通义千问</a>
-      <a class="dk-ai" href="https://chat.deepseek.com" target="_blank" rel="noopener" data-name="DeepSeek"><span class="dk-ai-dot">🐳</span>DeepSeek</a>
-    </div>
-  </section>
-
-  <div class="dk-mweather" id="dkMWeather">天气获取中…</div>
-
-  <!-- 第一行 6 张小组件 -->
-  <section class="dk-widgets" aria-label="小组件">
-
-    <!-- 1 天气 -->
-    <article class="dk-card dk-w-weather">
-      <div class="dk-w-head">
-        <select id="dkCity" class="dk-city" aria-label="切换城市">
-          <option value="北京">北京</option><option value="上海">上海</option>
-          <option value="广州">广州</option><option value="深圳">深圳</option>
-          <option value="成都">成都</option><option value="杭州">杭州</option>
-          <option value="武汉">武汉</option><option value="西安">西安</option>
-        </select>
-        <span class="dk-w-emoji" id="dkWeatherIcon" aria-hidden="true">☀️</span>
-      </div>
-      <div class="dk-temp" id="dkTemp">--<small>℃</small></div>
-      <div class="dk-w-line" id="dkAqi">AQI 加载中…</div>
-      <div class="dk-w-line" id="dkTempRange">晴 最低-- 最高--</div>
-      <div class="dk-w-foot">天气 <span id="dkWeatherTime"></span></div>
-    </article>
-
-    <!-- 2 实时热搜 -->
-    <article class="dk-card dk-w-hot">
-      <div class="dk-hot-head">
-        <strong>实时热搜</strong>
-        <span class="dk-hot-time" id="dkHotTime">更新时间：获取中</span>
-        <select id="dkHotPlatform" class="dk-hot-sel" aria-label="切换热搜平台">
-          <option value="weibo">微博</option><option value="zhihu">知乎</option>
-          <option value="douyin">抖音</option><option value="baidu">百度</option>
-          <option value="bilibili">B站</option><option value="toutiao">头条</option>
-        </select>
-      </div>
-      <ol class="dk-hotlist" id="dkHotList"><li class="dk-hot-wait">正在获取真实热榜…</li></ol>
-      <div class="dk-w-foot">大家都在看 <span id="dkHotSource"></span></div>
-    </article>
-
-    <!-- 3 倒计时 -->
-    <article class="dk-card dk-w-count">
-      <div class="dk-count-head">
-        <span id="dkCountLabel">距离下班还有</span>
-        <select id="dkCountTarget" class="dk-count-sel" aria-label="切换倒计时目标">
-          <option value="offwork">下班</option><option value="weekend">周末</option>
-          <option value="payday">发薪日</option><option value="newyear">元旦</option>
-          <option value="gaokao">高考</option>
-        </select>
-      </div>
-      <div class="dk-count-digits" id="dkCountDigits">-- : -- : --</div>
-      <div class="dk-cat" aria-hidden="true">
-        <svg viewBox="0 0 96 84" width="96" height="84" role="img" aria-label="简笔橘猫插画">
-          <rect x="12" y="58" width="74" height="20" rx="9" fill="#d9c8b4"/>
-          <rect x="8" y="44" width="14" height="34" rx="7" fill="#c9b59f"/>
-          <rect x="76" y="44" width="14" height="34" rx="7" fill="#c9b59f"/>
-          <ellipse cx="50" cy="54" rx="26" ry="21" fill="#e9a56a"/>
-          <path d="M30 40 L28 22 L44 32 Z" fill="#e9a56a"/><path d="M70 40 L72 22 L56 32 Z" fill="#e9a56a"/>
-          <ellipse cx="50" cy="36" rx="19" ry="16" fill="#f2b880"/>
-          <path d="M41 36 q3 -3 6 0" stroke="#6b4a32" stroke-width="2" fill="none" stroke-linecap="round"/>
-          <path d="M53 36 q3 -3 6 0" stroke="#6b4a32" stroke-width="2" fill="none" stroke-linecap="round"/>
-          <path d="M47 42 q3 3 6 0" stroke="#6b4a32" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-          <ellipse cx="50" cy="40" rx="2.4" ry="1.6" fill="#b9704d"/>
-          <path d="M72 60 q14 -6 12 -18" stroke="#e9a56a" stroke-width="7" fill="none" stroke-linecap="round"/>
-          <rect x="30" y="62" width="42" height="9" rx="4" fill="#f6ede0" opacity=".85"/>
-        </svg>
-      </div>
-      <div class="dk-minirow">
-        <span><b id="dkMiniFri">--</b><small>周五</small></span>
-        <span><b id="dkMiniPay">--</b><small>发薪</small></span>
-        <span><b id="dkMiniDay">--</b><small>今日</small></span>
-      </div>
-      <div class="dk-w-foot">倒计时</div>
-    </article>
-
-    <!-- 4 日历 -->
-    <article class="dk-card dk-w-cal">
-      <div class="dk-cal-top" id="dkCalMonth">----年-月</div>
-      <div class="dk-cal-day" id="dkCalDay">--</div>
-      <div class="dk-w-line" id="dkCalWeek">第--天 第--周</div>
-      <div class="dk-w-line" id="dkCalLunar">农历加载中</div>
-      <div class="dk-w-foot">日历</div>
-    </article>
-
-    <!-- 5 电子木鱼 -->
-    <article class="dk-card dk-w-fish">
-      <button class="dk-fishbtn" id="dkFishBtn" type="button" aria-label="敲击电子木鱼，功德加一">
-        <svg viewBox="0 0 88 66" width="88" height="66" aria-hidden="true">
-          <ellipse cx="44" cy="38" rx="36" ry="23" fill="#8b5a34"/>
-          <ellipse cx="44" cy="34" rx="34" ry="21" fill="#b67b47"/>
-          <path d="M18 32 q26 -18 52 0" stroke="#d9a873" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
-          <path d="M30 45 q14 8 28 0" stroke="#6f4527" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <rect x="62" y="6" width="7" height="30" rx="3.5" fill="#7b5636" transform="rotate(28 62 6)"/>
-          <circle cx="70" cy="33" r="6" fill="#8b5a34"/>
-        </svg>
-      </button>
-      <div class="dk-fish-count" id="dkFishCount">已敲 0 次</div>
-      <div class="dk-w-foot">电子木鱼</div>
-    </article>
-
-    <!-- 6 纪念日 -->
-    <article class="dk-card dk-w-since">
-      <div class="dk-since-label">你在世界已经</div>
-      <div class="dk-since-days" id="dkSinceDays">----<small>天</small></div>
-      <input class="dk-since-input" id="dkSinceInput" type="date" aria-label="设置起始日期">
-      <div class="dk-w-foot">纪念日</div>
-    </article>
-  </section>
-
-  <!-- 文件夹网格 -->
-  <section class="dk-folders" aria-label="应用文件夹">
-    <div class="dk-foldergrid" id="dkFolderGrid"></div>
-    <nav class="dk-pager" id="dkPager" aria-label="文件夹翻页" hidden>
-      <button class="dk-page-btn" id="dkPagePrev" type="button" aria-label="上一页">‹</button>
-      <div class="dk-page-dots" id="dkPageDots"></div>
-      <button class="dk-page-btn" id="dkPageNext" type="button" aria-label="下一页">›</button>
-      <span class="dk-page-hint" id="dkPageHint"></span>
-    </nav>
-  </section>
-
-  <footer class="dk-footer">
-    <span>苦海桌面 · 数据来自公开接口，失败时自动降级</span>
-    <span><a href="/workbench">工作台</a> · <a href="/portal">经典首页</a> · <a href="/nav">站点导航</a> · <a href="/desktop-v1">旧版桌面</a> · <button class="dk-inst-foot" id="dkFootInstall" type="button">⬇ 安装到本机</button></span>
-  </footer>
-
-  <!-- 底部 Dock：紧随内容，不再与上方拉开大空隙 -->
-  <nav class="dk-dock" aria-label="最近点击与推荐网站">
-    <div class="dk-dock-label">最近点击</div>
-    <div class="dk-dock-icons" id="dkRecent"></div>
-    <div class="dk-dock-sep"></div>
-    <div class="dk-dock-label">推荐网站</div>
-    <div class="dk-dock-icons" id="dkRecommend"></div>
-    <button class="dk-dock-hide" id="dkDockHide" type="button" title="收起/展开 Dock">隐藏 ⌄</button>
-  </nav>
-</main>
-
-<!-- 安装到本机：3 分钟后自动询问一次，也可由按钮主动打开 -->
-<section class="dk-inst-ask" id="dkInstAsk" hidden role="dialog" aria-labelledby="dkInstAskTitle" aria-label="安装到本机">
-  <button class="dk-inst-x" id="dkInstAskClose" type="button" aria-label="关闭">✕</button>
-  <div class="dk-inst-ask-hd">
-    <span class="dk-inst-ask-ico" aria-hidden="true">⬇</span>
-    <div><strong id="dkInstAskTitle">把苦海桌面装到本机</strong><small>独立窗口打开，离线也能看到桌面</small></div>
-  </div>
-  <p class="dk-inst-ask-text" id="dkInstAskText">点「安装到本机」即可像应用一样打开，不占浏览器标签页。</p>
-  <div class="dk-inst-ask-btns">
-    <button class="dk-inst-later" id="dkInstAskLater" type="button">以后再说</button>
-    <button class="dk-inst-ok" id="dkInstAskOk" type="button">安装到本机</button>
-  </div>
-  <div class="dk-inst-ask-foot">不上传任何数据 · 安装只在本机生效</div>
-</section>
-
-<!-- 文件夹抽屉 / 子屏 -->
-<div class="dk-drawer-mask" id="dkMask" hidden></div>
-<section class="dk-drawer" id="dkDrawer" hidden aria-label="文件夹内容">
-  <header class="dk-drawer-hd">
-    <button class="dk-back" id="dkBack" type="button">‹ 返回主屏</button>
-    <strong id="dkDrawerTitle">文件夹</strong>
-    <span class="dk-drawer-tip">点击图标打开（外链新窗口）</span>
-  </header>
-  <div class="dk-drawer-grid" id="dkDrawerGrid"></div>
-</section>
-
-<!-- 添加自定义图标弹窗 -->
-<div class="dk-modal-mask" id="dkModalMask" hidden></div>
-<div class="dk-modal" id="dkModal" hidden aria-label="添加自定义图标">
-  <strong>添加自定义图标</strong>
-  <p>只保存在本机浏览器，支持 http/https 外链。</p>
-  <label>名称 <input id="dkCustomName" type="text" maxlength="16" placeholder="例如：我的博客"></label>
-  <label>网址 <input id="dkCustomUrl" type="url" placeholder="https://example.com"></label>
-  <div class="dk-modal-btns">
-    <button id="dkCustomCancel" type="button">取消</button>
-    <button id="dkCustomSave" type="button" class="dk-primary">添加</button>
-  </div>
-  <p class="dk-modal-msg" id="dkModalMsg"></p>
-</div>
-
-<!-- AI 助手集合弹层（问AI 胶囊） -->
-<div class="dk-modal-mask" id="dkAiMask" hidden></div>
-<div class="dk-modal dk-aimodal" id="dkAiModal" hidden aria-label="选择 AI 助手">
-  <strong>选择一个 AI 助手</strong>
-  <p>均为官方入口，新窗口打开。</p>
-  <div class="dk-ai-list">
-    <a href="https://www.doubao.com/chat/" target="_blank" rel="noopener">🫘 豆包</a>
-    <a href="https://yuanbao.tencent.com" target="_blank" rel="noopener">💠 元宝</a>
-    <a href="https://chat.qwen.ai" target="_blank" rel="noopener">🌀 通义千问</a>
-    <a href="https://chat.deepseek.com" target="_blank" rel="noopener">🐳 DeepSeek</a>
-    <a href="https://kimi.moonshot.cn" target="_blank" rel="noopener">🌙 Kimi</a>
-  </div>
-  <div class="dk-modal-btns"><button id="dkAiClose" type="button">关闭</button></div>
-</div>
-
-<div class="dk-toast" id="dkToast" role="status" aria-live="polite"></div>
+<body>
 
 <noscript>
-  <div class="dk-noscript">
-    <h1>苦海桌面（无脚本基础入口）</h1>
-    <p>开启 JavaScript 可看到实时热搜、天气与完整桌面；以下入口始终可用：</p>
-    <p>
-      <a href="/forum">论坛</a> · <a href="/music">苦海音乐</a> · <a href="/novel">公版书库</a> ·
-      <a href="/tools">工具箱</a> · <a href="/games">街机游戏</a> · <a href="/cheatsheets/linux">速查表</a> ·
-      <a href="/templates">模板广场</a> · <a href="/articles/why-split-tools">文章</a> · <a href="/nav">站点导航</a> ·
-      <a href="/portal">经典首页</a>
-    </p>
+  <div class="wb-noscript">
+    <b>苦海工作台需要启用 JavaScript</b>
+    <p>你也可以直接访问这些入口：</p>
+    <a href="/desktop">简约版（苦海桌面）</a>
+    <a href="/portal">经典首页</a>
+    <a href="/nav">站点导航</a>
+    <a href="/ai-nav">智能助手导航</a>
+    <a href="/tools">工具箱</a>
+    <a href="/forum">苦海论坛</a>
+    <a href="/music">苦海音乐</a>
+    <a href="/novel">公版书库</a>
+    <a href="/games">小游戏</a>
   </div>
 </noscript>
 
-<script type="module" src="/desktop.js"></script>
+<div class="wb-sky" aria-hidden="true">
+  <div class="wb-stars" id="wbStars"></div>
+  <div class="wb-glow"></div>
+  <svg class="wb-mount" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 250 L120 190 L230 232 L360 140 L480 214 L600 158 L740 236 L860 170 L980 226 L1110 150 L1240 210 L1340 176 L1440 230 L1440 320 L0 320 Z" fill="#141a3d" opacity=".75"/>
+    <path d="M0 286 L150 240 L290 274 L430 216 L560 268 L720 222 L840 276 L1000 226 L1130 272 L1270 232 L1440 270 L1440 320 L0 320 Z" fill="#0a0e26" opacity=".95"/>
+  </svg>
+</div>
+
+<main class="wb-main">
+  <aside class="wb-rail" aria-label="分类与设置">
+    <span class="wb-avatar" title="苦海 · 工作台" aria-hidden="true">海</span>
+    <button class="wb-rbtn wb-on" type="button" data-rail="home" title="回到顶部" aria-label="回到顶部">⌂<span>主页</span></button>
+    <button class="wb-rbtn" type="button" data-rail="ai" title="AI 工具" aria-label="AI 工具">✦<span>AI</span></button>
+    <button class="wb-rbtn" type="button" data-rail="code" title="编程开发" aria-label="编程开发">⌨<span>编程</span></button>
+    <button class="wb-rbtn" type="button" data-rail="design" title="设计素材" aria-label="设计素材">◐<span>设计</span></button>
+    <button class="wb-rbtn" type="button" data-rail="fun" title="摸鱼放松" aria-label="摸鱼放松">☕<span>摸鱼</span></button>
+    <button class="wb-rbtn" type="button" data-rail="media" title="影音娱乐" aria-label="影音娱乐">♪<span>影音</span></button>
+    <button class="wb-rbtn" type="button" data-rail="add" title="添加自定义应用" aria-label="添加自定义应用">＋<span>添加</span></button>
+    <div class="wb-rail-foot">
+      <a class="wb-rbtn wb-rbtn-link" href="/desktop" title="切换到简约版（苦海桌面）" aria-label="切换到简约版">◑<span>简约</span></a>
+      <button class="wb-rbtn" type="button" data-rail="settings" title="设置" aria-label="设置">⚙<span>设置</span></button>
+      <button class="wb-rbtn" type="button" data-rail="live" title="切换背景动效" aria-label="切换背景动效" aria-pressed="true">◑<span>动效</span></button>
+    </div>
+  </aside>
+
+  <header class="wb-top">
+    <div class="wb-clockwrap">
+      <div class="wb-clock" id="wbClock">--:--</div>
+      <div class="wb-date" id="wbDate">加载中…</div>
+    </div>
+    <form class="wb-search" id="wbSearchForm" role="search" autocomplete="off">
+      <button class="wb-sel" id="wbEngineBtn" type="button" title="切换搜索引擎" aria-label="切换搜索引擎">百度</button>
+      <input id="wbSearchInput" type="search" placeholder="百度一下，你就知道" aria-label="搜索" spellcheck="false">
+      <span class="wb-kbd" id="wbKbd" aria-hidden="true">Ctrl K</span>
+      <button class="wb-sbtn" id="wbLangBtn" type="button" title="打开实时翻译" aria-label="打开实时翻译">文</button>
+      <button class="wb-sbtn wb-sbtn-main" type="submit" title="搜索" aria-label="搜索">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+  </header>
+
+  <!-- 第一排：天气 / 日历 / 全网热搜 -->
+  <section class="wb-row wb-row1" aria-label="天气日历热搜">
+    <article class="wb-card wb-weather" aria-label="天气">
+      <div class="wb-hd">
+        <select id="wbCity" class="wb-city" aria-label="切换城市"></select>
+        <span class="wb-sp"></span>
+        <span class="wb-wemoji" id="wbWeatherIcon" aria-hidden="true">🌤️</span>
+      </div>
+      <div class="wb-temp" id="wbTemp">--<small>°</small></div>
+      <div class="wb-wline" id="wbWeatherText">获取中…</div>
+      <div class="wb-wline" id="wbWeatherRange">低 --° · 高 --°</div>
+      <div class="wb-wfoot" id="wbWeatherAqi">AQI --</div>
+    </article>
+
+    <article class="wb-card wb-cal" aria-label="日历">
+      <div class="wb-cal-l">
+        <div class="wb-cal-ym" id="wbCalMonth">----年--月</div>
+        <div class="wb-cal-day" id="wbCalDay">--</div>
+        <div class="wb-wline" id="wbCalWeek">第 -- 天 · 第 -- 周</div>
+        <div class="wb-wline" id="wbCalLunar">农历加载中…</div>
+      </div>
+      <div class="wb-cal-r">
+        <div class="wb-cal-grid wb-cal-hd" aria-hidden="true">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div class="wb-cal-grid" id="wbCalGrid"></div>
+      </div>
+    </article>
+
+    <article class="wb-card wb-hot" aria-label="全网热搜">
+      <div class="wb-hd wb-hot-hd">
+        <div class="wb-tabs" id="wbHotTabs" role="tablist" aria-label="热搜平台">
+          <button type="button" class="wb-tab wb-on" data-hot="baidu" role="tab" aria-selected="true">百度</button>
+          <button type="button" class="wb-tab" data-hot="weibo" role="tab" aria-selected="false">微博</button>
+          <button type="button" class="wb-tab" data-hot="zhihu" role="tab" aria-selected="false">知乎</button>
+          <button type="button" class="wb-tab" data-hot="36kr" role="tab" aria-selected="false">36氪</button>
+        </div>
+        <span class="wb-sp"></span>
+        <button type="button" class="wb-iconbtn" id="wbHotRefresh" title="刷新热搜" aria-label="刷新热搜">↻</button>
+      </div>
+      <ol class="wb-hotlist" id="wbHotList"><li class="wb-wait">正在获取真实热榜…</li></ol>
+      <div class="wb-wfoot" id="wbHotFoot">全网热搜</div>
+    </article>
+  </section>
+
+  <!-- 第二排：NBA / 待办 / 翻译 / 备忘录 / 打卡 -->
+  <section class="wb-row wb-row2" aria-label="效率小组件">
+    <article class="wb-card wb-nba" aria-label="NBA 比分">
+      <div class="wb-hd"><span id="wbNbaTitle">NBA</span><span class="wb-sp"></span><button type="button" class="wb-iconbtn" id="wbNbaNext" title="下一场" aria-label="下一场比赛" hidden>›</button></div>
+      <div class="wb-nba-body" id="wbNbaBody"><div class="wb-wait">获取比赛…</div></div>
+      <div class="wb-wfoot" id="wbNbaFoot"></div>
+    </article>
+
+    <article class="wb-card wb-todo" aria-label="待办事项">
+      <div class="wb-hd"><span>待办事项</span><span class="wb-sp"></span><span class="wb-badge" id="wbTodoBadge">0/0</span></div>
+      <div class="wb-todobar"><i id="wbTodoFill"></i></div>
+      <ul class="wb-todolist" id="wbTodoList"></ul>
+      <form class="wb-addrow" id="wbTodoForm" autocomplete="off">
+        <input id="wbTodoInput" type="text" maxlength="40" placeholder="添加一条待办，回车保存" aria-label="添加待办">
+        <button type="submit" aria-label="添加待办">＋</button>
+      </form>
+    </article>
+
+    <article class="wb-card wb-trans" aria-label="实时翻译">
+      <div class="wb-hd"><span>实时翻译</span><span class="wb-sp"></span>
+        <div class="wb-langtab" id="wbTransLangs" role="group" aria-label="目标语言">
+          <button type="button" data-tl="zh" class="wb-on">中</button><button type="button" data-tl="en">英</button><button type="button" data-tl="ja">日</button><button type="button" data-tl="ko">韩</button>
+        </div>
+      </div>
+      <textarea id="wbTransIn" class="wb-transin" rows="2" maxlength="300" placeholder="输入即实时翻译…" aria-label="输入要翻译的文字"></textarea>
+      <div class="wb-transout" id="wbTransOut">自动识别中 / 英 / 日 / 韩</div>
+      <div class="wb-wfoot" id="wbTransFoot">实时翻译</div>
+    </article>
+
+    <article class="wb-card wb-memo" aria-label="备忘录">
+      <div class="wb-memo-hd"><span>备忘录</span><span class="wb-sp"></span><button type="button" class="wb-iconbtn wb-memo-add" id="wbMemoAdd" title="新建便签" aria-label="新建便签">＋</button></div>
+      <ul class="wb-memolist" id="wbMemoList"></ul>
+      <form class="wb-addrow wb-memo-form" id="wbMemoForm" autocomplete="off" hidden>
+        <input id="wbMemoInput" type="text" maxlength="60" placeholder="写点什么…" aria-label="便签内容">
+        <button type="submit" aria-label="保存便签">✓</button>
+      </form>
+    </article>
+
+    <article class="wb-card wb-habit" aria-label="习惯打卡">
+      <div class="wb-hd"><span>习惯打卡</span><span class="wb-sp"></span><span class="wb-badge" id="wbHabitBadge">今日 0/3</span></div>
+      <ul class="wb-habitlist" id="wbHabitList"></ul>
+      <div class="wb-wfoot" id="wbHabitFoot">连续 0 天</div>
+    </article>
+  </section>
+
+  <!-- 第三排：假期倒计时 + 文件夹 / AI 工具磁贴 -->
+  <section class="wb-row wb-row3" aria-label="倒计时与应用">
+    <article class="wb-card wb-count" id="wbCountCard" role="button" tabindex="0" aria-label="假期倒计时，点击切换目标">
+      <div class="wb-count-name" id="wbCountName">元旦</div>
+      <div class="wb-count-date" id="wbCountDate">1-1</div>
+      <div class="wb-count-days"><b id="wbCountDays">--</b><small>天</small></div>
+    </article>
+    <div class="wb-tiles" id="wbTiles"></div>
+  </section>
+
+  <nav class="wb-dock" aria-label="常用入口">
+    <div class="wb-dock-in" id="wbDock"></div>
+  </nav>
+</main>
+
+<aside class="wb-update" id="wbUpdate" aria-label="近期更新">
+  <div class="wb-up-hd"><b>近期更新</b><span>v2.0.0</span><button type="button" id="wbUpdateClose" aria-label="关闭更新提示">✕</button></div>
+  <p>当前为「复杂版」：实时天气、全网热搜、NBA 比分、待办、翻译、备忘录、习惯打卡与常用网站一屏直达。</p>
+  <a class="wb-switch" href="/desktop" title="切换到简约版（苦海桌面）"><span>◑ 切换到简约版</span><small>苦海桌面 · 浅色简洁</small></a>
+  <a href="/ai-nav">查看智能助手导航 →</a>
+</aside>
+
+<div class="wb-mask" id="wbMask" hidden></div>
+<section class="wb-drawer" id="wbDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="wbDrawerTitle">
+  <div class="wb-drawer-hd">
+    <button type="button" class="wb-back" id="wbDrawerBack">← 返回</button>
+    <strong id="wbDrawerTitle">入口</strong>
+    <span class="wb-drawer-tip">点击图标打开（外链新窗口）</span>
+  </div>
+  <div class="wb-drawer-tabs" id="wbDrawerTabs" hidden></div>
+  <div class="wb-drawer-search" id="wbDrawerSearchWrap" hidden>
+    <input type="search" id="wbDrawerSearch" placeholder="筛选名称或域名…" aria-label="筛选入口">
+  </div>
+  <div class="wb-drawer-grid" id="wbDrawerGrid"></div>
+</section>
+
+<div class="wb-modal-mask" id="wbModalMask" hidden></div>
+<section class="wb-modal" id="wbModal" hidden role="dialog" aria-modal="true" aria-label="添加自定义图标">
+  <strong id="wbModalTitle">添加自定义图标</strong>
+  <p>填一个名称和网址，会保存在本机浏览器里（localStorage）。</p>
+  <form id="wbAddForm" autocomplete="off">
+    <label>名称<input id="wbAddName" type="text" maxlength="12" placeholder="例如：我的博客" required></label>
+    <label>网址<input id="wbAddUrl" type="url" maxlength="300" placeholder="https://" required></label>
+    <div class="wb-modal-btns"><button type="button" class="wb-btn" id="wbModalCancel">取消</button><button type="submit" class="wb-btn wb-btn-main">保存</button></div>
+  </form>
+</section>
+
+<section class="wb-modal" id="wbSetModal" hidden role="dialog" aria-modal="true" aria-label="设置">
+  <strong>工作台设置</strong>
+  <p>所有设置和本地数据只保存在这台设备的浏览器里。</p>
+  <div class="wb-setrow"><span>背景星空动效</span><button type="button" class="wb-btn" id="wbSetLive" aria-pressed="true">开</button></div>
+  <div class="wb-setrow"><span>清空待办 / 备忘 / 打卡 / 自定义</span><button type="button" class="wb-btn wb-btn-danger" id="wbSetClear">清空</button></div>
+  <div class="wb-modal-btns"><button type="button" class="wb-btn wb-btn-main" id="wbSetClose">完成</button></div>
+</section>
+
+<div class="wb-toast" id="wbToast" role="status" aria-live="polite"></div>
+<script type="module" src="/workbench.js?v=20261217"></script>
 </body>
 </html>

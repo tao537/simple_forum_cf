@@ -384,6 +384,22 @@ button{cursor:pointer}
 .wb-update p{margin:0 0 6px; color:var(--wb-dim)}
 .wb-update a{font-size:11px; color:#aebcff}
 .wb-update a:hover{text-decoration:underline}
+/* 版本切换：复杂版 → 简约版（放在更新卡里，始终可见） */
+.wb-update a.wb-switch{
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  margin:0 0 8px; padding:8px 10px; border-radius:11px;
+  border:1px solid rgba(150,170,255,.42);
+  background:linear-gradient(135deg, rgba(95,124,255,.28), rgba(142,92,240,.28));
+  color:#eef1ff; font-size:12px; font-weight:700; text-decoration:none;
+  transition:transform var(--wb-t), background var(--wb-t), border-color var(--wb-t);
+}
+.wb-update a.wb-switch small{font-size:10px; font-weight:500; color:var(--wb-dim)}
+.wb-update a.wb-switch:hover{
+  transform:translateY(-2px); text-decoration:none; border-color:rgba(180,195,255,.8);
+  background:linear-gradient(135deg, rgba(95,124,255,.45), rgba(142,92,240,.45));
+}
+.wb-update a.wb-switch:active{transform:scale(.97)}
+.wb-rbtn-link{text-decoration:none}
 
 /* ---------- 抽屉 ---------- */
 .wb-mask{position:fixed; inset:0; z-index:50; background:rgba(4,6,22,.5); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
