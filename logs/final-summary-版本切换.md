@@ -45,7 +45,17 @@
 
 备份：改动前 `box backup` 生成 `/home/zhong/Disk_C/ai/backup/simple_forum_cf-20261217-190355.tar.gz`。
 
-## 五、仍待老周决定
+## 五、19:24 疏朗化微调（老周看截图后说「过于拥挤了」）
+
+对照老周截图：内容全挤在上半屏、右上胶囊叠三行、widget 与文件夹两排贴太近，下半反倒空着。做了「疏朗化」而不是回到之前的大空档：
+
+- **右上减一行**：撤掉第三行「◈ 复杂版」胶囊，切换入口统一走页脚胶囊按钮（并把页脚按钮加强：渐变底、11.5px 加粗、hover 上浮）。右上恢复 4 个胶囊 / 2 行：反馈问题、动态 · 开、换个背景 / 轻音乐 · 关，轻音乐仍在动态壁纸正下方。
+- **间距拉开**（仅基础样式，手机端媒体查询仍覆盖）：`.dk-widgets` margin-top 118→140、gap 14→18；卡片高 152→160；`.dk-folders` margin-top 20→34；foldergrid gap 20/26→24/34；pager 14→22；footer 12→22；dock margin-top 20→28；stage padding-bottom 28→40。
+- 静态资源版本 `desktop.css?v=20261217d`；`index.html` 与 `desktop.html` 同步（仅 canonical 不同）。
+
+验收（线上同一份 HTML/CSS/JS 本地渲染 + 线上截图）：时钟底 151 → widget 顶 198（47px）、widget 底 358 → 文件夹顶 392（34px）、分页 → 页脚 22px、页脚 → Dock 28px；右上 4 胶囊 2 行；页脚按钮 href `/workbench`；0 条 JS 异常。线上截图确认胶囊不再堆叠、各排留白舒展、页脚切换按钮醒目。`check_newpages.py` 44 页 0 不合格、`check-agents.sh` 0。提交 `2f1c715`。
+
+## 六、仍待老周决定
 
 - `/workbench`（复杂版）是否纳入 sitemap。
 - T001（碎片治理）、T002（首页外链文件夹）任务卡仍「待验收」，按协作协议需 Cline 复核归档。
