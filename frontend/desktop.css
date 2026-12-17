@@ -326,7 +326,9 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 /* ---------- 手机：全屏桌面，不套手机壳 ---------- */
 @media (max-width: 767px) {
   .dk-stage { padding: 38px 13px 150px; }
-  .dk-topright { top: 36px; right: 12px; }
+  /* 手机端胶囊组改为文档流横排，避免压住搜索框（新增「复杂版」后列变高） */
+  .dk-topright { position: static; justify-content: flex-end; flex-wrap: wrap; margin-bottom: 10px; }
+  .dk-topright-col { flex-direction: row; }
   .dk-pill { min-height: 30px; padding: 4px 10px; font-size: 10.5px; }
   .dk-clockbox { position: static; color: #fff; }
   .dk-clock { font-size: 36px; }
