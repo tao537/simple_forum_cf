@@ -431,8 +431,30 @@ function renderSince() {
   $('dkSinceDays').innerHTML = days + '<small>天</small>';
 }
 
+/* ---------- 动态壁纸开关 ---------- */
+const REDUCE_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function renderLiveBtn() {
+  const on = document.body.dataset.live === '1';
+  const b = $('dkLiveBtn');
+  b.setAttribute('aria-pressed', String(on));
+  b.querySelector('.dk-live-text').textContent = on ? '动态 · 开' : '动态壁纸';
+  if (REDUCE_MOTION) {
+    b.disabled = true;
+    b.title = '系统已开启「减少动态效果」，暂不播放动态壁纸';
+  } else {
+    b.title = on ? '关闭动态壁纸（回到静态柔光）' : '开启动态壁纸（柔光缓慢流动）';
+  }
+}
+
 /* ---------- 交互绑定 ---------- */
 function bind() {
+  $('dkLiveBtn').addEventListener('click', () => {
+    const on = document.body.dataset.live !== '1';
+    document.body.dataset.live = on ? '1' : '0';
+    LS.set('dk_live_v2', on);
+    renderLiveBtn();
+    toast(on ? '动态壁纸已开启' : '已回到静态柔光壁纸');
+  });
   $('dkWallBtn').addEventListener('click', () => {
     const cur = Number(document.body.dataset.wall || 0);
     const next = (cur + 1) % 4;
@@ -505,6 +527,8 @@ function bind() {
 /* ---------- 启动 ---------- */
 function boot() {
   document.body.dataset.wall = String(LS.get('dk_wall_v2', 0));
+  document.body.dataset.live = LS.get('dk_live_v2', true) ? '1' : '0';
+  renderLiveBtn();
   renderFolders();
   renderDock();
   renderClock();

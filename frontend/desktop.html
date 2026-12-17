@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#e9e4f7">
 <link rel="stylesheet" href="/desktop.css">
 </head>
-<body data-wall="0">
+<body data-wall="0" data-live="1">
 
 <!-- 壁纸：纯 CSS 渐变 + 柔光波纹，无任何外链图片 -->
 <div class="dk-wall" aria-hidden="true">
@@ -25,7 +25,8 @@
 
   <!-- 右上胶囊 -->
   <div class="dk-topright">
-    <a class="dk-pill" href="/forum" target="_blank" rel="noopener" title="到苦海论坛反馈问题">✎ 反馈问题</a>
+    <a class="dk-pill" href="/forum" target="_blank" rel="noopener" title="到苦海论坛反馈问题" aria-label="反馈问题">✎ <span class="dk-fb-text">反馈问题</span></a>
+    <button class="dk-pill dk-live" id="dkLiveBtn" type="button" title="关闭动态壁纸（回到静态柔光）" aria-pressed="true"><span class="dk-live-dot"></span><span class="dk-live-text">动态 · 开</span></button>
     <button class="dk-pill" id="dkWallBtn" type="button" title="切换浅色壁纸">⟳ 换个背景</button>
   </div>
 

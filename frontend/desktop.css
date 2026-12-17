@@ -335,7 +335,77 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
   .dk-card { flex-basis: 84vw; }
 }
 
+/* ---------- 动态壁纸：柔光缓慢流动，纯 CSS，无任何外链资源 ---------- */
+/* 只叠加 background-size / animation 与光斑，不覆盖上面 4 套静态配色 */
+body[data-live="1"] .dk-wall {
+  background-size: 260% 260%;
+  animation: dkFlow 44s ease-in-out infinite alternate;
+}
+@keyframes dkFlow {
+  0%   { background-position: 0% 42%; }
+  50%  { background-position: 100% 58%; }
+  100% { background-position: 0% 42%; }
+}
+body[data-live="1"] .dk-wall::before,
+body[data-live="1"] .dk-wall::after {
+  content: ""; position: absolute; display: block; border-radius: 50%;
+  filter: blur(48px); pointer-events: none;
+}
+body[data-live="1"] .dk-wall::before {
+  left: -14%; top: -22%; width: 58vw; height: 58vw;
+  background: radial-gradient(circle, rgba(255,255,255,.9), rgba(255,255,255,0) 68%);
+  animation: dkDriftA 36s ease-in-out infinite alternate;
+}
+body[data-live="1"] .dk-wall::after {
+  right: -16%; bottom: -26%; width: 54vw; height: 54vw;
+  background: radial-gradient(circle, rgba(176,192,255,.4), rgba(176,192,255,0) 68%);
+  animation: dkDriftB 42s ease-in-out infinite alternate;
+}
+@keyframes dkDriftA {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(20vw, 13vh, 0) scale(1.16); }
+}
+@keyframes dkDriftB {
+  from { transform: translate3d(0, 0, 0) scale(1.1); }
+  to   { transform: translate3d(-22vw, -15vh, 0) scale(.9); }
+}
+body[data-live="1"] .dk-glow-a { animation: dkDriftA 40s ease-in-out infinite alternate-reverse; }
+body[data-live="1"] .dk-glow-b { animation: dkDriftB 46s ease-in-out infinite alternate-reverse; }
+body[data-live="1"] .dk-wave-a { animation: dkBreath 19s ease-in-out infinite alternate; }
+body[data-live="1"] .dk-wave-b { animation: dkBreath 25s ease-in-out infinite alternate-reverse; }
+body[data-live="1"] .dk-wave-c { animation: dkBreath 22s ease-in-out infinite alternate; }
+@keyframes dkBreath { from { opacity: .5; } to { opacity: 1; } }
+
+/* 动态壁纸开关：右上胶囊 */
+.dk-live-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex: none;
+  background: rgba(120, 108, 160, .35); box-shadow: 0 0 0 3px rgba(120, 108, 160, .1);
+  transition: background var(--dk-t), box-shadow var(--dk-t);
+}
+.dk-live[aria-pressed="true"] .dk-live-dot {
+  background: #7c6bd6; box-shadow: 0 0 0 3px rgba(124, 107, 214, .18), 0 0 10px rgba(124, 107, 214, .55);
+}
+.dk-live[disabled] { opacity: .5; cursor: not-allowed; }
+.dk-live[disabled]:hover { transform: none; }
+@media (max-width: 767px) {
+  .dk-live-text, .dk-fb-text { display: none; }
+  .dk-live { padding: 4px 11px; }
+  .dk-topright { gap: 5px; }
+  .dk-topright .dk-pill { padding: 4px 9px; }
+  body[data-live="1"] .dk-wall::before,
+  body[data-live="1"] .dk-wall::after { filter: blur(36px); }
+}
+
 /* ---------- 动效收敛 ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  body[data-live="1"] .dk-wall,
+  body[data-live="1"] .dk-wall::before,
+  body[data-live="1"] .dk-wall::after,
+  body[data-live="1"] .dk-glow,
+  body[data-live="1"] .dk-wave { animation: none !important; }
+  body[data-live="1"] .dk-wall { background-size: 100% 100%; }
+  body[data-live="1"] .dk-wall::before,
+  body[data-live="1"] .dk-wall::after { opacity: .75; }
+  body[data-live="1"] .dk-wave { opacity: 1; }
 }
