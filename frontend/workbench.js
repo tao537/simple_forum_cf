@@ -1032,23 +1032,39 @@ function openSitesDrawer() {
   ];
   drawerState.tab = 0; drawerState.search = '';
   $('wbDrawerSearch').value = '';
+  railCurrent = null;
   showDrawer();
 }
 function openInnerDrawer() {
   drawerState.title = '更多站内入口';
   drawerState.tabs = [{ n: '全部', list: INNER_LINKS }];
   drawerState.tab = 0; drawerState.search = '';
+  railCurrent = null;
   showDrawer();
+}
+/* 左竖栏分类顺序：滚轮在这 6 个之间循环切换（主页=关闭抽屉） */
+const RAIL_CATS = ['home', 'ai', 'code', 'design', 'fun', 'media'];
+let railCurrent = 'home';
+function setRailActive(act) {
+  document.querySelectorAll('.wb-rbtn[data-rail]').forEach((x) => x.classList.toggle('wb-on', x.dataset.rail === act));
 }
 function openCatDrawer(key) {
   const c = CATS[key];
   if (!c) return;
+  railCurrent = key;
+  setRailActive(key);
   drawerState.title = c.title;
   drawerState.tabs = [{ n: '全部', list: c.items }];
   drawerState.tab = 0; drawerState.search = '';
+  $('wbDrawerSearch').value = '';
+  $('wbDrawer').scrollTop = 0;
   showDrawer();
 }
-function closeDrawer() { $('wbMask').hidden = true; $('wbDrawer').hidden = true; }
+function closeDrawer() {
+  $('wbMask').hidden = true; $('wbDrawer').hidden = true;
+  railCurrent = 'home';
+  setRailActive('home');
+}
 
 /* ---------------- 弹窗：添加自定义 / 设置 ---------------- */
 function openAddModal() { $('wbModalMask').hidden = false; $('wbModal').hidden = false; $('wbAddName').focus(); }
@@ -1140,7 +1156,7 @@ function bind() {
   document.querySelectorAll('.wb-rbtn[data-rail]').forEach((b) => {
     b.addEventListener('click', () => {
       const act = b.dataset.rail;
-      if (act === 'home') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (act === 'home') { closeDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       if (act === 'add') { openAddModal(); return; }
       if (act === 'settings') { openSettings(); return; }
       if (act === 'live') {
@@ -1150,11 +1166,51 @@ function bind() {
         toast(on ? '背景动效已开启' : '背景动效已关闭');
         return;
       }
-      document.querySelectorAll('.wb-rbtn[data-rail]').forEach((x) => x.classList.remove('wb-on'));
-      b.classList.add('wb-on');
       openCatDrawer(act);
     });
   });
+
+  // 滚轮切换分类：主页 ↔ AI ↔ 编程 ↔ 设计 ↔ 摸鱼 ↔ 影音（抽屉内到达边界后继续滚即切换；页面先滚到底再切）
+  let wAcc = 0, wLock = 0, wDir = 0, wLast = 0;
+  const canScrollIn = (el, dir) => {
+    if (!el || el.nodeType !== 1) return false;
+    if (el === document.body || el === document.documentElement) return false;
+    const st = getComputedStyle(el);
+    if (!/(auto|scroll)/.test(st.overflowY) || el.scrollHeight <= el.clientHeight + 1) return false;
+    return dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0;
+  };
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    const dy = e.deltaY;
+    if (!dy || Math.abs(dy) < 1) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('input, textarea, select')) return;
+    if (!$('wbModal').hidden || !$('wbSetModal').hidden) return;
+    const drawerOpen = !$('wbDrawer').hidden;
+    if (drawerOpen && !railCurrent) return;             // 常用资讯 / 站内入口等抽屉不参与分类切换
+    const dir = dy > 0 ? 1 : -1;
+    for (let el = t; el && el !== document.documentElement; el = el.parentElement) {
+      if (canScrollIn(el, dir)) { wAcc = 0; return; }   // 内部可滚区域优先（热搜列表、抽屉长列表）
+    }
+    if (!drawerOpen) {
+      const root = document.scrollingElement || document.documentElement;
+      const canTop = root.scrollTop > 0;
+      const canBottom = root.scrollTop + root.clientHeight < root.scrollHeight - 1;
+      if ((dir > 0 && canBottom) || (dir < 0 && canTop)) { wAcc = 0; return; }
+    }
+    const now = performance.now();
+    if (now < wLock) { wAcc = 0; if (dir === wDir) wLock = Math.max(wLock, now + 220); if (drawerOpen) e.preventDefault(); return; }
+    if (dir !== wDir || now - wLast > 350) { wDir = dir; wAcc = 0; }
+    wLast = now;
+    wAcc += dy;
+    if (Math.abs(wAcc) < 55) { if (drawerOpen) e.preventDefault(); return; }
+    wAcc = 0; wLock = now + 700; wDir = dir;
+    e.preventDefault();
+    const idx = RAIL_CATS.indexOf(railCurrent || 'home');
+    const next = RAIL_CATS[(idx + dir + RAIL_CATS.length) % RAIL_CATS.length];
+    if (next === 'home') closeDrawer();
+    else openCatDrawer(next);
+  }, { passive: false });
 
   // 天气城市
   const sel = $('wbCity');
