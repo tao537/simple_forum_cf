@@ -56,8 +56,8 @@ const FOLDERS = [
     L('Linux 速查', '/cheatsheets/linux', '🐧', '#5b7fc0', '#2b4172'),
     L('Git 速查', '/cheatsheets/git', '🌿', '#e07a4c', '#9c4524'),
     L('模板广场', '/templates', '📋', '#e08a45', '#a85426'),
-    L('文章', '/articles', '✍️', '#8a76c4', '#4c3c86'),
-    L('速查表', '/cheatsheets/linux', '📖', '#4d9c93', '#225b55'),
+    L('文章精选', '/articles/why-split-tools', '✍️', '#8a76c4', '#4c3c86'),
+    L('Pages 笔记', '/articles/cloudflare-pages-workers-notes', '📝', '#4d9c93', '#225b55'),
   ] },
   { id: 'links', name: '外链常用', tint: ['#7b8fd0', '#3f528f'], items: [
     X('知乎', 'https://www.zhihu.com', 'zhihu.com', '知'),
