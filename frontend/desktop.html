@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="苦海桌面">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="/desktop.css?v=20261217k">
+<link rel="stylesheet" href="/desktop.css?v=20261217l">
 </head>
 <body data-wall="0" data-live="1">
 
@@ -233,13 +233,15 @@
   <!-- 文件夹网格 -->
   <section class="dk-folders" aria-label="应用文件夹">
     <div class="dk-foldergrid" id="dkFolderGrid"></div>
-    <nav class="dk-pager" id="dkPager" aria-label="文件夹翻页" hidden>
-      <button class="dk-page-btn" id="dkPagePrev" type="button" aria-label="上一页">‹</button>
-      <div class="dk-page-dots" id="dkPageDots"></div>
-      <button class="dk-page-btn" id="dkPageNext" type="button" aria-label="下一页">›</button>
-      <span class="dk-page-hint" id="dkPageHint"></span>
+    <div class="dk-foldernav">
+      <nav class="dk-pager" id="dkPager" aria-label="文件夹翻页" hidden>
+        <button class="dk-page-btn" id="dkPagePrev" type="button" aria-label="上一页">‹</button>
+        <div class="dk-page-dots" id="dkPageDots"></div>
+        <button class="dk-page-btn" id="dkPageNext" type="button" aria-label="下一页">›</button>
+        <span class="dk-page-hint" id="dkPageHint"></span>
+      </nav>
       <button class="dk-addbtn" id="dkAddBtn" type="button" title="添加自定义图标">＋ 添加图标</button>
-    </nav>
+    </div>
   </section>
 
   <footer class="dk-footer">
@@ -328,6 +330,6 @@
   </div>
 </noscript>
 
-<script type="module" src="/desktop.js?v=20261217h"></script>
+<script type="module" src="/desktop.js?v=20261217i"></script>
 </body>
 </html>

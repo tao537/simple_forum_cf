@@ -562,7 +562,7 @@ function dockIcon(item) {
 
 /* ---------- 文件夹网格 / 抽屉 ---------- */
 /* 展示层适度拆散：原始 FOLDERS 不动，把 25 个原始分组整理成 16 组（核心/街机、阅读/漫画分别拆开），
-   每页 8 格（4 列 × 2 行）共 2 页正好排满 16 格；「添加图标」移到分页栏。 */
+   每页 16 格（4 列 × 4 行）一页正好排满 16 组；「添加图标」放在网格下方。 */
 const FOLDER_GROUPS = [
   { id: 'ai',      name: 'AI工具',     ids: ['ai'] },
   { id: 'core',    name: '苦海核心',   ids: ['core'] },
@@ -600,8 +600,8 @@ function allFolders() {
   return list;
 }
 
-/* ---------- 文件夹翻页：4 列 × 2 行，每页 8 格，共 2 页（16 组正好排满） ---------- */
-const FOLDER_PAGE = { idx: 0, size: 8 };
+/* ---------- 文件夹翻页：4 列 × 4 行，每页 16 格，共 1 页（16 组正好排满） ---------- */
+const FOLDER_PAGE = { idx: 0, size: 16 };
 function folderEntries() {
   return allFolders().map((f) => ({ type: 'folder', f }));
 }

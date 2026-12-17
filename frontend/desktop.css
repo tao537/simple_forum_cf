@@ -191,7 +191,9 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 /* 文件夹：每页 8 个，4 列 × 2 行；尺寸随窗口自适应 */
 .dk-foldergrid { display: grid; grid-template-columns: repeat(4, max-content); justify-content: center; gap: 16px clamp(22px, 3vw, 40px); }
 /* 文件夹翻页 */
-.dk-pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; }
+.dk-foldernav { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.dk-pager { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.dk-pager[hidden] { display: none !important; }
 .dk-page-btn {
   width: 30px; height: 30px; border-radius: 99px; border: 1px solid rgba(255,255,255,.8);
   background: rgba(255,255,255,.66); backdrop-filter: blur(10px); color: #574d78;
