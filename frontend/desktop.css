@@ -189,7 +189,7 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 /* ---------- 文件夹网格 ---------- */
 .dk-folders { margin-top: clamp(20px, 2.4vw, 32px); }
 /* 文件夹：每页 8 个，4 列 × 2 行；尺寸随窗口自适应 */
-.dk-foldergrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px clamp(18px, 3vw, 40px); }
+.dk-foldergrid { display: grid; grid-template-columns: repeat(4, max-content); justify-content: center; gap: 16px clamp(22px, 3vw, 40px); }
 /* 文件夹翻页 */
 .dk-pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; }
 .dk-page-btn {
