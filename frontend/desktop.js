@@ -24,6 +24,7 @@ const AI = [
   X('DeepSeek', 'https://chat.deepseek.com', 'chat.deepseek.com', '🐳'),
   X('Kimi', 'https://kimi.moonshot.cn', 'kimi.moonshot.cn', '🌙'),
   X('智谱清言', 'https://chatglm.cn', 'chatglm.cn', '✦'),
+  L('助手导航', '/ai-nav', '✨', '#8f7ae6', '#5d4bb0'),
 ];
 
 const FOLDERS = [

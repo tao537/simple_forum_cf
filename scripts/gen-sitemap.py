@@ -15,6 +15,7 @@ EXISTING = [
     ("/", "daily", "1.0"),
     ("/forum", "daily", "0.9"),
     ("/nav", "weekly", "0.8"),
+    ("/ai-nav", "weekly", "0.7"),
     ("/blog", "weekly", "0.7"),
     ("/game", "weekly", "0.7"),
     ("/music", "weekly", "0.7"),
