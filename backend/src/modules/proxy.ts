@@ -36,7 +36,9 @@ const MAX_BYTES = 2 * 1024 * 1024; // 上游响应上限 2MB，避免被当成�
 function cacheControl(host: string, path: string): string {
   const icon = host === 'favicon.im' || host === 'a.favicon.im' || host === 'api.iowen.cn';
   if (icon) return 'public, max-age=604800, stale-while-revalidate=86400';
-  const weather = host === 'wttr.in' || host === 'uapis.cn' || path.includes('/weather');
+  const hot = path.includes('/hotboard') || path.startsWith('/v2/weibo') || path.startsWith('/v2/zhihu') || path.startsWith('/v2/douyin');
+  if (hot) return 'public, max-age=300, stale-while-revalidate=120';
+  const weather = host === 'wttr.in' || path.includes('/weather');
   if (weather) return 'public, max-age=1800, stale-while-revalidate=600';
   return 'public, max-age=300, stale-while-revalidate=120';
 }
@@ -76,6 +78,8 @@ routes.get('/api/proxy', async (c) => {
         'User-Agent': UA,
         'Accept': 'application/json,image/avif,image/webp,image/png,image/svg+xml,text/plain,*/*',
         'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+        // 少数上游对来源站有校验，按目标 host 给一个常规 Referer（不含任何本机信息）
+        'Referer': url.origin + '/',
       },
     });
   } catch {
