@@ -139,7 +139,7 @@ const SITES_HOT = [
   ['网易云音乐', 'https://music.163.com', 'music.163.com'],
 ];
 const INNER_LINKS = [
-  ['简约版（桌面）', '/desktop'], ['经典首页', '/portal'], ['站点导航', '/nav'], ['智能助手导航', '/ai-nav'],
+  ['简约版（桌面）', '/'], ['经典首页', '/portal'], ['站点导航', '/nav'], ['智能助手导航', '/ai-nav'],
   ['工具箱', '/tools'], ['2FA 验证码', '/tools/totp'], ['苦海论坛', '/forum'], ['苦海音乐', '/music'],
   ['公版书库', '/novel'], ['街机游戏', '/games'], ['模板广场', '/templates'], ['Linux 速查', '/cheatsheets/linux'],
 ];

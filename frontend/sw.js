@@ -10,10 +10,10 @@
    策略：网络优先，成功则写入缓存；离线时回退缓存（忽略 ?v= 查询串）。
    版本常量升一位，activate 时清理所有旧版 kuhai-music-* 缓存。
    新增于 2026-12-17（music-save）；2026-12-17 追加桌面首页静态壳（v2）；
-   2026-12-17 19:10 默认首页改为复杂版，补 workbench 资源并升 v3。
+   2026-12-17 19:10 补 workbench 资源（v3）；19:16 默认首页定为简约版，/workbench 为复杂版（v4）。
    ============================================================ */
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE_PREFIX = 'kuhai-music-';
 const CACHE = CACHE_PREFIX + VERSION;
 
@@ -30,16 +30,16 @@ const SHELL_PATHS = [
   '/icons/icon-512.png',
 ];
 
-/* 桌面首页静态壳（2026-12-17 追加）：简约版 /desktop */
+/* 简约版静态壳（2026-12-17 追加）：/ 为默认首页，/desktop 为同页别名 */
 const DESKTOP_SHELL_PATHS = [
+  '/',
   '/desktop',
   '/desktop.css',
   '/desktop.js',
   '/manifest-desktop.webmanifest',
 ];
-/* 复杂版静态壳（2026-12-17 19:10 追加）：/ 默认打开复杂版，/workbench 为同页别名 */
+/* 复杂版静态壳（2026-12-17 19:10 追加）：/workbench */
 const WORKBENCH_SHELL_PATHS = [
-  '/',
   '/workbench',
   '/workbench.css',
   '/workbench.js',
