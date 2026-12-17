@@ -1,0 +1,58 @@
+{
+  "appName": "苦海阅读",
+  "packageName": "com.kuhai.reader",
+  "latest": {
+    "versionName": "10.0-kuhai.1",
+    "versionCode": 100000,
+    "publishedAt": "2026-12-18",
+    "apkUrl": "https://kuhai.de5.net/download/",
+    "apkFileName": "app-release.apk",
+    "apkParts": [
+      {
+        "url": "https://kuhai.de5.net/download/parts/app-release-10.0-kuhai.1.apk.part1",
+        "sizeBytes": 20971520,
+        "sha256": "bc51fd1f71af2dfcb3c0f942e2fec65ec4db5b28e988fbe47d8dec9f31eb3c8c"
+      },
+      {
+        "url": "https://kuhai.de5.net/download/parts/app-release-10.0-kuhai.1.apk.part2",
+        "sizeBytes": 13467571,
+        "sha256": "ead6fa7b4c78770a06688a833ba8a9ba90b7d4298b631d74cc70de643dcc7872"
+      }
+    ],
+    "sha256": "7badd7d75063c5f06a5085ed7921ca848ea53834c33f9e9270711ffaf4bc1eef",
+    "sizeBytes": 34439091,
+    "minAndroid": "Android 6.0 (API 23)",
+    "changelog": [
+      "基于 Futon 10.0（GPL-3.0）进行品牌化最小改造",
+      "应用名改为「苦海阅读」，包名 com.kuhai.reader，新图标与海洋蓝主题",
+      "移除 Sentry 崩溃上报与相关入口，无第三方遥测",
+      "关于页新增免责声明；内置源与扩展机制沿用上游",
+      "新增 ads.json 广告占位与 reader-download/ 下载页模板",
+      "2026-12-18 完成可安装 APK 构建：app-debug.apk（60,728,216 字节）与签名 app-release.apk（34,439,091 字节）"
+    ]
+  },
+  "variants": [
+    {
+      "label": "通用版（universal）",
+      "abi": "universal",
+      "apkUrl": "https://kuhai.de5.net/download/"
+    }
+  ],
+  "debug": {
+    "apkUrl": "dist/app-debug.apk",
+    "sha256": "6ec0ca71ba07b207eb9a45624f76ff2d10b94b7b023c1e3cc251203d84103601",
+    "sizeBytes": 60728216,
+    "packageName": "com.kuhai.reader.debug",
+    "note": "debug 包仅本地验收用，未上传公网站点（60.7 MB，同样超过 Pages 单文件 25 MiB 上限）"
+  },
+  "sourceCodeUrl": "",
+  "sourceCodeNote": "待公开源码仓库：GPL-3.0 要求分发修改版时提供对应源码，当前源码尚未公开，sourceCodeUrl 留空占位；公开仓库或提供获取方式后再回填，不伪造已公开。",
+  "license": "GPL-3.0",
+  "upstream": {
+    "name": "Futon",
+    "repo": "https://github.com/AppFuton/Futon",
+    "version": "10.0",
+    "commit": "4d801fa"
+  },
+  "note": "公网分发说明：Cloudflare Pages 单文件上限 25 MiB，34,439,091 字节的 app-release.apk（32.8 MiB）无法作为单文件直链部署，因此按 20 MiB 切成 parts/ 下两个静态分片；apkUrl 指向下载页 https://kuhai.de5.net/download/ ，页面自动下载分片、本地合并为 app-release.apk 并校验 sha256 后保存。若后续改用 Cloudflare R2 或其它可直链托管，把 apkUrl 换成直链并移除 apkParts 即可。"
+}

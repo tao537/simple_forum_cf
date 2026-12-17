@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#071e3d" />
+<title>下载 · 苦海阅读</title>
+<meta name="description" content="苦海阅读（com.kuhai.reader）Android 安装包下载页，版本 10.0-kuhai.1，基于开源项目 Futon 10.0，GPL-3.0 许可，支持 Android 6.0 及以上。" />
+<link rel="canonical" href="https://kuhai.de5.net/download/" />
+<link rel="icon" href="icon.png" />
+<style>
+  * { box-sizing: border-box; }
+  :root { --dl-ink:#eaf6ff; --dl-sub:#a9cbe3; --dl-dim:#7ea6c2; --dl-line:rgba(160,214,255,.18); --dl-card:rgba(255,255,255,.06); --dl-accent:#6fd3ff; }
+  html,body { margin:0; min-height:100%; }
+  body { font-family: system-ui,-apple-system,"PingFang SC","HarmonyOS Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif; color:var(--dl-ink);
+    background: radial-gradient(900px 520px at 12% 0%, rgba(24,116,168,.42), transparent 62%), radial-gradient(800px 520px at 92% 100%, rgba(16,84,130,.4), transparent 60%), linear-gradient(160deg,#04101b 0%,#071e33 48%,#0a2e4f 100%); }
+  .dl-wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 48px; }
+  .dl-ad { display:none; align-items:center; gap:8px; padding:9px 12px; border-radius:12px; background:#fff4dd; color:#5a4316; border:1px solid rgba(190,130,40,.35); font-size:12.5px; margin-bottom:16px; }
+  .dl-ad.on { display:flex; }
+  .dl-ad b { flex:none; font-size:10px; background:#5a4316; color:#fff4dd; padding:2px 6px; border-radius:5px; }
+  .dl-ad span { flex:1; min-width:0; }
+  .dl-ad button { border:0; background:rgba(90,67,22,.12); color:#5a4316; width:22px; height:22px; border-radius:50%; cursor:pointer; }
+  header.dl-hero { display:flex; gap:16px; align-items:center; padding:22px; border-radius:24px; background:linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.035)); border:1px solid var(--dl-line); backdrop-filter: blur(10px); box-shadow: 0 22px 50px rgba(0,0,0,.28); }
+  header.dl-hero img { width:76px; height:76px; border-radius:20px; box-shadow:0 10px 24px rgba(0,0,0,.35); flex:none; }
+  header.dl-hero h1 { margin:0; font-size:24px; letter-spacing:.02em; }
+  header.dl-hero p { margin:6px 0 0; color:var(--dl-sub); font-size:13px; line-height:1.6; }
+  .dl-badges { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .dl-badge { font-size:11px; padding:3px 9px; border-radius:99px; background:rgba(111,211,255,.14); color:#bfe9ff; border:1px solid rgba(111,211,255,.24); }
+  .dl-grid { display:grid; grid-template-columns: 1.15fr .85fr; gap:16px; margin-top:16px; }
+  @media (max-width: 700px) { .dl-grid { grid-template-columns: 1fr; } }
+  .dl-card { padding:20px; border-radius:20px; background:var(--dl-card); border:1px solid var(--dl-line); backdrop-filter: blur(10px); }
+  .dl-card h2 { margin:0 0 12px; font-size:15px; letter-spacing:.03em; color:#d9eeff; }
+  .dl-verline { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:4px; }
+  .dl-verline strong { font-size:22px; }
+  .dl-verline span { color:var(--dl-dim); font-size:12px; }
+  .dl-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:50px; margin-top:14px; border-radius:14px; border:0; font-size:15px; font-weight:700; text-decoration:none; cursor:pointer;
+    background:linear-gradient(135deg,#0d6fa5,#59c6f5); color:#02121f; box-shadow:0 14px 28px rgba(0,60,95,.42); }
+  .dl-btn.off { background:rgba(255,255,255,.08); color:#9fc3da; box-shadow:none; cursor:not-allowed; border:1px solid var(--dl-line); font-weight:600; }
+  .dl-bar { height:6px; margin-top:10px; border-radius:99px; background:rgba(255,255,255,.09); overflow:hidden; }
+  .dl-bar i { display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#0d6fa5,#6fd3ff); transition:width .18s ease; }
+  .dl-note { margin:9px 2px 0; font-size:12px; color:var(--dl-dim); line-height:1.65; overflow-wrap:anywhere; }
+  .dl-note.dl-ok { color:#9fe6b8; }
+  .dl-note.dl-err { color:#ffb3a8; }
+  ul.dl-changelog { margin:0; padding-left:18px; color:var(--dl-sub); font-size:13px; line-height:1.85; }
+  .dl-meta { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:4px; }
+  .dl-meta div { padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.045); border:1px solid rgba(160,214,255,.1); }
+  .dl-meta dt { font-size:11px; color:var(--dl-dim); margin:0 0 3px; }
+  .dl-meta dd { margin:0; font-size:13px; color:#e3f3ff; overflow-wrap:anywhere; }
+  .dl-variants { margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+  .dl-variant { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.045); border:1px solid rgba(160,214,255,.1); font-size:12.5px; color:var(--dl-sub); }
+  .dl-variant a { color:var(--dl-accent); text-decoration:none; font-weight:600; }
+  .dl-section { margin-top:16px; }
+  .dl-disclaimer { font-size:12.5px; color:#b6d3e7; line-height:1.85; }
+  .dl-disclaimer p { margin:0 0 8px; }
+  .dl-foot { margin-top:22px; text-align:center; color:#6f96b2; font-size:11.5px; line-height:1.8; }
+  .dl-foot a { color:#8fc9ea; }
+  code { font-family: ui-monospace,Menlo,Consolas,monospace; font-size:.92em; background:rgba(255,255,255,.08); padding:1px 5px; border-radius:5px; }
+</style>
+</head>
+<body>
+<div class="dl-wrap">
+  <div class="dl-ad" id="dl-ad"><b>广告</b><span id="dl-ad-text"></span><button id="dl-ad-close" aria-label="关闭">×</button></div>
+
+  <header class="dl-hero">
+    <img src="icon.png" alt="苦海阅读图标" />
+    <div>
+      <h1>苦海阅读</h1>
+      <p>联网阅读器 · 基于开源项目 Futon 二次开发 · 开箱即用内置源</p>
+      <div class="dl-badges">
+        <span class="dl-badge">GPL-3.0</span>
+        <span class="dl-badge">Android 6.0+</span>
+        <span class="dl-badge">包名 com.kuhai.reader</span>
+        <span class="dl-badge" id="dl-hero-ver">v10.0-kuhai.1</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="dl-grid">
+    <section class="dl-card">
+      <h2>下载安装</h2>
+      <div class="dl-verline"><strong id="dl-ver-name">v10.0-kuhai.1</strong><span id="dl-ver-date">2026-12-18 · 构建号 100000</span></div>
+      <button class="dl-btn off" id="dl-btn" type="button" disabled>正在读取版本信息…</button>
+      <div class="dl-bar" id="dl-bar" hidden><i id="dl-fill"></i></div>
+      <p class="dl-note" id="dl-note">正在读取版本信息…</p>
+      <div class="dl-variants" id="dl-variants"></div>
+    </section>
+
+    <section class="dl-card">
+      <h2>更新内容</h2>
+      <ul class="dl-changelog" id="dl-changelog"><li>基于 Futon 10.0（GPL-3.0）进行品牌化最小改造</li></ul>
+      <div class="dl-meta dl-section">
+        <div><dt>许可证</dt><dd id="dl-m-license">GPL-3.0</dd></div>
+        <div><dt>最低系统</dt><dd id="dl-m-min">Android 6.0 (API 23)</dd></div>
+        <div><dt>上游项目</dt><dd id="dl-m-up">Futon 10.0 · 4d801fa</dd></div>
+        <div><dt>源码</dt><dd id="dl-m-src">待公开源码仓库</dd></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="dl-card dl-section">
+    <h2>免责声明与使用条款</h2>
+    <div class="dl-disclaimer">
+      <p>本应用（苦海阅读）是基于开源项目 Futon 二次开发的阅读工具，遵循 GNU GPL-3.0 许可证。</p>
+      <p>本应用仅提供本地文件阅读与通用网络资源解析功能，不存储、制作或分发任何受版权保护的内容。应用内展示的在线内容均来自第三方站点，<strong>内容源由第三方提供，版权归原站点及原作者所有</strong>。</p>
+      <p>本应用仅供个人学习与阅读工具使用，请遵守所在地法律法规，支持正版阅读。</p>
+      <p>广告位默认关闭（<code>adEnabled=false</code>），不接入真实广告密钥；如启用由所选第三方广告组件提供，与本应用开发者无关。</p>
+    </div>
+  </section>
+
+  <p class="dl-foot">
+    苦海阅读 · GPL-3.0 · 对应源码：待公开源码仓库（见 version.json 的 sourceCodeUrl）<br/>
+    上游：<a href="https://github.com/AppFuton/Futon" rel="noopener" target="_blank">AppFuton/Futon</a> · 元数据文件：version.json / ads.json
+  </p>
+</div>
+
+<script>
+(function () {
+  var PAGE_URL = 'https://kuhai.de5.net/download/';
+  var PART_BASE = 'https://kuhai.de5.net/download/parts/';
+  var FALLBACK_VERSION = {
+    latest: {
+      versionName: '10.0-kuhai.1', versionCode: 100000, publishedAt: '2026-12-18',
+      apkUrl: PAGE_URL, apkFileName: 'app-release.apk',
+      apkParts: [
+        { url: PART_BASE + 'app-release-10.0-kuhai.1.apk.part1', sizeBytes: 20971520 },
+        { url: PART_BASE + 'app-release-10.0-kuhai.1.apk.part2', sizeBytes: 13467571 }
+      ],
+      sizeBytes: 34439091,
+      sha256: '7badd7d75063c5f06a5085ed7921ca848ea53834c33f9e9270711ffaf4bc1eef',
+      minAndroid: 'Android 6.0 (API 23)',
+      changelog: [
+        '基于 Futon 10.0（GPL-3.0）进行品牌化最小改造',
+        '应用名改为「苦海阅读」，包名 com.kuhai.reader，新图标与海洋蓝主题',
+        '移除 Sentry 崩溃上报与相关入口，无第三方遥测',
+        '关于页新增免责声明；内置源与扩展机制沿用上游',
+        '新增 ads.json 广告占位与 reader-download/ 下载页模板',
+        '2026-12-18 完成可安装 APK 构建：app-debug.apk（60,728,216 字节）与签名 app-release.apk（34,439,091 字节）'
+      ]
+    },
+    variants: [{ label: '通用版（universal）', abi: 'universal', apkUrl: PAGE_URL }],
+    sourceCodeUrl: '', license: 'GPL-3.0',
+    upstream: { name: 'Futon', version: '10.0', commit: '4d801fa' }
+  };
+  var FALLBACK_ADS = { adEnabled: false, provider: 'none', testBannerText: '测试广告位 · 占位展示' };
+  function $(id) { return document.getElementById(id); }
+  function txt(id, v) { if (v != null) $(id).textContent = v; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function fmtSize(n) { return n > 0 ? (n / 1048576).toFixed(1) + ' MB' : ''; }
+
+  var busy = false;
+
+  function failDownload(msg) {
+    busy = false;
+    var btn = $('dl-btn'), note = $('dl-note');
+    btn.disabled = false;
+    btn.classList.remove('off');
+    btn.textContent = '重新下载 APK';
+    note.className = 'dl-note dl-err';
+    note.textContent = msg + ' 请检查网络后重试；若在微信/QQ 内打开，请点右上角改用系统浏览器。';
+  }
+
+  function downloadChunked(L) {
+    if (busy) return;
+    busy = true;
+    var btn = $('dl-btn'), note = $('dl-note'), bar = $('dl-bar'), fill = $('dl-fill');
+    btn.disabled = true;
+    btn.classList.add('off');
+    btn.textContent = '准备下载…';
+    bar.hidden = false;
+    fill.style.width = '0%';
+    note.className = 'dl-note';
+    note.textContent = '正在获取安装包分片并本地合并，请保持页面打开…';
+    var total = L.sizeBytes || 0;
+    var parts = L.apkParts || [];
+    var loaded = 0;
+    function progress(label) {
+      var mb = (loaded / 1048576).toFixed(1);
+      var tot = total ? (total / 1048576).toFixed(1) : '';
+      btn.textContent = '正在下载分片 ' + label + ' · ' + mb + (tot ? ' / ' + tot : '') + ' MB';
+      if (total) fill.style.width = Math.min(100, loaded / total * 100).toFixed(1) + '%';
+    }
+    (async function () {
+      var buffers = [];
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        var res;
+        try { res = await fetch(p.url, { cache: 'no-store' }); }
+        catch (e) { return failDownload('下载分片 ' + (i + 1) + ' 失败（网络错误）。'); }
+        if (!res.ok) return failDownload('下载分片 ' + (i + 1) + ' 失败（HTTP ' + res.status + '）。');
+        var chunks = [], got = 0;
+        if (res.body && res.body.getReader) {
+          var reader = res.body.getReader();
+          for (;;) {
+            var r = await reader.read();
+            if (r.done) break;
+            chunks.push(r.value);
+            got += r.value.length;
+            loaded += r.value.length;
+            progress((i + 1) + '/' + parts.length);
+          }
+        } else {
+          var ab = await res.arrayBuffer();
+          chunks.push(new Uint8Array(ab));
+          got = ab.byteLength;
+          loaded += got;
+          progress((i + 1) + '/' + parts.length);
+        }
+        var need = p.sizeBytes || 0;
+        if (need && got !== need) return failDownload('分片 ' + (i + 1) + ' 大小不符（收到 ' + got + ' / 应为 ' + need + ' 字节）。');
+        var part = new Uint8Array(got), off = 0;
+        for (var c = 0; c < chunks.length; c++) { part.set(chunks[c], off); off += chunks[c].length; }
+        buffers.push(part);
+      }
+      var sum = 0;
+      for (var k = 0; k < buffers.length; k++) sum += buffers[k].length;
+      if (total && sum !== total) return failDownload('安装包大小不符（拼得 ' + sum + ' / 应为 ' + total + ' 字节）。');
+      var all = new Uint8Array(sum), pos = 0;
+      for (var m = 0; m < buffers.length; m++) { all.set(buffers[m], pos); pos += buffers[m].length; buffers[m] = null; }
+      if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+        btn.textContent = '正在校验 SHA-256…';
+        try {
+          var digest = await crypto.subtle.digest('SHA-256', all.buffer);
+          var hex = Array.prototype.map.call(new Uint8Array(digest), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+          if (L.sha256 && hex.toLowerCase() !== String(L.sha256).toLowerCase()) {
+            return failDownload('SHA-256 校验失败（' + hex + '），已取消下载。');
+          }
+        } catch (e) { /* 校验器不可用时不阻断保存 */ }
+      }
+      var fileName = L.apkFileName || 'app-release.apk';
+      var blob = new Blob([all], { type: 'application/vnd.android.package-archive' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+      loaded = sum;
+      fill.style.width = '100%';
+      busy = false;
+      btn.disabled = false;
+      btn.classList.remove('off');
+      btn.textContent = '重新下载 APK';
+      note.className = 'dl-note dl-ok';
+      note.textContent = '已生成 ' + fileName + '（' + fmtSize(sum) + '）并触发保存。若浏览器没有开始下载，请改用系统浏览器打开本页并允许下载文件。';
+    })().catch(function (e) {
+      failDownload('下载过程出错：' + (e && e.message ? e.message : e));
+    });
+  }
+
+  function renderVersion(v) {
+    var L = v.latest || FALLBACK_VERSION.latest;
+    txt('dl-ver-name', 'v' + L.versionName);
+    txt('dl-ver-date', (L.publishedAt || '') + (L.versionCode ? ' · 构建号 ' + L.versionCode : ''));
+    txt('dl-hero-ver', 'v' + L.versionName);
+    txt('dl-m-license', v.license || 'GPL-3.0');
+    txt('dl-m-min', L.minAndroid || 'Android 6.0 (API 23)');
+    txt('dl-m-up', (v.upstream && v.upstream.name ? v.upstream.name : 'Futon') + ' ' + (v.upstream && v.upstream.version ? v.upstream.version : '10.0') + (v.upstream && v.upstream.commit ? ' · ' + v.upstream.commit : ''));
+    txt('dl-m-src', v.sourceCodeUrl || '待公开源码仓库');
+    if (Array.isArray(L.changelog) && L.changelog.length) {
+      $('dl-changelog').innerHTML = L.changelog.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    }
+    var btn = $('dl-btn'), note = $('dl-note'), bar = $('dl-bar');
+    var hasParts = Array.isArray(L.apkParts) && L.apkParts.length > 0;
+    if (hasParts) {
+      btn.className = 'dl-btn';
+      btn.disabled = false;
+      btn.textContent = '下载 APK' + (L.sizeBytes ? ' · ' + fmtSize(L.sizeBytes) : '');
+      btn.onclick = function () { downloadChunked(L); };
+      note.textContent = '安装包由 ' + L.apkParts.length + ' 个静态分片组成（Cloudflare Pages 单文件上限 25 MiB），点击后浏览器自动合并为 ' + (L.apkFileName || 'app-release.apk') + ' 并校验 SHA-256' + (L.sha256 ? '：' + L.sha256 : '') + '。首次安装需在系统中允许安装未知来源应用。';
+    } else if (L.apkUrl) {
+      btn.className = 'dl-btn';
+      btn.disabled = false;
+      btn.textContent = '下载 APK' + (L.sizeBytes ? ' · ' + fmtSize(L.sizeBytes) : '');
+      btn.onclick = function () { window.location.href = L.apkUrl; };
+      note.textContent = '下载后请核对 SHA-256' + (L.sha256 ? '：' + L.sha256 : '（待维护者填写）') + '。首次安装需在系统中允许安装未知来源应用。';
+      bar.hidden = true;
+    } else {
+      btn.className = 'dl-btn off';
+      btn.disabled = true;
+      btn.textContent = '安装包尚未上传';
+      note.textContent = 'version.json 的 apkUrl 为空，请等待维护者上传安装包。';
+    }
+    var box = $('dl-variants');
+    var list = Array.isArray(v.variants) ? v.variants : [];
+    box.innerHTML = list.map(function (it) {
+      var link = it.apkParts && it.apkParts.length
+        ? '<a href="' + esc(L.apkUrl || PAGE_URL) + '">前往下载页</a>'
+        : (it.apkUrl ? '<a href="' + esc(it.apkUrl) + '">下载</a>' : '<span>待上传</span>');
+      return '<div class="dl-variant"><span>' + esc(it.label || it.abi || '通用版') + '</span>' + link + '</div>';
+    }).join('');
+  }
+
+  function renderAds(a) {
+    var on = !!(a.adEnabled && a.provider && a.provider !== 'none');
+    $('dl-ad').classList.toggle('on', on);
+    if (on) $('dl-ad-text').textContent = a.testBannerText || '测试广告位 · 占位展示';
+  }
+
+  $('dl-ad-close').addEventListener('click', function () { $('dl-ad').classList.remove('on'); });
+
+  renderVersion(FALLBACK_VERSION);
+  fetch('./version.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(renderVersion)
+    .catch(function () { /* 保持内置回退数据 */ });
+  fetch('./ads.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(renderAds)
+    .catch(function () { /* 保持广告关闭 */ });
+})();
+</script>
+</body>
+</html>

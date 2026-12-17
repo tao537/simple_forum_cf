@@ -1,0 +1,18 @@
+{
+  "adEnabled": false,
+  "provider": "none",
+  "supportedProviders": ["none", "test", "uni-ad", "agd-pro"],
+  "adUnitIds": {
+    "banner": "",
+    "interstitial": "",
+    "native": "",
+    "splash": ""
+  },
+  "testBannerText": "测试广告位 · 占位展示，不请求任何广告网络",
+  "compliance": {
+    "forceClick": false,
+    "blockContent": false,
+    "collectPersonalData": false
+  },
+  "note": "reader-download 独立部署用副本，与根目录 ads.json 保持一致。不含任何真实广告密钥。"
+}
