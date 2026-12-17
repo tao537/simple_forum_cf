@@ -92,6 +92,20 @@ const SITES_OTHER = [
   ['自媒体维基', 'https://www.zmt.wiki/', 'zmt.wiki'],
   ['毒鸡汤', 'https://8zt.cc/', '8zt.cc'],
 ];
+/* 办公 / 资讯：自旧版桌面（desktop.js）迁移，补齐工作台抽屉未覆盖的入口 */
+const SITES_WORK = [
+  ['腾讯文档', 'https://docs.qq.com', 'docs.qq.com'],
+  ['飞书', 'https://www.feishu.cn', 'feishu.cn'],
+  ['石墨文档', 'https://shimo.im', 'shimo.im'],
+  ['Notion', 'https://www.notion.so', 'notion.so'],
+  ['腾讯元宝', 'https://yuanbao.tencent.com', 'yuanbao.tencent.com'],
+  ['智谱清言', 'https://chatglm.cn', 'chatglm.cn'],
+  ['东方财富', 'https://www.eastmoney.com', 'eastmoney.com'],
+  ['雪球', 'https://xueqiu.com', 'xueqiu.com'],
+  ['澎湃新闻', 'https://www.thepaper.cn', 'thepaper.cn'],
+  ['IT之家', 'https://www.ithome.com', 'ithome.com'],
+  ['豆瓣电影榜', 'https://movie.douban.com/chart', 'movie.douban.com'],
+];
 const SITES_HOT = [
   ['知乎', 'https://www.zhihu.com', 'zhihu.com'],
   ['微博', 'https://weibo.com', 'weibo.com'],
@@ -807,6 +821,7 @@ function openSitesDrawer() {
     { n: '热门', list: SITES_HOT },
     { n: '二次元', list: SITES_ANIME },
     { n: '其他', list: SITES_OTHER },
+    { n: '办公资讯', list: SITES_WORK },
     { n: '站内', list: INNER_LINKS },
   ];
   drawerState.tab = 0; drawerState.search = '';
@@ -864,7 +879,7 @@ function allSearchItems() {
   for (const t of AI_TILES) arr.push({ n: t.n, u: t.u, d: t.d });
   for (const c of LS.get('custom_v1', [])) arr.push({ n: c.n, u: c.u, d: '' });
   for (const k of Object.keys(CATS)) for (const it of CATS[k].items) arr.push(toItem(it));
-  for (const it of [...SITES_HOT, ...SITES_ANIME, ...SITES_OTHER, ...INNER_LINKS]) arr.push(toItem(it));
+  for (const it of [...SITES_HOT, ...SITES_ANIME, ...SITES_OTHER, ...SITES_WORK, ...INNER_LINKS]) arr.push(toItem(it));
   return arr;
 }
 function filterTiles(q) {
