@@ -544,3 +544,233 @@ function boot() {
 }
 
 boot();
+
+/* ============================================================
+   macOS 高仿层：菜单栏 / 下拉菜单 / 控制中心 / 轻音乐
+   追加于 2026-12-17。轻音乐为 Web Audio 本机合成，零网络零外链。
+   ============================================================ */
+
+/* ---------- 轻音乐：舒缓和弦 + 稀疏五声旋律，全部本机振荡器 ---------- */
+const MUSIC = { ctx: null, master: null, lp: null, timer: null, playing: false, step: 0, vol: 0.35 };
+const MUSIC_CHORDS = [
+  [261.63, 329.63, 392.00, 493.88],
+  [220.00, 261.63, 329.63, 392.00],
+  [174.61, 220.00, 261.63, 329.63],
+  [196.00, 246.94, 293.66, 349.23],
+];
+const MUSIC_PENTA = [523.25, 587.33, 659.25, 783.99, 880.00];
+
+function musicVoice(freq, at, dur, peak, wave) {
+  const c = MUSIC.ctx;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = wave || 'sine';
+  o.frequency.setValueAtTime(freq, at);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(peak, at + 0.7);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g); g.connect(MUSIC.lp);
+  o.start(at); o.stop(at + dur + 0.08);
+}
+function musicStep() {
+  if (!MUSIC.playing || !MUSIC.ctx) return;
+  const at = MUSIC.ctx.currentTime + 0.08;
+  const chord = MUSIC_CHORDS[MUSIC.step % MUSIC_CHORDS.length];
+  chord.forEach((f, i) => musicVoice(f, at + i * 0.06, 5.6, 0.022, 'sine'));
+  if (MUSIC.step % 2 === 0) {
+    musicVoice(MUSIC_PENTA[(MUSIC.step * 3) % MUSIC_PENTA.length], at + 0.9, 2.4, 0.016, 'triangle');
+  }
+  if (MUSIC.step % 3 === 1) musicVoice(chord[0] / 2, at + 0.1, 5.2, 0.018, 'sine');
+  MUSIC.step++;
+}
+function musicSetVol(v) {
+  MUSIC.vol = Math.max(0, Math.min(1, v));
+  if (MUSIC.master) MUSIC.master.gain.value = MUSIC.vol * 0.22;
+}
+function musicEnsureCtx() {
+  if (MUSIC.ctx) return true;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  try {
+    const c = new AC();
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1900; lp.Q.value = 0.4;
+    const dl = c.createDelay(0.6); dl.delayTime.value = 0.28;
+    const fb = c.createGain(); fb.gain.value = 0.16;
+    const m = c.createGain(); m.gain.value = 0.0001;
+    lp.connect(m); lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(m);
+    m.connect(c.destination);
+    MUSIC.ctx = c; MUSIC.master = m; MUSIC.lp = lp;
+    musicSetVol(MUSIC.vol);
+  } catch { return false; }
+  return true;
+}
+async function musicStart() {
+  if (!musicEnsureCtx()) { toast('当前浏览器不支持音频播放'); return; }
+  try { await MUSIC.ctx.resume(); } catch { /* 浏览器策略拒绝时下面会提示 */ }
+  if (MUSIC.ctx.state !== 'running') { toast('请再点一次以允许播放'); return; }
+  MUSIC.playing = true;
+  musicStep();
+  MUSIC.timer = setInterval(musicStep, 2600);
+  document.body.dataset.music = '1';
+  document.body.dataset.musicState = MUSIC.ctx.state;
+  renderMusicUI();
+  toast('轻音乐已开启 · 环境舒缓');
+}
+function musicStop() {
+  MUSIC.playing = false;
+  clearInterval(MUSIC.timer); MUSIC.timer = null;
+  if (MUSIC.ctx) { try { MUSIC.ctx.suspend(); } catch { /* 忽略 */ } }
+  document.body.dataset.music = '0';
+  document.body.dataset.musicState = MUSIC.ctx ? MUSIC.ctx.state : 'none';
+  renderMusicUI();
+  toast('轻音乐已暂停');
+}
+function musicToggle() { if (MUSIC.playing) musicStop(); else musicStart(); }
+function renderMusicUI() {
+  const on = MUSIC.playing;
+  const b = $('dkMusicBtn'), c = $('dkControlMusic');
+  b.setAttribute('aria-pressed', String(on));
+  b.setAttribute('aria-label', on ? '暂停轻音乐' : '播放轻音乐');
+  b.title = on ? '暂停轻音乐' : '播放轻音乐（本机合成，无网络请求）';
+  c.setAttribute('aria-pressed', String(on));
+}
+
+/* ---------- 菜单数据：全部静态常量，动作由 execAct 统一派发 ---------- */
+const MENUS = {
+  apple: [
+    { t: '关于这台桌面', act: 'about' }, { sep: 1 },
+    { t: '系统设置…', k: '⌘,', act: 'control' }, { sep: 1 },
+    { t: '苦海论坛', act: 'open:/forum' }, { t: '站点导航', act: 'open:/nav' },
+  ],
+  file: [
+    { t: '新建自定义图标', k: '⌘N', act: 'custom' }, { t: '打开工具箱', act: 'open:/tools' },
+    { sep: 1 }, { t: '模板广场', act: 'open:/templates' }, { t: '两步验证码', act: 'open:/tools/totp' },
+  ],
+  edit: [
+    { t: '刷新实时热搜', k: '⌘R', act: 'refresh-hot' }, { t: '刷新城市天气', act: 'refresh-weather' },
+    { sep: 1 }, { t: '切换热搜平台', act: 'hot-next' },
+  ],
+  view: [
+    { t: '开/关动态壁纸', k: '⌘D', act: 'live' }, { t: '下一张桌面背景', k: '⌘B', act: 'wall' },
+    { sep: 1 }, { t: '显示/隐藏 Dock', act: 'dock' },
+  ],
+  go: [
+    { t: '苦海音乐', act: 'open:/music' }, { t: '公版书库', act: 'open:/novel' },
+    { t: '街机游戏', act: 'open:/games' }, { sep: 1 }, { t: '智能助手导航', act: 'open:/ai-nav' },
+  ],
+  window: [
+    { t: '控制中心', act: 'control' }, { t: '选择 AI 助手', act: 'aimodal' },
+    { sep: 1 }, { t: '轻音乐 开/关', act: 'music' },
+  ],
+  help: [
+    { t: '反馈问题', act: 'open:/forum' }, { t: '经典首页', act: 'open:/portal' },
+    { sep: 1 }, { t: '关于这台桌面', act: 'about' },
+  ],
+};
+
+function execAct(act) {
+  closeMenu(); toggleControl(false);
+  const click = (id) => { const el = $(id); if (el) el.click(); };
+  if (act.startsWith('open:')) { window.open(act.slice(5), '_blank', 'noopener'); return; }
+  switch (act) {
+    case 'about': showAbout(); break;
+    case 'control': toggleControl(true); break;
+    case 'custom': $('dkModalMask').hidden = false; $('dkModal').hidden = false; break;
+    case 'refresh-hot': loadHot(); toast('正在刷新实时热搜'); break;
+    case 'refresh-weather': loadWeather(); toast('正在刷新城市天气'); break;
+    case 'hot-next': {
+      const s = $('dkHotPlatform');
+      s.selectedIndex = (s.selectedIndex + 1) % s.options.length;
+      s.dispatchEvent(new Event('change'));
+      break;
+    }
+    case 'live': click('dkLiveBtn'); syncControl(); break;
+    case 'wall': click('dkWallBtn'); syncControl(); break;
+    case 'dock': click('dkDockHide'); break;
+    case 'aimodal': $('dkAiRow').querySelector('[data-ai="ask"]').click(); break;
+    case 'music': musicToggle(); syncControl(); break;
+    default: break;
+  }
+}
+function menuHTML(items) {
+  return items.map(it => it.sep
+    ? '<div class="dk-menu-sep" role="separator"></div>'
+    : '<button type="button" role="menuitem" data-act="' + it.act + '">' + it.t + (it.k ? '<span class="dk-menu-key">' + it.k + '</span>' : '') + '</button>'
+  ).join('');
+}
+function closeMenu() {
+  $('dkMenuPop').hidden = true;
+  document.querySelectorAll('.dk-menu-item, .dk-apple').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
+function openMenu(key, btn) {
+  const pop = $('dkMenuPop');
+  if (!pop.hidden && btn.getAttribute('aria-expanded') === 'true') { closeMenu(); return; }
+  toggleControl(false);
+  pop.innerHTML = menuHTML(MENUS[key] || []);
+  pop.style.left = Math.max(6, btn.getBoundingClientRect().left - 6) + 'px';
+  pop.hidden = false;
+  document.querySelectorAll('.dk-menu-item, .dk-apple').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  btn.setAttribute('aria-expanded', 'true');
+}
+function showAbout() {
+  const pop = $('dkMenuPop');
+  pop.innerHTML = '<div class="dk-menu-title">关于这台桌面</div>'
+    + '<div class="dk-menu-sep" role="separator"></div>'
+    + '<div class="dk-menu-title" style="font-weight:500;line-height:1.7;color:#5b5278">苦海桌面 2026.12<br>浅色磨砂 · macOS 风格<br>热搜 / 天气来自公开接口<br>轻音乐为本机合成</div>';
+  pop.style.left = '10px';
+  pop.hidden = false;
+}
+function toggleControl(force) {
+  const p = $('dkControl');
+  const show = typeof force === 'boolean' ? force : p.hidden;
+  if (show) { closeMenu(); syncControl(); }
+  p.hidden = !show;
+  $('dkControlBtn').setAttribute('aria-expanded', String(show));
+}
+function syncControl() {
+  const live = document.body.dataset.live === '1';
+  $('dkControlLive').setAttribute('aria-pressed', String(live));
+  $('dkControlLive').textContent = live ? '开' : '关';
+  $('dkMusicVol').value = String(Math.round(MUSIC.vol * 100));
+  renderMusicUI();
+}
+function renderMenuClock() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  $('dkMenuClock').textContent = p(d.getHours()) + ':' + p(d.getMinutes());
+  $('dkMenuDate').textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 周' + '日一二三四五六'[d.getDay()];
+}
+
+function initMacOS() {
+  MUSIC.vol = Number(LS.get('dk_music_vol_v2', 0.35)) || 0.35;
+  renderMenuClock();
+  renderMusicUI();
+  setInterval(renderMenuClock, 30000);
+  document.querySelectorAll('.dk-menu-item').forEach(b => {
+    b.addEventListener('click', (e) => { e.stopPropagation(); openMenu(b.dataset.menu, b); });
+  });
+  $('dkAppleBtn').addEventListener('click', (e) => { e.stopPropagation(); openMenu('apple', e.currentTarget); });
+  $('dkMenuPop').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-act]');
+    if (b) execAct(b.dataset.act);
+  });
+  $('dkMusicBtn').addEventListener('click', (e) => { e.stopPropagation(); musicToggle(); syncControl(); });
+  $('dkControlBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleControl(); });
+  $('dkControlClose').addEventListener('click', () => toggleControl(false));
+  $('dkControlMusic').addEventListener('click', () => { musicToggle(); syncControl(); });
+  $('dkMusicVol').addEventListener('input', (e) => {
+    musicSetVol(Number(e.target.value) / 100);
+    LS.set('dk_music_vol_v2', MUSIC.vol);
+  });
+  $('dkControlLive').addEventListener('click', () => { $('dkLiveBtn').click(); syncControl(); });
+  $('dkControlWall').addEventListener('click', () => { $('dkWallBtn').click(); syncControl(); });
+  document.addEventListener('click', (e) => {
+    if (!e.isTrusted) return;
+    if (!e.target.closest('.dk-menubar, .dk-menu-pop, .dk-control')) { closeMenu(); toggleControl(false); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeMenu(); toggleControl(false); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); $('dkLiveBtn').click(); syncControl(); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); $('dkWallBtn').click(); syncControl(); }
+  });
+}
+initMacOS();

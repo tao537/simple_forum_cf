@@ -21,6 +21,61 @@
   <span class="dk-glow dk-glow-b"></span>
 </div>
 
+
+<!-- macOS 风格菜单栏：固定在屏幕顶端，磨砂半透明 -->
+<header class="dk-menubar" aria-label="桌面菜单栏">
+  <div class="dk-menu-left">
+    <button class="dk-status dk-apple" id="dkAppleBtn" type="button" title="关于这台桌面" aria-label="关于这台桌面">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+        <path d="M16.2 12.8c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.3-.1-2.6.8-3.3.8-.7 0-1.8-.8-2.9-.8-1.5 0-2.9.9-3.6 2.2-1.6 2.7-.4 6.7 1.1 8.9.8 1.1 1.6 2.3 2.8 2.2 1.1 0 1.5-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.1 2.7-2.2.8-1.2 1.2-2.4 1.2-2.5 0 0-2.3-.9-2.5-3.6z"/>
+        <path d="M14 5.9c.6-.7 1-1.7.9-2.7-.9 0-2 .6-2.6 1.3-.6.7-1.1 1.7-.9 2.7 1 0 2-.5 2.6-1.3z"/>
+      </svg>
+    </button>
+    <span class="dk-app-name">苦海桌面</span>
+    <nav class="dk-menus" aria-label="应用菜单">
+      <button class="dk-menu-item" data-menu="file" type="button">文件</button>
+      <button class="dk-menu-item" data-menu="edit" type="button">编辑</button>
+      <button class="dk-menu-item" data-menu="view" type="button">显示</button>
+      <button class="dk-menu-item" data-menu="go" type="button">前往</button>
+      <button class="dk-menu-item" data-menu="window" type="button">窗口</button>
+      <button class="dk-menu-item" data-menu="help" type="button">帮助</button>
+    </nav>
+  </div>
+  <div class="dk-menu-right">
+    <button class="dk-status dk-music-status" id="dkMusicBtn" type="button" title="播放轻音乐" aria-label="播放轻音乐" aria-pressed="false">
+      <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M15.5 2.2v9.3a3 3 0 1 1-1.6-2.65V5.1l-6.2 1.4v7.1a3 3 0 1 1-1.6-2.65V5.25z"/></svg>
+    </button>
+    <span class="dk-status dk-wifi" title="已连接" aria-hidden="true">
+      <svg viewBox="0 0 20 16" width="15" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1.5 5.2a13 13 0 0 1 17 0"/><path d="M4.3 8.4a9 9 0 0 1 11.4 0"/><path d="M7.1 11.4a5 5 0 0 1 5.8 0"/><circle cx="10" cy="14" r="1.1" fill="currentColor" stroke="none"/></svg>
+    </span>
+    <button class="dk-status" id="dkControlBtn" type="button" title="控制中心" aria-label="控制中心" aria-expanded="false">
+      <svg viewBox="0 0 20 16" width="15" height="12" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="7" height="12" rx="3.5" opacity=".55"/><rect x="12" y="2" width="7" height="12" rx="3.5" opacity=".55"/><rect x="8.2" y="2.8" width="3.6" height="3.6" rx="1.8"/><rect x="8.2" y="9.6" width="3.6" height="3.6" rx="1.8"/></svg>
+    </button>
+    <span class="dk-menu-date" id="dkMenuDate">--</span>
+    <span class="dk-menu-clock" id="dkMenuClock">--:--</span>
+  </div>
+</header>
+
+<!-- 菜单栏下拉 -->
+<div class="dk-pop dk-menu-pop" id="dkMenuPop" hidden role="menu" aria-label="下拉菜单"></div>
+
+<!-- 控制中心 -->
+<section class="dk-pop dk-control" id="dkControl" hidden aria-label="控制中心">
+  <div class="dk-ctl-hd"><strong>控制中心</strong><button class="dk-ctl-x" id="dkControlClose" type="button" aria-label="关闭控制中心">✕</button></div>
+  <div class="dk-ctl-card">
+    <div class="dk-ctl-row">
+      <button class="dk-ctl-toggle" id="dkControlMusic" type="button" aria-pressed="false"><span>♫</span></button>
+      <div class="dk-ctl-info"><b>轻音乐</b><small>环境舒缓 · 本机合成</small></div>
+    </div>
+    <label class="dk-ctl-vol">音量 <input id="dkMusicVol" type="range" min="0" max="100" value="35" aria-label="轻音乐音量"></label>
+  </div>
+  <div class="dk-ctl-card">
+    <div class="dk-ctl-row"><span class="dk-ctl-ico">◉</span><div class="dk-ctl-info"><b>动态壁纸</b><small>柔光缓慢流动</small></div><button class="dk-ctl-switch" id="dkControlLive" type="button" aria-pressed="true">开</button></div>
+    <div class="dk-ctl-row"><span class="dk-ctl-ico">🎨</span><div class="dk-ctl-info"><b>桌面外观</b><small>4 套浅色渐变</small></div><button class="dk-ctl-switch" id="dkControlWall" type="button">切换</button></div>
+  </div>
+  <div class="dk-ctl-foot">⌘ 苦海桌面 · 数据来自公开接口</div>
+</section>
+
 <main class="dk-stage">
 
   <!-- 右上胶囊 -->
