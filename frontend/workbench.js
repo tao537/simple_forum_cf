@@ -247,9 +247,11 @@ function iconEl(item, cls, fallbackText) {
   if (item.d) {
     const img = document.createElement('img');
     img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+    /* 首字常驻，favicon 加载成功才盖上去；失败或挂起都保留文字 */
+    img.className = 'wb-favicon';
+    img.addEventListener('load', () => img.classList.add('wb-favicon-on'), { once: true });
+    img.addEventListener('error', () => img.remove(), { once: true });
     img.src = prox('https://favicon.im/' + item.d);
-    img.addEventListener('error', () => { img.remove(); ic.textContent = fb; }, { once: true });
-    ic.textContent = '';
     ic.appendChild(img);
   }
   return ic;
@@ -465,9 +467,10 @@ function renderNba(cached) {
     if (src) {
       const img = document.createElement('img');
       img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+      img.className = 'wb-favicon';
+      img.addEventListener('load', () => img.classList.add('wb-favicon-on'), { once: true });
+      img.addEventListener('error', () => img.remove(), { once: true });
       img.src = src;
-      img.addEventListener('error', () => { img.remove(); lg.textContent = abbr; }, { once: true });
-      lg.textContent = '';
       lg.appendChild(img);
     }
     const nm = document.createElement('span');

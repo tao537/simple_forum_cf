@@ -300,15 +300,18 @@ function makeIcon(item, cls) {
   el.className = cls || 'dk-ic';
   el.style.setProperty('--i1', item.c1 || '#8b7be0');
   el.style.setProperty('--i2', item.c2 || '#5b4ea8');
-  el.textContent = item.e || '•';
+  const fb = item.e || (item.n || '•').slice(0, 1);
+  el.textContent = fb;
   if (item.domain) {
     const img = document.createElement('img');
     img.alt = '';
     img.loading = 'lazy';
     img.referrerPolicy = 'no-referrer';
+    /* 首字常驻，favicon 加载成功才盖上去；失败或挂起都保留文字，不再出现深色空块 */
+    img.className = 'dk-favicon';
+    img.addEventListener('load', () => { img.classList.add('dk-favicon-on'); el.title = item.n; }, { once: true });
+    img.addEventListener('error', () => { img.remove(); }, { once: true });
     img.src = proxyUrl('https://favicon.im/' + item.domain);
-    img.addEventListener('error', () => { img.remove(); el.textContent = item.e || (item.n || '•').slice(0, 1); }, { once: true });
-    el.textContent = '';
     el.appendChild(img);
     el.title = item.n;
   }
@@ -364,14 +367,16 @@ function dockIcon(item) {
   if (item.ext) { a.target = '_blank'; a.rel = 'noopener'; }
   a.style.setProperty('--i1', item.c1 || '#8b7be0');
   a.style.setProperty('--i2', item.c2 || '#5b4ea8');
-  a.textContent = item.e || '•';
+  const fb = item.e || (item.n || '•').slice(0, 1);
+  a.textContent = fb;
   if (item.domain) {
     const img = document.createElement('img');
     img.alt = item.n;
     img.loading = 'lazy';
+    img.className = 'dk-favicon';
+    img.addEventListener('load', () => img.classList.add('dk-favicon-on'), { once: true });
+    img.addEventListener('error', () => img.remove(), { once: true });
     img.src = proxyUrl('https://favicon.im/' + item.domain);
-    img.addEventListener('error', () => { img.remove(); a.textContent = item.e || (item.n || '•').slice(0, 1); }, { once: true });
-    a.textContent = '';
     a.appendChild(img);
   }
   a.addEventListener('click', (ev) => openItem(item, ev));
