@@ -17,6 +17,187 @@ const LS = {
 const L = (n, u, e, c1, c2) => ({ n, u, e, c1, c2 });
 const X = (n, u, domain, e) => ({ n, u, domain, e: e || n.slice(0, 1), ext: true });
 
+/* 恢复的 150 条外链（184 条过滤 34 条后）。自动生成于 2026-12-17 站点收尾。 */
+/* 来源 logs/restored-184.csv；仅作抽屉入口，不进首屏主推。 */
+
+const RESTORED_SOFT = [
+  X('软件下载 · th-sjy.com', 'http://www.th-sjy.com', 'th-sjy.com'),
+  X('软件下载 · fffxx.com', 'https://fffxx.com', 'fffxx.com'),
+  X('软件下载 · foxirj.com', 'https://foxirj.com', 'foxirj.com'),
+  X('软件下载 · getknowledge.cn', 'https://getknowledge.cn/teach/data/software/886.html', 'getknowledge.cn'),
+  X('软件下载 · ruancang.net', 'https://ruancang.net', 'ruancang.net'),
+  X('软件下载 · 0daydown.com', 'https://www.0daydown.com', '0daydown.com'),
+  X('软件下载 · 423down.com', 'https://www.423down.com', '423down.com'),
+  X('软件下载 · 666888.best', 'https://www.666888.best', '666888.best'),
+  X('软件下载 · fuzhugou.com', 'https://www.fuzhugou.com', 'fuzhugou.com'),
+  X('软件下载 · ghxi.com', 'https://www.ghxi.com', 'ghxi.com'),
+  X('软件下载 · ligonggong.com', 'https://www.ligonggong.com', 'ligonggong.com'),
+  X('软件下载 · mefcl.com', 'https://www.mefcl.com', 'mefcl.com'),
+  X('软件下载 · yrxitong.com', 'https://www.yrxitong.com', 'yrxitong.com'),
+  X('软件下载 · yutu.cn', 'https://www.yutu.cn/popsoft.html', 'yutu.cn'),
+  X('软件下载 · ziyuanxiong.cn', 'https://ziyuanxiong.cn', 'ziyuanxiong.cn'),
+];
+const RESTORED_READ = [
+  X('在线小说 · caomeiyx.cn', 'http://www.caomeiyx.cn', 'caomeiyx.cn'),
+  X('在线漫画 · 1lib.tk', 'https://1lib.tk', '1lib.tk'),
+  X('在线漫画 · alhs.xyz', 'https://alhs.xyz', 'alhs.xyz'),
+  X('在线漫画 · book.jyacg.com', 'https://book.jyacg.com', 'book.jyacg.com'),
+  X('在线小说 · gdqs.org', 'https://gdqs.org', 'gdqs.org'),
+  X('在线漫画 · libgen.ink', 'https://libgen.ink', 'libgen.ink'),
+  X('在线小说 · mikagogo.com', 'https://mikagogo.com', 'mikagogo.com'),
+  X('在线小说 · sakuradisplay.com', 'https://sakuradisplay.com', 'sakuradisplay.com'),
+  X('在线小说 · sharemoe.net', 'https://sharemoe.net', 'sharemoe.net'),
+  X('在线小说 · taoo.xyz', 'https://taoo.xyz', 'taoo.xyz'),
+  X('在线漫画 · w.linovelib.com', 'https://w.linovelib.com', 'w.linovelib.com'),
+  X('在线小说 · gracg.com', 'https://www.gracg.com', 'gracg.com'),
+  X('在线漫画 · mobinovels.com', 'https://www.mobinovels.com', 'mobinovels.com'),
+  X('在线小说 · pajiai.com', 'https://www.pajiai.com', 'pajiai.com'),
+  X('在线小说 · pixiv.net', 'https://www.pixiv.net', 'pixiv.net'),
+  X('在线小说 · pixivision.net', 'https://www.pixivision.net/zh', 'pixivision.net'),
+  X('在线漫画 · qidian.com', 'https://www.qidian.com/2cy', 'qidian.com'),
+  X('在线漫画 · shencou.com', 'https://www.shencou.com', 'shencou.com'),
+  X('在线漫画 · yamibo.com', 'https://www.yamibo.com', 'yamibo.com'),
+  X('在线漫画 · yodu.org', 'https://www.yodu.org', 'yodu.org'),
+];
+const RESTORED_ANIME = [
+  X('ACG社区 · chunchao.ai', 'https://chunchao.ai/?ref=5fae35a5-0f95-479c-9927-0b54385f3abe', 'chunchao.ai'),
+  X('ACG游戏 · dibidibi.cn', 'https://dibidibi.cn', 'dibidibi.cn'),
+  X('AD', 'https://equity.tmall.com/tm?agentId=a2c637d264bc4dd6&bc_fl_src=tmall_market_llb_1_2700769&llbPlatform=_pube&llbOsd=1&di=__IDFA__&dim=__IMEI__&oaid=__OAID__&caid=__CAID__&sy=llb', 'equity.tmall.com'),
+  X('在线动漫 · koharu.to', 'https://koharu.to', 'koharu.to'),
+  X('DZMM – 与 AI 角色畅聊，创造无限可能 · l1', 'https://l1.kjncr.com/l2dh972', 'l1.kjncr.com'),
+  X('ACG社区 · lspfls.xyz', 'https://lspfls.xyz', 'lspfls.xyz'),
+  X('在线动漫 · man-wa.com', 'https://man-wa.com', 'man-wa.com'),
+  X('在线动漫 · manhuapica.com', 'https://manhuapica.com', 'manhuapica.com'),
+  X('在线动漫 · noy1.top', 'https://noy1.top', 'noy1.top'),
+  X('ACG游戏 · space.bilibili.com', 'https://space.bilibili.com/23186444/favlist?fid=449370744', 'space.bilibili.com'),
+  X('千速猫 · t.jopeki.com', 'https://t.jopeki.com/?pid=52', 't.jopeki.com'),
+  X('在线动漫 · web.nicecat.cc', 'https://web.nicecat.cc', 'web.nicecat.cc'),
+  X('在线动漫 · wnacg.date', 'https://wnacg.date', 'wnacg.date'),
+  X('在线动漫 · acgndog.com', 'https://www.acgndog.com', 'acgndog.com'),
+  X('ACG社区 · bbdacg1.com', 'https://www.bbdacg1.com/?ref=chooiin', 'bbdacg1.com'),
+  X('ACG游戏 · missevan.com', 'https://www.missevan.com', 'missevan.com'),
+  X('ACG社区 · nyantaku.com', 'https://www.nyantaku.com', 'nyantaku.com'),
+  X('ACG游戏 · rainkmc.com', 'https://www.rainkmc.com', 'rainkmc.com'),
+  X('姬游社 · sego99.com', 'https://www.sego99.com/?cy', 'sego99.com'),
+  X('ACG社区 · xdgame.io', 'https://xdgame.io', 'xdgame.io'),
+];
+const RESTORED_RES = [
+  X('永硕网盘式个人页', 'http://thislinda.ys168.com', 'thislinda.ys168.com'),
+  X('发现资源 · alyunpan.com', 'https://alyunpan.com', 'alyunpan.com'),
+  X('发现资源 · bbs.leyuxyz.com', 'https://bbs.leyuxyz.com', 'bbs.leyuxyz.com'),
+  X('发现资源 · iao.su', 'https://iao.su', 'iao.su'),
+  X('发现资源 · pan666.cn', 'https://pan666.cn', 'pan666.cn'),
+  X('盘搜-网盘搜索', 'https://pansoo.com', 'pansoo.com'),
+  X('发现资源 · tuostudy.com', 'https://tuostudy.com', 'tuostudy.com'),
+  X('百思派电影网站', 'https://www.bestpipe.cn/?utm_source=WZ-ziyuanfenxiang&utm_medium=WZziyuanfenxiang-tuijian&utm_id=WZ-ziyuanfenxiang', 'bestpipe.cn'),
+  X('发现资源 · chenbo.info', 'https://www.chenbo.info', 'chenbo.info'),
+  X('火车太堵', 'https://www.hctd1.com/?utm_source=WZ-ziyuanfenxiang&utm_medium=WZziyuanfenxiang-huo che&utm_id=WZ-ziyuanfenxiang', 'hctd1.com'),
+  X('发现资源 · panjdzy.com', 'https://www.panjdzy.com', 'panjdzy.com'),
+  X('发现资源 · yunpanziyuan.xyz', 'https://www.yunpanziyuan.xyz', 'yunpanziyuan.xyz'),
+  X('莆田潮牌鞋服-工厂', 'https://xie.yixuev.com?ziyuan', 'xie.yixuev.com'),
+  X('发现资源 · yunpan1.24kdh.cn', 'https://yunpan1.24kdh.cn', 'yunpan1.24kdh.cn'),
+];
+const RESTORED_PIC = [
+  X('在线美图 · acgwz.com', 'https://acgwz.com', 'acgwz.com'),
+  X('在线美图 · bgm.tv', 'https://bgm.tv', 'bgm.tv'),
+  X('在线美图 · dimtown.com', 'https://dimtown.com', 'dimtown.com'),
+  X('Vercel 托管页面', 'https://forlandingpage.vercel.app', 'forlandingpage.vercel.app'),
+  X('在线美图 · fufugal.com', 'https://fufugal.com', 'fufugal.com'),
+  X('在线美图 · mcyacg.com', 'https://mcyacg.com', 'mcyacg.com'),
+  X('在线美图 · hacg.mov', 'https://www.hacg.mov', 'hacg.mov'),
+  X('在线美图 · mikuclub.win', 'https://www.mikuclub.win', 'mikuclub.win'),
+  X('在线美图 · mtuacg.org', 'https://www.mtuacg.org', 'mtuacg.org'),
+  X('在线美图 · nyato.com', 'https://www.nyato.com', 'nyato.com'),
+];
+const RESTORED_LIFE = [
+  X('韩剧网', 'https://hanju.com', 'hanju.com'),
+  X('娱乐生活 · soupian.one', 'https://soupian.one', 'soupian.one'),
+  X('娱乐生活 · 518dir.com', 'https://www.518dir.com', '518dir.com'),
+  X('娱乐生活 · 51kanju.cn', 'https://www.51kanju.cn', '51kanju.cn'),
+  X('娱乐生活 · acgdy.cn', 'https://www.acgdy.cn', 'acgdy.cn'),
+  X('娱乐生活 · free8.cn', 'https://www.free8.cn', 'free8.cn'),
+  X('娱乐生活 · keke1.app', 'https://www.keke1.app', 'keke1.app'),
+  X('娱乐生活 · zengxia.com', 'https://www.zengxia.com', 'zengxia.com'),
+  X('娱乐生活 · yingheapp.com', 'https://yingheapp.com', 'yingheapp.com'),
+  X('娱乐生活 · zhuiyingmao2.com', 'https://zhuiyingmao2.com', 'zhuiyingmao2.com'),
+];
+const RESTORED_TOOL = [
+  X('工具大全 · soutushenqi.com', 'http://soutushenqi.com/home', 'soutushenqi.com'),
+  X('免费一键生成PPT', 'https://www.islide.cc/ai-beta?mtm_campaign=KDH', 'islide.cc'),
+  X('工具大全 · lightai.com.cn', 'https://www.lightai.com.cn/square', 'lightai.com.cn'),
+  X('免费自动生成PPT', 'https://www.qzoffice.com?from=ziyuan', 'qzoffice.com'),
+  X('工具大全 · xiaoyuxiezuo.com', 'https://www.xiaoyuxiezuo.com/AI_A23948E', 'xiaoyuxiezuo.com'),
+];
+const RESTORED_MORE = [
+  X('QQ 客服 / 联系链接', 'http://wpa.qq.com/msgrd?V=3&uin=78812275Site=QQ&Menu=yes', 'wpa.qq.com'),
+  X('公安备案信息页', 'http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=51012402001027', 'beian.gov.cn'),
+  X('陕西猕猴桃基地', 'http://www.bhcsg.com', 'bhcsg.com'),
+  X('2026年度最新招标 入围招标', 'http://www.gxsczb.com', 'gxsczb.com'),
+  X('svip影院', 'http://www.svip145.com', 'svip145.com'),
+  X('51吃瓜', 'https://818chigua2.com', '818chigua2.com'),
+  X('值得一看 · 8zt.cc', 'https://8zt.cc/index.html', '8zt.cc'),
+  X('ACG目录', 'https://acgmulu.com?utm_source=www.2dhz.com', 'acgmulu.com'),
+  X('ACG里世界', 'https://acgn.zone', 'acgn.zone'),
+  X('Blog · anime1.me', 'https://anime1.me', 'anime1.me'),
+  X('工信部备案信息页', 'https://beian.miit.gov.cn', 'beian.miit.gov.cn'),
+  X('Blog · bky88.cc', 'https://bky88.cc/cbgnw', 'bky88.cc'),
+  X('小火の土豆栽培园', 'https://blog.moeli-desu.com', 'blog.moeli-desu.com'),
+  X('Gal领域', 'https://galgame.zone?utm_source=www.2dhz.com', 'galgame.zone'),
+  X('GAL图书馆', 'https://gallibrary.pw', 'gallibrary.pw'),
+  X('绮梦ACG', 'https://game.acgs.one', 'game.acgs.one'),
+  X('英语辅导', 'https://m.beijing.gedu.org', 'm.beijing.gedu.org'),
+  X('摩豆智能', 'https://maudelclaw.ai', 'maudelclaw.ai'),
+  X('梦璃', 'https://moeli-desu.com', 'moeli-desu.com'),
+  X('南宁房产网', 'https://nn.yjzf.com', 'nn.yjzf.com'),
+  X('常用推荐 · pan.baidu.com', 'https://pan.baidu.com', 'pan.baidu.com'),
+  X('Tensou', 'https://tensou.app', 'tensou.app'),
+  X('Tron能量租赁', 'https://tronzl.com', 'tronzl.com'),
+  X('Blog · aafun.cc', 'https://www.aafun.cc', 'aafun.cc'),
+  X('二刺螈导航', 'https://www.acg123.co', 'acg123.co'),
+  X('ACG导航', 'https://www.acgdh.cc', 'acgdh.cc'),
+  X('Blog · agedm.org', 'https://www.agedm.org', 'agedm.org'),
+  X('高防cdn', 'https://www.aiwcloud.com', 'aiwcloud.com'),
+  X('常用推荐 · aliyundrive.com', 'https://www.aliyundrive.com', 'aliyundrive.com'),
+  X('闪电图床', 'https://www.boltp.com', 'boltp.com'),
+  X('Crx搜搜', 'https://www.crxsoso.com', 'crxsoso.com'),
+  X('全球经济资讯', 'https://www.fxbrokertrust.com/zh-cn/insights/news', 'fxbrokertrust.com'),
+  X('网站优化', 'https://www.hwtb.org', 'hwtb.org'),
+  X('Blog · iwara.tv', 'https://www.iwara.tv', 'iwara.tv'),
+  X('Blog · jzsdm1.com', 'https://www.jzsdm1.com', 'jzsdm1.com'),
+  X('常用推荐 · kedou.life', 'https://www.kedou.life', 'kedou.life'),
+  X('常用推荐 · kol123.com', 'https://www.kol123.com', 'kol123.com'),
+  X('鲲 Galgame 论坛', 'https://www.kungal.com', 'kungal.com'),
+  X('螺杆泵', 'https://www.lfpumps.com', 'lfpumps.com'),
+  X('整装管理软件', 'https://www.liansi.com/wms', 'liansi.com'),
+  X('Blog · lmm88.com', 'https://www.lmm88.com', 'lmm88.com'),
+  X('Blog · mgnacg.com', 'https://www.mgnacg.com', 'mgnacg.com'),
+  X('AI一键论文', 'https://www.qianbixiezuo.com?i=opyZ', 'qianbixiezuo.com'),
+  X('Shaolin', 'https://www.shaolinmart.com', 'shaolinmart.com'),
+  X('Blog · tucao.fun', 'https://www.tucao.fun', 'tucao.fun'),
+  X('值得一看 · ufov8.com', 'https://www.ufov8.com', 'ufov8.com'),
+  X('Performance Learning', 'https://www.umu.com/ask', 'umu.com'),
+  X('外贸网站推广', 'https://www.xamqy.cn', 'xamqy.cn'),
+  X('樱花导航', 'https://www.yvura.com', 'yvura.com'),
+  X('温湿度控制仪表', 'https://www.yycj.com.cn', 'yycj.com.cn'),
+  X('采购与招标网 入围招标 食堂招标', 'https://www.zgzbcgw.net', 'zgzbcgw.net'),
+  X('全国招标采购与投标网', 'https://www.zgzczb.com', 'zgzczb.com'),
+  X('设备招标 服务招标 工程招标', 'https://www.zyzbcg.cn', 'zyzbcg.cn'),
+  X('腾讯域名页面', 'https://wx.qq.com', 'wx.qq.com'),
+  X('腾讯域名页面', 'https://y.qq.com', 'y.qq.com'),
+  X('智瑞创想', 'https://zhiruicx.com', 'zhiruicx.com'),
+];
+const RESTORED_GROUPS = [
+  { id: 'restored_soft', name: '软件下载 · 恢复', ids: ['restored_soft'], items: RESTORED_SOFT },
+  { id: 'restored_read', name: '阅读漫画 · 恢复', ids: ['restored_read'], items: RESTORED_READ },
+  { id: 'restored_anime', name: '二次元ACG · 恢复', ids: ['restored_anime'], items: RESTORED_ANIME },
+  { id: 'restored_res', name: '资源搜索 · 恢复', ids: ['restored_res'], items: RESTORED_RES },
+  { id: 'restored_pic', name: '美图壁纸 · 恢复', ids: ['restored_pic'], items: RESTORED_PIC },
+  { id: 'restored_life', name: '生活购物 · 恢复', ids: ['restored_life'], items: RESTORED_LIFE },
+  { id: 'restored_tool', name: '实用工具 · 恢复', ids: ['restored_tool'], items: RESTORED_TOOL },
+  { id: 'restored_more', name: '更多资源 · 恢复', ids: ['restored_more'], items: RESTORED_MORE },
+];
+
+
 const AI = [
   X('豆包', 'https://www.doubao.com/chat/', 'doubao.com', '🫘'),
   X('元宝', 'https://yuanbao.tencent.com', 'yuanbao.tencent.com', '💠'),
@@ -256,6 +437,7 @@ X('毒鸡汤', 'https://8zt.cc/', '8zt.cc'),
     X('微信网页版', 'https://wx.qq.com/', 'wx.qq.com'),
   ] },
   { id: 'office', name: '办公效率', tint: ['#72a6c9', '#38628a'], items: [
+  { id: 'restored', name: '恢复资源', ids: ['restored'], items: RESTORED_GROUPS.flatMap((g) => g.items) },
     L('JSON 工具', '/tools/json', '{}', '#5a8bc4', '#2b4f80'),
     L('时间戳', '/tools/timestamp', '⏱️', '#6d84b8', '#37477e'),
     L('文本对比', '/tools/text-diff', '⇄', '#6fa89a', '#2f6b5e'),
@@ -385,19 +567,18 @@ const FOLDER_GROUPS = [
   { id: 'ai',      name: 'AI工具',     ids: ['ai'] },
   { id: 'core',    name: '核心游戏',   ids: ['core', 'arcade'] },
   { id: 'read',    name: '阅读漫画',   ids: ['read', 'comic'] },
-  { id: 'links',   name: '常用工具',   ids: ['links', 'util'] },
+  { id: 'links',   name: '常用工具',   ids: ['links', 'util', 't002_工具'] },
   { id: 'anime',   name: '二次元 ACG', ids: ['anime', 'dm', 'acg'] },
   /* 原「其他」62 条按 T002 分类拆开；AI 16 条已在 ai 组，不重复 */
   { id: 't002_study', name: '学习资源', ids: ['t002_学习'] },
   { id: 't002_life',  name: '生活购物', ids: ['t002_生活'] },
   { id: 't002_nav',   name: '网站导航', ids: ['t002_导航'] },
-  { id: 't002_tool',  name: '实用工具', ids: ['t002_工具'] },
   { id: 't002_media', name: '影音社区', ids: ['t002_影音', 'media', 'fun', 't002_社区'] },
   { id: 'pic',     name: '美图壁纸',   ids: ['pic'] },
   { id: 'soft',    name: '软件下载',   ids: ['soft'] },
   { id: 'res',     name: '资源搜索',   ids: ['res'] },
   { id: 'office',  name: '办公管理',   ids: ['office', 'work', 'finance'] },
-
+  { id: 'restored', name: '恢复资源',  ids: ['restored'], items: RESTORED_GROUPS.flatMap((g) => g.items) },
 ];
 function allFolders() {
   const map = new Map(FOLDERS.map((f) => [f.id, f]));
@@ -408,6 +589,12 @@ function allFolders() {
   }));
   const custom = LS.get('dk_custom_v2', []);
   if (custom.length) list.push({ id: 'custom', name: '我的添加', tint: ['#6fa9a0', '#2e6b62'], items: custom });
+  /* 恢复资源：抽屉内按原栏目分组展示（150 条），不占额外文件夹格 */
+  const restored = list.find((x) => x.id === 'restored');
+  if (restored) {
+    restored.items = RESTORED_GROUPS.flatMap((g) => g.items);
+    restored.subgroups = RESTORED_GROUPS.map((g) => ({ name: g.name.replace(' · 恢复', ''), items: g.items }));
+  }
   return list;
 }
 
@@ -483,7 +670,25 @@ function openDrawer(f) {
   $('dkDrawerTitle').textContent = f.name + ' · ' + f.items.length + ' 个入口';
   const g = $('dkDrawerGrid');
   g.textContent = '';
-  for (const item of f.items) g.appendChild(appLink(item));
+  if (f.subgroups && f.subgroups.length) {
+    /* 恢复资源：按原栏目分组渲染，组内每格仍是一行链接入口 */
+    g.style.gridTemplateColumns = '1fr';
+    for (const sg of f.subgroups) {
+      const box = document.createElement('div');
+      box.className = 'dk-restore-group';
+      const hd = document.createElement('div');
+      hd.className = 'dk-restore-hd';
+      hd.textContent = sg.name + ' · ' + sg.items.length;
+      const grid = document.createElement('div');
+      grid.className = 'dk-drawer-grid dk-restore-grid';
+      for (const item of sg.items) grid.appendChild(appLink(item));
+      box.append(hd, grid);
+      g.appendChild(box);
+    }
+  } else {
+    g.style.gridTemplateColumns = '';
+    for (const item of f.items) g.appendChild(appLink(item));
+  }
   $('dkMask').hidden = false;
   $('dkDrawer').hidden = false;
 }

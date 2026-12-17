@@ -686,3 +686,9 @@ span.dk-status { cursor: default; }
   .dk-inst-ask { animation: none !important; }
   .dk-inst-ask-btns button:hover { transform: none; }
 }
+
+/* ---------- 恢复资源抽屉：按原栏目分组（2026-12-17 收尾追加） ---------- */
+.dk-restore-group { margin-bottom: 18px; }
+.dk-restore-hd { font-size: 12px; font-weight: 700; color: #5b4f86; padding: 6px 2px 8px; border-bottom: 1px solid rgba(90,78,140,.14); margin-bottom: 8px; }
+.dk-restore-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 767px) { .dk-restore-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
