@@ -54,7 +54,7 @@
         <span class="tag">✦ GAME ✦</span>
         <div class="ico">◈</div>
         <h1>娱乐游戏</h1>
-        <div class="desc">分享<b>好游戏</b> · 封面<b>截图</b> · 资源<b>下载</b> · 游玩<b>心得</b></div>
+        <div class="desc">分享<b>好游戏</b> · 封面<b>截图</b> · 游玩<b>心得</b> · <b>讨论</b>交流</div>
         <span class="go">START 进入 →</span>
       </div>
     </a>
@@ -99,7 +99,9 @@
         </div>
       </div>
 
-      <div class="panel">
+      <!-- 桌面模式本轮顺手隐藏：这里会渲染用户上传的游戏封面图，
+           仅做展示层隐藏（保留 DOM，旧脚本 initGames 照常写入、不报错），不改动任何旧页业务逻辑。 -->
+      <div class="panel" style="display:none">
         <div class="panel-hd">
           <h2>最新游戏</h2>
           <a class="panel-more" href="/game.html">全部 →</a>
@@ -163,7 +165,7 @@
       <a class="more-card" href="/games"><span class="m-ico">🎮</span><span class="m-name">小游戏</span><span class="m-desc">打开即玩 · 无需登录</span></a>
       <a class="more-card" href="/games/daily"><span class="m-ico">🎯</span><span class="m-name">每日一题</span><span class="m-desc">24点 · 动动脑子</span></a>
       <a class="more-card" href="/templates"><span class="m-ico">🗂️</span><span class="m-name">模板广场</span><span class="m-desc">投稿 · 审核 · 复制即用</span></a>
-      <a class="more-card" href="/game.html"><span class="m-ico">◈</span><span class="m-name">娱乐游戏</span><span class="m-desc">封面截图 · 资源下载</span></a>
+      <a class="more-card" href="/game.html"><span class="m-ico">◈</span><span class="m-name">娱乐游戏</span><span class="m-desc">游戏分享 · 游玩心得</span></a>
     </div>
   </section>
 
@@ -195,6 +197,7 @@
         <a href="/video.html">影视</a>
         <a href="/notifications.html">消息通知</a>
         <a href="/login.html">登录 / 注册</a>
+        <a href="/desktop">桌面模式（实验）</a>
       </div>
     </div>
     <div class="bottom-bar">
