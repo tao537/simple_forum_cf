@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1200px; height: 900px; overflow: hidden;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(140deg, #2b2350 0%, #3d2f6b 45%, #5b3f92 100%); }
+  .bg1, .bg2 { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .5; }
+  .bg1 { width: 620px; height: 620px; background: #7f6bd6; top: -180px; left: -120px; }
+  .bg2 { width: 540px; height: 540px; background: #d97bb0; bottom: -220px; right: -100px; }
+  .wrap { position: relative; height: 100%; padding: 64px 76px; display: flex; flex-direction: column; }
+  .tag { align-self: flex-start; padding: 10px 22px; border-radius: 99px;
+    background: rgba(255,255,255,.16); color: #e9e2ff; font-size: 22px; letter-spacing: 2px; }
+  h1 { margin: 42px 0 12px; color: #fff; font-size: 92px; line-height: 1.1; letter-spacing: 2px; }
+  .sub { margin: 0; color: #d9cff5; font-size: 34px; line-height: 1.5; }
+  .tiles { margin-top: auto; display: flex; gap: 18px; }
+  .t { width: 132px; height: 132px; border-radius: 18px; display: flex;
+    align-items: center; justify-content: center; font-size: 54px; font-weight: 700; color: #776b8f;
+    background: rgba(255,255,255,.9); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+  .t.hi { background: #f4d97b; color: #fff; }
+  .foot { margin-top: 26px; color: #bdb2e0; font-size: 22px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<div class="bg1"></div><div class="bg2"></div>
+<div class="wrap">
+  <span class="tag">苦海小游戏 · 01</span>
+  <h1>动动手指<br>合成 2048</h1>
+  <p class="sub">方向键一滑，相同数字合并<br>你能冲到多少？</p>
+  <div class="tiles"><div class="t">2</div><div class="t">4</div><div class="t">8</div><div class="t">32</div><div class="t hi">2048</div></div>
+  <div class="foot">点开即玩 · 无需登录 · 本站自主开发</div>
+</div>
+</body>
+</html>
