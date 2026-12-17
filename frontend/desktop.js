@@ -68,6 +68,82 @@ const FOLDERS = [
     X('Cloudflare', 'https://dash.cloudflare.com', 'dash.cloudflare.com', '☁️'),
     X('V2EX', 'https://www.v2ex.com', 'v2ex.com', 'V'),
   ] },
+  { id: 'anime', name: '二次元', tint: ['#e58ab0', '#a84d7c'], items: [
+    X('哔哩哔哩', 'https://www.bilibili.com', 'bilibili.com'),
+    X('trace.moe', 'https://trace.moe/', 'trace.moe'),
+    X('白鹭学园', 'https://srsg.moe/', 'srsg.moe'),
+    X('萌哩', 'https://www.moely.link/', 'moely.link'),
+    X('星尘星言', 'https://home.starsay.space/', 'home.starsay.space'),
+    X('ACGN导航', 'https://acgnmap.com/', 'acgnmap.com'),
+    X('二次元导航网', 'https://www.ecydhw.com/', 'ecydhw.com'),
+    X('ManyACG', 'https://manyacg.top/', 'manyacg.top'),
+    X('JoyACG', 'https://joyacg.com/', 'joyacg.com'),
+    X('ACG DUDE', 'https://www.acgdude.cc/', 'acgdude.cc'),
+  ] },
+  { id: 'more', name: '其他', tint: ['#7b8fd0', '#3f528f'], items: [
+    X('讯飞星火', 'https://xinghuo.xfyun.cn/', 'xinghuo.xfyun.cn'),
+    X('讯飞内容运营大师', 'https://turbodesk.xfyun.cn/', 'turbodesk.xfyun.cn'),
+    X('小鱼AI写作', 'https://www.xiaoyuxiezuo.com/', 'xiaoyuxiezuo.com'),
+    X('搜图神器', 'https://soutushenqi.com/', 'soutushenqi.com'),
+    X('客栈365', 'https://ai.kezhan365.com/', 'ai.kezhan365.com'),
+    X('ChatPPT', 'https://www.chat-ppt.com/', 'chat-ppt.com'),
+    X('字体家AI造字', 'https://www.ai.zitijia.com/', 'ai.zitijia.com'),
+    X('怪瘦AI', 'https://www.guaishouai.com/', 'guaishouai.com'),
+    X('光AI', 'https://www.lightai.com.cn/', 'lightai.com.cn'),
+    X('AI先行者', 'https://www.aicbo.com/', 'aicbo.com'),
+    X('eSheep', 'https://www.esheep.com/', 'esheep.com'),
+    X('Suno 歌曲生成', 'https://suno.songin.ai/', 'suno.songin.ai'),
+    X('AIhub', 'https://www.aihub.cn/', 'aihub.cn'),
+    X('一起用AI', 'https://17yongai.com/', '17yongai.com'),
+    X('0mo AI社区', 'https://0mo.com/', '0mo.com'),
+    X('宣小二', 'https://www.xuanxiaoer.com/', 'xuanxiaoer.com'),
+    X('爱课程（中国大学MOOC）', 'https://www.icourses.cn/', 'icourses.cn'),
+    X('大学资源网', 'http://www.dxzy163.com/', 'dxzy163.com'),
+    X('得到', 'https://www.igetget.com/', 'igetget.com'),
+    X('学习强国', 'https://www.xuexi.cn/', 'xuexi.cn'),
+    X('超星尔雅', 'http://erya.mooc.chaoxing.com/', 'erya.mooc.chaoxing.com'),
+    X('终身教育平台', 'http://le.ouchn.cn/', 'le.ouchn.cn'),
+    X('网易公开课', 'https://open.163.com/', 'open.163.com'),
+    X('学堂在线', 'https://www.xuetangx.com/', 'xuetangx.com'),
+    X('译学馆', 'https://www.yxgapp.com/', 'yxgapp.com'),
+    X('超星学习通', 'https://apps.chaoxing.com/', 'apps.chaoxing.com'),
+    X('千聊', 'https://pc.qlchat.com/', 'pc.qlchat.com'),
+    X('夸克文档', 'https://doc.quark.cn/', 'doc.quark.cn'),
+    X('KM查询', 'https://kmcha.com/', 'kmcha.com'),
+    X('喜马拉雅', 'https://www.ximalaya.com/', 'ximalaya.com'),
+    X('央视直播', 'https://tv.cctv.com/live/', 'tv.cctv.com'),
+    X('京东', 'https://www.jd.com/', 'jd.com'),
+    X('闲鱼', 'https://www.goofish.com/', 'goofish.com'),
+    X('多抓鱼', 'https://www.duozhuayu.com/', 'duozhuayu.com'),
+    X('孔夫子旧书网', 'https://www.kongfz.com/', 'kongfz.com'),
+    X('转转', 'http://www.zhuanzhuan.com/', 'zhuanzhuan.com'),
+    X('找靓机', 'https://www.zhaoliangji.com/', 'zhaoliangji.com'),
+    X('只二', 'https://www.goshare2.com/', 'goshare2.com'),
+    X('妃鱼', 'https://www.feiyu.live/', 'feiyu.live'),
+    X('有路网', 'https://www.youlu.net/', 'youlu.net'),
+    X('胖虎奢侈品', 'https://ponhu.cn/', 'ponhu.cn'),
+    X('包大师', 'https://www.ibaodashi.com/', 'ibaodashi.com'),
+    X('京东拍拍二手', 'https://2.jd.com/', '2.jd.com'),
+    X('阿里巴巴供应商', 'https://supplier.alibaba.com/', 'supplier.alibaba.com'),
+    X('跟哈工具', 'https://www.genha.com/', 'genha.com'),
+    X('狗狗查', 'https://www.ggcha.com/', 'ggcha.com'),
+    X('光速图床', 'https://www.gsimg.com/', 'gsimg.com'),
+    X('SimilarSites', 'https://www.similarsites.com/', 'similarsites.com'),
+    X('万物皆可对比', 'https://versus.com/cn', 'versus.com'),
+    X('书签地球', 'https://www.bookmarkearth.cn/', 'bookmarkearth.cn'),
+    X('Win12 网页版', 'https://win12.gitapp.cn/', 'win12.gitapp.cn'),
+    X('老照片修复', 'https://jpghd.com/', 'jpghd.com'),
+    X('快导航网', 'https://www.hifast.cn/', 'hifast.cn'),
+    X('笔点导航', 'https://www.bidianer.com/', 'bidianer.com'),
+    X('果汁导航', 'https://guozhivip.com/', 'guozhivip.com'),
+    X('春秋搜索导航', 'https://www.chunqiuss.com/', 'chunqiuss.com'),
+    X('豌豆PRO', 'https://www.wandou1.com/', 'wandou1.com'),
+    X('网站搜索神器', 'https://www.aifun7.com/', 'aifun7.com'),
+    X('只读', 'https://www.rdonly.com/', 'rdonly.com'),
+    X('iMyShare', 'https://imyshare.com/', 'imyshare.com'),
+    X('自媒体维基', 'https://www.zmt.wiki/', 'zmt.wiki'),
+    X('毒鸡汤', 'https://8zt.cc/', '8zt.cc'),
+  ] },
   { id: 'office', name: '办公效率', tint: ['#72a6c9', '#38628a'], items: [
     L('JSON 工具', '/tools/json', '{}', '#5a8bc4', '#2b4f80'),
     L('时间戳', '/tools/timestamp', '⏱️', '#6d84b8', '#37477e'),
@@ -114,7 +190,7 @@ function makeIcon(item, cls) {
     img.loading = 'lazy';
     img.referrerPolicy = 'no-referrer';
     img.src = proxyUrl('https://favicon.im/' + item.domain);
-    img.addEventListener('error', () => img.remove(), { once: true });
+    img.addEventListener('error', () => { img.remove(); el.textContent = item.e || (item.n || '•').slice(0, 1); }, { once: true });
     el.textContent = '';
     el.appendChild(img);
     el.title = item.n;
@@ -177,7 +253,7 @@ function dockIcon(item) {
     img.alt = item.n;
     img.loading = 'lazy';
     img.src = proxyUrl('https://favicon.im/' + item.domain);
-    img.addEventListener('error', () => img.remove(), { once: true });
+    img.addEventListener('error', () => { img.remove(); a.textContent = item.e || (item.n || '•').slice(0, 1); }, { once: true });
     a.textContent = '';
     a.appendChild(img);
   }
