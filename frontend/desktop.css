@@ -262,6 +262,13 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 
 .dk-footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 10.5px; color: rgba(60,50,95,.62); }
 .dk-footer a:hover { text-decoration: underline; }
+/* 版本切换：简约版 → 复杂版（页脚按钮，手机端也可见） */
+.dk-foot-switch {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px;
+  background: rgba(255,255,255,.82); border: 1px solid rgba(90,120,210,.35);
+  color: #3f5bb0; font-weight: 700; text-decoration: none;
+}
+.dk-foot-switch:hover { text-decoration: none; background: #fff; color: #2f4aa0; }
 
 /* ---------- 抽屉 ---------- */
 .dk-drawer-mask, .dk-modal-mask { position: fixed; inset: 0; background: rgba(38, 30, 70, .28); backdrop-filter: blur(3px); z-index: 50; }
@@ -326,9 +333,9 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 /* ---------- 手机：全屏桌面，不套手机壳 ---------- */
 @media (max-width: 767px) {
   .dk-stage { padding: 38px 13px 150px; }
-  /* 手机端胶囊组改为文档流横排，避免压住搜索框（新增「复杂版」后列变高） */
-  .dk-topright { position: static; justify-content: flex-end; flex-wrap: wrap; margin-bottom: 10px; }
-  .dk-topright-col { flex-direction: row; }
+  .dk-topright { top: 36px; right: 12px; }
+  /* 手机端胶囊列空间有限，切换入口改走页脚按钮，不压住搜索框 */
+  .dk-topright .dk-switch-pill { display: none; }
   .dk-pill { min-height: 30px; padding: 4px 10px; font-size: 10.5px; }
   .dk-clockbox { position: static; color: #fff; }
   .dk-clock { font-size: 36px; }
