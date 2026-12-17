@@ -358,7 +358,7 @@ async function loadHot() {
   });
   $('wbHotList').innerHTML = '<li class="wb-wait">正在获取真实热榜…</li>';
   try {
-    const d = await getJson(prox('https://uapis.cn/api/v1/misc/hotboard?type=' + encodeURIComponent(hotType)));
+    const d = await getJson(prox('https://uapis.cn/api/v1/misc/hotboard?type=' + encodeURIComponent(hotType)), 12000);
     LS.set('hot_cache_' + hotType, { ts: Date.now(), d });
     renderHot(d, false);
   } catch {
