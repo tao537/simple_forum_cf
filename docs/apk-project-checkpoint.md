@@ -12,13 +12,13 @@
 |---|---|
 | 阶段4 开源底座调研 | ✅ `docs/reader-apk-survey.md`（Futon / TachiyomiX / Legado MD3 / Sakura Read / Zen Read 不可核实） |
 | 选型 | ✅ **Futon**（`AppFuton/Futon`，GPL-3.0，v10.0，devel `4d801fa`） |
-| 独立工程 | ✅ `/home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk/`（独立 git，分支 `kuhai`，提交 `47c7900`，tag `v10.0-kuhai.1`，未混入主站） |
+| 独立工程 | ✅ `/home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk/`（独立 git，分支 `kuhai`，HEAD `04b7fb3`，功能提交 `47c7900` 打 tag `v10.0-kuhai.1`，未混入主站） |
 | 最小改造 | ✅ 应用名「苦海阅读」、包名 `com.kuhai.reader`、新图标/启动页/海洋蓝配色、移除 Sentry、关于页免责声明 |
 | 配置模板 | ✅ `ads.json`（占位、默认关闭）、`version.json`、`reader-download/` 下载页模板 |
 | APK 产物 | ❌ **未产出**（缺 `platforms;android-36`、`build-tools;36.0.0`、Gradle 9.3.1；按指令不下载大 SDK） |
 | Web/PWA 预览 | ✅ `kuhai_reader_apk/preview/`（无头 Edge 实测，0 console 报错，390×844 无溢出） |
 | 真机验收 | ⏳ 待人工（出包后） |
-| 备份 | ✅ APK `/home/zhong/Disk_C/ai/backup/kuhai_reader_apk-20261218-001108.tar.gz`（33 MB，3151 项）；主站 ``/home/zhong/Disk_C/ai/backup/simple_forum_cf-20261218-001218.tar.gz`` |
+| 备份 | ✅ APK `/home/zhong/Disk_C/ai/backup/kuhai_reader_apk-20261218-001412.tar.gz`（41 MB，3189 项）；主站 ``/home/zhong/Disk_C/ai/backup/simple_forum_cf-20261218-001218.tar.gz`` |
 | 发布/登录 | ⛔ 未登录任何第三方、未上传商店、未接真实广告密钥 |
 
 ---
@@ -48,7 +48,7 @@
 ### 2. 独立仓库与基线
 
 - 目录：`/home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk/`（浅克隆 48 MB，2320 文件）。
-- git：分支 `kuhai`，基线 `4d801fa`（上游 `devel`），提交 `47c7900`，tag `v10.0-kuhai.1`；远端仅保留 `upstream`（不推主站、不推上游）。
+- git：分支 `kuhai`，基线 `4d801fa`（上游 `devel`），功能提交 `47c7900`（tag `v10.0-kuhai.1`）→ 截图提交 `04b7fb3`；远端仅保留 `upstream`（不推主站、不推上游）。
 - `git status` 干净。
 
 ### 3. 最小改造（详见 `kuhai_reader_apk/docs/CHANGES.md`）
@@ -86,13 +86,13 @@
 
 | 产物 | 路径 |
 |---|---|
-| APK 独立工程 | `/home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk/`（commit `47c7900`，tag `v10.0-kuhai.1`） |
+| APK 独立工程 | `/home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk/`（HEAD `04b7fb3`；功能提交 `47c7900` = tag `v10.0-kuhai.1`；`04b7fb3` 追加 `docs/screenshots/` 预览验收截图） |
 | 调研报告 | `simple_forum_cf/docs/reader-apk-survey.md` |
 | 本 Checkpoint | `simple_forum_cf/docs/apk-project-checkpoint.md` |
 | 加时赛/夜战 Checkpoint | `simple_forum_cf/docs/night-sprint-checkpoint.md` |
 | APK 总结 | `simple_forum_cf/logs/final-summary-reader-apk.md` |
 | 夜战总结 | `simple_forum_cf/logs/final-summary-night-sprint.md` |
-| APK 备份 | `/home/zhong/Disk_C/ai/backup/kuhai_reader_apk-20261218-001108.tar.gz`（33 MB，3151 项，自校验通过） |
+| APK 备份 | `/home/zhong/Disk_C/ai/backup/kuhai_reader_apk-20261218-001412.tar.gz`（41 MB，3189 项，自校验通过） |
 | 主站备份 | ``/home/zhong/Disk_C/ai/backup/simple_forum_cf-20261218-001218.tar.gz`` |
 
 ---

@@ -13,7 +13,7 @@
 ## 二、APK 项目结果
 
 - 底座：**Futon 10.0**（GPL-3.0，`4d801fa`）→ 苦海阅读 v10.0-kuhai.1。
-- 独立仓库：`/home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk/`，commit `47c7900`，tag `v10.0-kuhai.1`，未混入主站。
+- 独立仓库：`/home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk/`，commit `04b7fb3`（HEAD `04b7fb3`；功能提交 `47c7900` = tag `v10.0-kuhai.1`；`04b7fb3` 追加 `docs/screenshots/` 预览验收截图），未混入主站。
 - 改造：包名 `com.kuhai.reader`、应用名 苦海阅读、新图标/启动页/海洋蓝配色、移除 Sentry（含引导页与设置入口）、关于页免责声明。
 - 模板：`ads.json`（默认关闭、0 真实密钥）、`version.json`、`reader-download/` 下载页（「安装包待构建」态实测）。
 - 预览：`preview/index.html`，Edge CDP 实测 0 console error；390×844 无溢出；书架/发现/搜索/详情/阅读翻页/跨章/目录/字号/主题/书签/TXT 导入/漫画单双页/广告占位/免责声明/PWA 全通过。
@@ -27,7 +27,7 @@
 
 ## 四、备份与回滚
 
-- APK：`/home/zhong/Disk_C/ai/backup/kuhai_reader_apk-20261218-001108.tar.gz`（33 MB）
+- APK：`/home/zhong/Disk_C/ai/backup/kuhai_reader_apk-20261218-001412.tar.gz`（41 MB）
 - 主站：``/home/zhong/Disk_C/ai/backup/simple_forum_cf-20261218-001218.tar.gz``
 - 回滚：主站文档 `git revert` 本轮文档提交；APK `git checkout 4d801fa -- <path>` 或解压备份覆盖。
 

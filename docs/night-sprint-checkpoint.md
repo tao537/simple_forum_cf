@@ -11,7 +11,7 @@
 | 交付项 | 状态 |
 |---|---|
 | 阶段4 调研（`docs/reader-apk-survey.md`） | ✅ |
-| 阶段5 独立工程 + 最小改造（`kuhai_reader_apk/`，commit `47c7900`） | ✅ |
+| 阶段5 独立工程 + 最小改造（`kuhai_reader_apk/`，HEAD `04b7fb3`；功能提交 `47c7900` + 截图提交 `04b7fb3`） | ✅ |
 | 阶段5 配置模板（`ads.json` / `version.json` / `reader-download/`） | ✅ |
 | 阶段5 构建说明与脚本（`BUILD_APK.md` / `scripts/build_apk.sh`） | ✅ |
 | 阶段5 Web/PWA 预览（`preview/`） | ✅ 实测 0 报错 |
@@ -46,6 +46,6 @@
 
 ## 四、备份/回滚
 
-- APK 备份：`/home/zhong/Disk_C/ai/backup/kuhai_reader_apk-20261218-001108.tar.gz`
+- APK 备份：`/home/zhong/Disk_C/ai/backup/kuhai_reader_apk-20261218-001412.tar.gz`
 - 主站备份：``/home/zhong/Disk_C/ai/backup/simple_forum_cf-20261218-001218.tar.gz``
 - 未改主站业务代码（仅新增 `docs/` 与 `logs/` 四份文档），回滚以 `git revert` 本次文档提交即可。

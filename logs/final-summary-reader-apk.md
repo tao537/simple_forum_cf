@@ -9,12 +9,12 @@
 |---|---|---|
 | 4 调研 | 底座调研报告 | `docs/reader-apk-survey.md` |
 | 5 工程 | 独立 git 仓库（Futon 10.0 衍生） | `/home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk/` |
-| 5 改造 | 苦海阅读 v10.0-kuhai.1（commit `47c7900`，tag `v10.0-kuhai.1`） | 同上 |
+| 5 改造 | 苦海阅读 v10.0-kuhai.1（HEAD `04b7fb3`；功能提交 `47c7900` = tag `v10.0-kuhai.1`；`04b7fb3` 追加 `docs/screenshots/` 预览验收截图） | 同上 |
 | 5 配置 | `ads.json`、`version.json`、`reader-download/` | 同上 |
 | 5 预览 | Web/PWA 交互预览 | `kuhai_reader_apk/preview/index.html` |
 | 5 构建说明 | `BUILD_APK.md` + `scripts/build_apk.sh` | 同上 |
 | 6 文档 | APK checkpoint / 夜战 checkpoint / 总结 | `docs/apk-project-checkpoint.md`、`docs/night-sprint-checkpoint.md`、`logs/final-summary-night-sprint.md`、本文件 |
-| 6 备份 | APK tar.gz | `/home/zhong/Disk_C/ai/backup/kuhai_reader_apk-20261218-001108.tar.gz` |
+| 6 备份 | APK tar.gz | `/home/zhong/Disk_C/ai/backup/kuhai_reader_apk-20261218-001412.tar.gz` |
 | 6 备份 | 主站 tar.gz | ``/home/zhong/Disk_C/ai/backup/simple_forum_cf-20261218-001218.tar.gz`` |
 
 ## 二、底座与许可证
@@ -68,7 +68,7 @@
 
 ## 八、备份与回滚
 
-- APK 工程备份：`/home/zhong/Disk_C/ai/backup/kuhai_reader_apk-20261218-001108.tar.gz`（33 MB，3151 项，自校验通过）。
+- APK 工程备份：`/home/zhong/Disk_C/ai/backup/kuhai_reader_apk-20261218-001412.tar.gz`（41 MB，3189 项，自校验通过）。
 - 主站备份：``/home/zhong/Disk_C/ai/backup/simple_forum_cf-20261218-001218.tar.gz``。
 - 回滚 APK 改造：`cd kuhai_reader_apk && git checkout 4d801fa -- <path>`；或直接解压备份 tar.gz 覆盖目录。
 - 回滚主站文档：`git revert <本次文档提交>`（不回退站点前端）。
