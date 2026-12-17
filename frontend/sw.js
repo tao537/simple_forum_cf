@@ -1,0 +1,89 @@
+/* ============================================================
+   sw.js — 苦海音乐 PWA 离线静态壳
+   仅在 music.html 注册；只在根 scope 内对下面这份白名单生效。
+   严格边界：
+     · 不缓存 /api/* 与任何非白名单 URL
+     · 不拦截非 GET 请求
+     · 不拦截跨域请求
+     · 不改写页面内容、不改播放器引擎、不动 localStorage
+   策略：网络优先，成功则写入缓存；离线时回退缓存（忽略 ?v= 查询串）。
+   版本常量升一位，activate 时清理所有旧版 kuhai-music-* 缓存。
+   新增于 2026-12-17。
+   ============================================================ */
+
+const VERSION = 'v1';
+const CACHE_PREFIX = 'kuhai-music-';
+const CACHE = CACHE_PREFIX + VERSION;
+
+/* 音乐页静态壳：路径白名单，查询串（?v=）不影响匹配 */
+const SHELL_PATHS = [
+  '/music',
+  '/music.css',
+  '/music-playlists.js',
+  '/spotify.js',
+  '/music-save.js',
+  '/music-save.css',
+  '/manifest.webmanifest',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+];
+const SHELL = new Set(SHELL_PATHS);
+
+/* 安装期预热：逐个 add 且允许个别失败，避免一个资源 404 拖垮整个 SW */
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.allSettled(SHELL_PATHS.map((u) => cache.add(u)));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names
+      .filter((n) => n.startsWith(CACHE_PREFIX) && n !== CACHE)
+      .map((n) => caches.delete(n)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+
+  // 非 GET 一律不拦
+  if (req.method !== 'GET') return;
+
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+
+  // 跨域、非同源不拦
+  if (url.origin !== self.location.origin) return;
+
+  // 后端接口永不缓存、永不拦截（包括带查询串的情况）
+  if (url.pathname.startsWith('/api/')) return;
+
+  // 白名单之外（含所有旧页、common.js、vendor、CF beacon 等）一律不拦
+  if (!SHELL.has(url.pathname)) return;
+
+  event.respondWith(networkFirst(req));
+});
+
+async function networkFirst(req) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(req);
+    // 只缓存同源基本响应，避免把 opaque / 重定向响应写进壳
+    if (res && res.ok && res.type === 'basic') {
+      try { await cache.put(req, res.clone()); } catch (e) { /* 配额不足等情况忽略 */ }
+    }
+    return res;
+  } catch (e) {
+    const hit = await cache.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    return new Response('离线，且这个页面还没有缓存。联网打开一次 /music 即可。', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  }
+}
