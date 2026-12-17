@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>苦海工作台 · 个人起始页</title>
+<meta name="description" content="苦海工作台：星空壁纸下的个人起始页，实时天气、全网热搜、NBA 比分、待办事项、实时翻译、备忘录、习惯打卡与常用网站一屏直达。">
+<link rel="canonical" href="https://kuhai.de5.net/workbench">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23161a4a'/%3E%3Ctext x='50' y='72' font-size='54' text-anchor='middle' fill='%23c9d4ff' font-family='serif'%3E%E6%B5%B7%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/workbench.css">
+</head>
+<body>
+
+<noscript>
+  <div class="wb-noscript">
+    <b>苦海工作台需要启用 JavaScript</b>
+    <p>你也可以直接访问这些入口：</p>
+    <a href="/">苦海桌面</a>
+    <a href="/portal">经典首页</a>
+    <a href="/nav">站点导航</a>
+    <a href="/ai-nav">智能助手导航</a>
+    <a href="/tools">工具箱</a>
+    <a href="/forum">苦海论坛</a>
+    <a href="/music">苦海音乐</a>
+    <a href="/novel">公版书库</a>
+    <a href="/games">小游戏</a>
+  </div>
+</noscript>
+
+<div class="wb-sky" aria-hidden="true">
+  <div class="wb-stars" id="wbStars"></div>
+  <div class="wb-glow"></div>
+  <svg class="wb-mount" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 250 L120 190 L230 232 L360 140 L480 214 L600 158 L740 236 L860 170 L980 226 L1110 150 L1240 210 L1340 176 L1440 230 L1440 320 L0 320 Z" fill="#141a3d" opacity=".75"/>
+    <path d="M0 286 L150 240 L290 274 L430 216 L560 268 L720 222 L840 276 L1000 226 L1130 272 L1270 232 L1440 270 L1440 320 L0 320 Z" fill="#0a0e26" opacity=".95"/>
+  </svg>
+</div>
+
+<main class="wb-main">
+  <aside class="wb-rail" aria-label="分类与设置">
+    <span class="wb-avatar" title="苦海 · 工作台" aria-hidden="true">海</span>
+    <button class="wb-rbtn wb-on" type="button" data-rail="home" title="回到顶部" aria-label="回到顶部">⌂<span>主页</span></button>
+    <button class="wb-rbtn" type="button" data-rail="ai" title="AI 工具" aria-label="AI 工具">✦<span>AI</span></button>
+    <button class="wb-rbtn" type="button" data-rail="code" title="编程开发" aria-label="编程开发">⌨<span>编程</span></button>
+    <button class="wb-rbtn" type="button" data-rail="design" title="设计素材" aria-label="设计素材">◐<span>设计</span></button>
+    <button class="wb-rbtn" type="button" data-rail="fun" title="摸鱼放松" aria-label="摸鱼放松">☕<span>摸鱼</span></button>
+    <button class="wb-rbtn" type="button" data-rail="media" title="影音娱乐" aria-label="影音娱乐">♪<span>影音</span></button>
+    <button class="wb-rbtn" type="button" data-rail="add" title="添加自定义应用" aria-label="添加自定义应用">＋<span>添加</span></button>
+    <div class="wb-rail-foot">
+      <button class="wb-rbtn" type="button" data-rail="settings" title="设置" aria-label="设置">⚙<span>设置</span></button>
+      <button class="wb-rbtn" type="button" data-rail="live" title="切换背景动效" aria-label="切换背景动效" aria-pressed="true">◑<span>动效</span></button>
+    </div>
+  </aside>
+
+  <header class="wb-top">
+    <div class="wb-clockwrap">
+      <div class="wb-clock" id="wbClock">--:--</div>
+      <div class="wb-date" id="wbDate">加载中…</div>
+    </div>
+    <form class="wb-search" id="wbSearchForm" role="search" autocomplete="off">
+      <button class="wb-sel" id="wbEngineBtn" type="button" title="切换搜索引擎" aria-label="切换搜索引擎">百度</button>
+      <input id="wbSearchInput" type="search" placeholder="百度一下，你就知道" aria-label="搜索" spellcheck="false">
+      <span class="wb-kbd" id="wbKbd" aria-hidden="true">Ctrl K</span>
+      <button class="wb-sbtn" id="wbLangBtn" type="button" title="打开实时翻译" aria-label="打开实时翻译">文</button>
+      <button class="wb-sbtn wb-sbtn-main" type="submit" title="搜索" aria-label="搜索">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+  </header>
+
+  <!-- 第一排：天气 / 日历 / 全网热搜 -->
+  <section class="wb-row wb-row1" aria-label="天气日历热搜">
+    <article class="wb-card wb-weather" aria-label="天气">
+      <div class="wb-hd">
+        <select id="wbCity" class="wb-city" aria-label="切换城市"></select>
+        <span class="wb-sp"></span>
+        <span class="wb-wemoji" id="wbWeatherIcon" aria-hidden="true">🌤️</span>
+      </div>
+      <div class="wb-temp" id="wbTemp">--<small>°</small></div>
+      <div class="wb-wline" id="wbWeatherText">获取中…</div>
+      <div class="wb-wline" id="wbWeatherRange">低 --° · 高 --°</div>
+      <div class="wb-wfoot" id="wbWeatherAqi">AQI --</div>
+    </article>
+
+    <article class="wb-card wb-cal" aria-label="日历">
+      <div class="wb-cal-l">
+        <div class="wb-cal-ym" id="wbCalMonth">----年--月</div>
+        <div class="wb-cal-day" id="wbCalDay">--</div>
+        <div class="wb-wline" id="wbCalWeek">第 -- 天 · 第 -- 周</div>
+        <div class="wb-wline" id="wbCalLunar">农历加载中…</div>
+      </div>
+      <div class="wb-cal-r">
+        <div class="wb-cal-grid wb-cal-hd" aria-hidden="true">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div class="wb-cal-grid" id="wbCalGrid"></div>
+      </div>
+    </article>
+
+    <article class="wb-card wb-hot" aria-label="全网热搜">
+      <div class="wb-hd wb-hot-hd">
+        <div class="wb-tabs" id="wbHotTabs" role="tablist" aria-label="热搜平台">
+          <button type="button" class="wb-tab wb-on" data-hot="baidu" role="tab" aria-selected="true">百度</button>
+          <button type="button" class="wb-tab" data-hot="weibo" role="tab" aria-selected="false">微博</button>
+          <button type="button" class="wb-tab" data-hot="zhihu" role="tab" aria-selected="false">知乎</button>
+          <button type="button" class="wb-tab" data-hot="36kr" role="tab" aria-selected="false">36氪</button>
+        </div>
+        <span class="wb-sp"></span>
+        <button type="button" class="wb-iconbtn" id="wbHotRefresh" title="刷新热搜" aria-label="刷新热搜">↻</button>
+      </div>
+      <ol class="wb-hotlist" id="wbHotList"><li class="wb-wait">正在获取真实热榜…</li></ol>
+      <div class="wb-wfoot" id="wbHotFoot">全网热搜</div>
+    </article>
+  </section>
+
+  <!-- 第二排：NBA / 待办 / 翻译 / 备忘录 / 打卡 -->
+  <section class="wb-row wb-row2" aria-label="效率小组件">
+    <article class="wb-card wb-nba" aria-label="NBA 比分">
+      <div class="wb-hd"><span id="wbNbaTitle">NBA</span><span class="wb-sp"></span><button type="button" class="wb-iconbtn" id="wbNbaNext" title="下一场" aria-label="下一场比赛" hidden>›</button></div>
+      <div class="wb-nba-body" id="wbNbaBody"><div class="wb-wait">获取比赛…</div></div>
+      <div class="wb-wfoot" id="wbNbaFoot"></div>
+    </article>
+
+    <article class="wb-card wb-todo" aria-label="待办事项">
+      <div class="wb-hd"><span>待办事项</span><span class="wb-sp"></span><span class="wb-badge" id="wbTodoBadge">0/0</span></div>
+      <div class="wb-todobar"><i id="wbTodoFill"></i></div>
+      <ul class="wb-todolist" id="wbTodoList"></ul>
+      <form class="wb-addrow" id="wbTodoForm" autocomplete="off">
+        <input id="wbTodoInput" type="text" maxlength="40" placeholder="添加一条待办，回车保存" aria-label="添加待办">
+        <button type="submit" aria-label="添加待办">＋</button>
+      </form>
+    </article>
+
+    <article class="wb-card wb-trans" aria-label="实时翻译">
+      <div class="wb-hd"><span>实时翻译</span><span class="wb-sp"></span>
+        <div class="wb-langtab" id="wbTransLangs" role="group" aria-label="目标语言">
+          <button type="button" data-tl="zh" class="wb-on">中</button><button type="button" data-tl="en">英</button><button type="button" data-tl="ja">日</button><button type="button" data-tl="ko">韩</button>
+        </div>
+      </div>
+      <textarea id="wbTransIn" class="wb-transin" rows="2" maxlength="300" placeholder="输入即实时翻译…" aria-label="输入要翻译的文字"></textarea>
+      <div class="wb-transout" id="wbTransOut">自动识别中 / 英 / 日 / 韩</div>
+      <div class="wb-wfoot" id="wbTransFoot">实时翻译</div>
+    </article>
+
+    <article class="wb-card wb-memo" aria-label="备忘录">
+      <div class="wb-memo-hd"><span>备忘录</span><span class="wb-sp"></span><button type="button" class="wb-iconbtn wb-memo-add" id="wbMemoAdd" title="新建便签" aria-label="新建便签">＋</button></div>
+      <ul class="wb-memolist" id="wbMemoList"></ul>
+      <form class="wb-addrow wb-memo-form" id="wbMemoForm" autocomplete="off" hidden>
+        <input id="wbMemoInput" type="text" maxlength="60" placeholder="写点什么…" aria-label="便签内容">
+        <button type="submit" aria-label="保存便签">✓</button>
+      </form>
+    </article>
+
+    <article class="wb-card wb-habit" aria-label="习惯打卡">
+      <div class="wb-hd"><span>习惯打卡</span><span class="wb-sp"></span><span class="wb-badge" id="wbHabitBadge">今日 0/3</span></div>
+      <ul class="wb-habitlist" id="wbHabitList"></ul>
+      <div class="wb-wfoot" id="wbHabitFoot">连续 0 天</div>
+    </article>
+  </section>
+
+  <!-- 第三排：假期倒计时 + 文件夹 / AI 工具磁贴 -->
+  <section class="wb-row wb-row3" aria-label="倒计时与应用">
+    <article class="wb-card wb-count" id="wbCountCard" role="button" tabindex="0" aria-label="假期倒计时，点击切换目标">
+      <div class="wb-count-name" id="wbCountName">元旦</div>
+      <div class="wb-count-date" id="wbCountDate">1-1</div>
+      <div class="wb-count-days"><b id="wbCountDays">--</b><small>天</small></div>
+    </article>
+    <div class="wb-tiles" id="wbTiles"></div>
+  </section>
+
+  <nav class="wb-dock" aria-label="常用入口">
+    <div class="wb-dock-in" id="wbDock"></div>
+  </nav>
+</main>
+
+<aside class="wb-update" id="wbUpdate" aria-label="近期更新">
+  <div class="wb-up-hd"><b>近期更新</b><span>v2.0.0</span><button type="button" id="wbUpdateClose" aria-label="关闭更新提示">✕</button></div>
+  <p>新增「工作台」：实时天气、全网热搜、NBA 比分、待办、翻译、备忘录、习惯打卡与常用网站一屏直达。</p>
+  <a href="/ai-nav">查看智能助手导航 →</a>
+</aside>
+
+<div class="wb-mask" id="wbMask" hidden></div>
+<section class="wb-drawer" id="wbDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="wbDrawerTitle">
+  <div class="wb-drawer-hd">
+    <button type="button" class="wb-back" id="wbDrawerBack">← 返回</button>
+    <strong id="wbDrawerTitle">入口</strong>
+    <span class="wb-drawer-tip">点击图标打开（外链新窗口）</span>
+  </div>
+  <div class="wb-drawer-tabs" id="wbDrawerTabs" hidden></div>
+  <div class="wb-drawer-search" id="wbDrawerSearchWrap" hidden>
+    <input type="search" id="wbDrawerSearch" placeholder="筛选名称或域名…" aria-label="筛选入口">
+  </div>
+  <div class="wb-drawer-grid" id="wbDrawerGrid"></div>
+</section>
+
+<div class="wb-modal-mask" id="wbModalMask" hidden></div>
+<section class="wb-modal" id="wbModal" hidden role="dialog" aria-modal="true" aria-label="添加自定义图标">
+  <strong id="wbModalTitle">添加自定义图标</strong>
+  <p>填一个名称和网址，会保存在本机浏览器里（localStorage）。</p>
+  <form id="wbAddForm" autocomplete="off">
+    <label>名称<input id="wbAddName" type="text" maxlength="12" placeholder="例如：我的博客" required></label>
+    <label>网址<input id="wbAddUrl" type="url" maxlength="300" placeholder="https://" required></label>
+    <div class="wb-modal-btns"><button type="button" class="wb-btn" id="wbModalCancel">取消</button><button type="submit" class="wb-btn wb-btn-main">保存</button></div>
+  </form>
+</section>
+
+<section class="wb-modal" id="wbSetModal" hidden role="dialog" aria-modal="true" aria-label="设置">
+  <strong>工作台设置</strong>
+  <p>所有设置和本地数据只保存在这台设备的浏览器里。</p>
+  <div class="wb-setrow"><span>背景星空动效</span><button type="button" class="wb-btn" id="wbSetLive" aria-pressed="true">开</button></div>
+  <div class="wb-setrow"><span>清空待办 / 备忘 / 打卡 / 自定义</span><button type="button" class="wb-btn wb-btn-danger" id="wbSetClear">清空</button></div>
+  <div class="wb-modal-btns"><button type="button" class="wb-btn wb-btn-main" id="wbSetClose">完成</button></div>
+</section>
+
+<div class="wb-toast" id="wbToast" role="status" aria-live="polite"></div>
+<script type="module" src="/workbench.js"></script>
+</body>
+</html>
