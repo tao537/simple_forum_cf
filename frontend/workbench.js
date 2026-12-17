@@ -18,7 +18,6 @@ const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motio
 /* ---------------- 数据：站点目录（T002 整理：二次元 / 其他） ---------------- */
 const SITES_ANIME = [
   ['哔哩哔哩', 'https://www.bilibili.com', 'bilibili.com'],
-  ['trace.moe', 'https://trace.moe/', 'trace.moe'],
   ['白鹭学园', 'https://srsg.moe/', 'srsg.moe'],
   ['萌哩', 'https://www.moely.link/', 'moely.link'],
   ['星尘星言', 'https://home.starsay.space/', 'home.starsay.space'],
@@ -28,7 +27,7 @@ const SITES_ANIME = [
   ['JoyACG', 'https://joyacg.com/', 'joyacg.com'],
   ['ACG DUDE', 'https://www.acgdude.cc/', 'acgdude.cc'],
 ];
-const SITES_OTHER = [
+const SITES_AI = [
   ['讯飞星火', 'https://xinghuo.xfyun.cn/', 'xinghuo.xfyun.cn'],
   ['讯飞内容运营大师', 'https://turbodesk.xfyun.cn/', 'turbodesk.xfyun.cn'],
   ['小鱼AI写作', 'https://www.xiaoyuxiezuo.com/', 'xiaoyuxiezuo.com'],
@@ -45,6 +44,8 @@ const SITES_OTHER = [
   ['一起用AI', 'https://17yongai.com/', '17yongai.com'],
   ['0mo AI社区', 'https://0mo.com/', '0mo.com'],
   ['宣小二', 'https://www.xuanxiaoer.com/', 'xuanxiaoer.com'],
+];
+const SITES_STUDY = [
   ['爱课程（中国大学MOOC）', 'https://www.icourses.cn/', 'icourses.cn'],
   ['大学资源网', 'http://www.dxzy163.com/', 'dxzy163.com'],
   ['得到', 'https://www.igetget.com/', 'igetget.com'],
@@ -58,8 +59,8 @@ const SITES_OTHER = [
   ['千聊', 'https://pc.qlchat.com/', 'pc.qlchat.com'],
   ['夸克文档', 'https://doc.quark.cn/', 'doc.quark.cn'],
   ['KM查询', 'https://kmcha.com/', 'kmcha.com'],
-  ['喜马拉雅', 'https://www.ximalaya.com/', 'ximalaya.com'],
-  ['央视直播', 'https://tv.cctv.com/live/', 'tv.cctv.com'],
+];
+const SITES_LIFE = [
   ['京东', 'https://www.jd.com/', 'jd.com'],
   ['闲鱼', 'https://www.goofish.com/', 'goofish.com'],
   ['多抓鱼', 'https://www.duozhuayu.com/', 'duozhuayu.com'],
@@ -73,6 +74,8 @@ const SITES_OTHER = [
   ['包大师', 'https://www.ibaodashi.com/', 'ibaodashi.com'],
   ['京东拍拍二手', 'https://2.jd.com/', '2.jd.com'],
   ['阿里巴巴供应商', 'https://supplier.alibaba.com/', 'supplier.alibaba.com'],
+];
+const SITES_TOOL = [
   ['跟哈工具', 'https://www.genha.com/', 'genha.com'],
   ['狗狗查', 'https://www.ggcha.com/', 'ggcha.com'],
   ['光速图床', 'https://www.gsimg.com/', 'gsimg.com'],
@@ -81,6 +84,9 @@ const SITES_OTHER = [
   ['书签地球', 'https://www.bookmarkearth.cn/', 'bookmarkearth.cn'],
   ['Win12 网页版', 'https://win12.gitapp.cn/', 'win12.gitapp.cn'],
   ['老照片修复', 'https://jpghd.com/', 'jpghd.com'],
+  ['trace.moe', 'https://trace.moe/', 'trace.moe'],
+];
+const SITES_NAV = [
   ['快导航网', 'https://www.hifast.cn/', 'hifast.cn'],
   ['笔点导航', 'https://www.bidianer.com/', 'bidianer.com'],
   ['果汁导航', 'https://guozhivip.com/', 'guozhivip.com'],
@@ -90,6 +96,12 @@ const SITES_OTHER = [
   ['只读', 'https://www.rdonly.com/', 'rdonly.com'],
   ['iMyShare', 'https://imyshare.com/', 'imyshare.com'],
   ['自媒体维基', 'https://www.zmt.wiki/', 'zmt.wiki'],
+];
+const SITES_MEDIA = [
+  ['喜马拉雅', 'https://www.ximalaya.com/', 'ximalaya.com'],
+  ['央视直播', 'https://tv.cctv.com/live/', 'tv.cctv.com'],
+];
+const SITES_FUN = [
   ['毒鸡汤', 'https://8zt.cc/', '8zt.cc'],
 ];
 /* 办公 / 资讯：自旧版桌面（desktop.js）迁移，补齐工作台抽屉未覆盖的入口 */
@@ -106,6 +118,14 @@ const SITES_WORK = [
   ['IT之家', 'https://www.ithome.com', 'ithome.com'],
   ['豆瓣电影榜', 'https://movie.douban.com/chart', 'movie.douban.com'],
 ];
+/* 全部外链（去重，供抽屉「全部」标签用） */
+const SITES_ALL = (() => {
+  const seen = new Set(); const out = [];
+  for (const g of [SITES_ANIME, SITES_AI, SITES_STUDY, SITES_LIFE, SITES_TOOL, SITES_NAV, SITES_MEDIA, SITES_FUN, SITES_WORK]) {
+    for (const it of g) { if (!seen.has(it[1])) { seen.add(it[1]); out.push(it); } }
+  }
+  return out;
+})();
 const SITES_HOT = [
   ['知乎', 'https://www.zhihu.com', 'zhihu.com'],
   ['微博', 'https://weibo.com', 'weibo.com'],
@@ -819,8 +839,15 @@ function openSitesDrawer() {
   drawerState.title = '常用资讯';
   drawerState.tabs = [
     { n: '热门', list: SITES_HOT },
+    { n: '全部外链', list: SITES_ALL },
     { n: '二次元', list: SITES_ANIME },
-    { n: '其他', list: SITES_OTHER },
+    { n: 'AI', list: SITES_AI },
+    { n: '学习', list: SITES_STUDY },
+    { n: '生活', list: SITES_LIFE },
+    { n: '工具', list: SITES_TOOL },
+    { n: '导航', list: SITES_NAV },
+    { n: '影音', list: SITES_MEDIA },
+    { n: '社区', list: SITES_FUN },
     { n: '办公资讯', list: SITES_WORK },
     { n: '站内', list: INNER_LINKS },
   ];
@@ -879,7 +906,7 @@ function allSearchItems() {
   for (const t of AI_TILES) arr.push({ n: t.n, u: t.u, d: t.d });
   for (const c of LS.get('custom_v1', [])) arr.push({ n: c.n, u: c.u, d: '' });
   for (const k of Object.keys(CATS)) for (const it of CATS[k].items) arr.push(toItem(it));
-  for (const it of [...SITES_HOT, ...SITES_ANIME, ...SITES_OTHER, ...SITES_WORK, ...INNER_LINKS]) arr.push(toItem(it));
+  for (const it of [...SITES_HOT, ...SITES_ALL, ...INNER_LINKS]) arr.push(toItem(it));
   return arr;
 }
 function filterTiles(q) {
