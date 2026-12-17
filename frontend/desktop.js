@@ -520,6 +520,7 @@ function openItem(item, ev) {
 function appLink(item) {
   const a = document.createElement('a');
   a.className = 'dk-app';
+  a.dataset.sortKey = item.u;
   a.href = item.u;
   if (item.ext) { a.target = '_blank'; a.rel = 'noopener'; }
   a.appendChild(makeIcon(item));
@@ -597,7 +598,238 @@ function allFolders() {
     restored.items = RESTORED_GROUPS.flatMap((g) => g.items);
     restored.subgroups = RESTORED_GROUPS.map((g) => ({ name: g.name.replace(' · 恢复', ''), items: g.items }));
   }
-  return list;
+  /* 用户自定义排列：文件夹组顺序（dk_folder_order_v2）与抽屉内图标顺序（dk_item_order_v2） */
+  for (const f of list) { if (!f.subgroups) f.items = applyItemOrder(f.items, f.id); }
+  return applyFolderOrder(list);
+}
+
+/* ---------- 自定义排列：像手机桌面一样按住拖动换位，数据只存本机 ---------- */
+const FOLDER_ORDER_KEY = 'dk_folder_order_v2';
+const ITEM_ORDER_KEY = 'dk_item_order_v2';
+let CURRENT_DRAWER = null;
+let folderSort = null;
+function savedFolderIds() {
+  const v = LS.get(FOLDER_ORDER_KEY, []);
+  return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+}
+function savedItemOrder() {
+  const v = LS.get(ITEM_ORDER_KEY, {});
+  return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+}
+function applyItemOrder(items, folderId) {
+  const ids = savedItemOrder()[folderId];
+  if (!Array.isArray(ids) || !ids.length) return items;
+  const rank = new Map(ids.map((u, i) => [u, i]));
+  const big = ids.length;
+  return items.map((it, i) => ({ it, r: rank.has(it.u) ? rank.get(it.u) : big + i }))
+    .sort((a, b) => a.r - b.r).map((x) => x.it);
+}
+function applyFolderOrder(list) {
+  const ids = savedFolderIds();
+  if (!ids.length) return list;
+  const rank = new Map(ids.map((id, i) => [id, i]));
+  const big = ids.length;
+  return list.map((f, i) => ({ f, r: rank.has(f.id) ? rank.get(f.id) : big + i }))
+    .sort((a, b) => a.r - b.r).map((x) => x.f);
+}
+function hasCustomOrder() {
+  if (savedFolderIds().length) return true;
+  return Object.values(savedItemOrder()).some((v) => Array.isArray(v) && v.length);
+}
+function updateOrderUi() {
+  const btn = $('dkResetOrder');
+  if (btn) btn.hidden = !hasCustomOrder();
+}
+function saveFolderOrderDom() {
+  const ids = folderEntries().map((e) => e.f.id);
+  const domIds = [...$('dkFolderGrid').querySelectorAll('.dk-folder')].map((n) => n.dataset.sortKey).filter(Boolean);
+  const start = FOLDER_PAGE.idx * FOLDER_PAGE.size;
+  for (let i = 0; i < domIds.length; i++) ids[start + i] = domIds[i];
+  LS.set(FOLDER_ORDER_KEY, ids);
+  updateOrderUi();
+}
+function saveDrawerOrderDom(folderId) {
+  const domKeys = [...$('dkDrawerGrid').querySelectorAll('.dk-app')].map((n) => n.dataset.sortKey).filter(Boolean);
+  const map = savedItemOrder();
+  map[folderId] = domKeys;
+  LS.set(ITEM_ORDER_KEY, map);
+  updateOrderUi();
+}
+
+/* 通用指针拖拽排序：鼠标按住移动即开始；触摸需长按 320ms 激活（与滑动翻页/滚动错开）
+   拖动时克隆一个浮层跟随指针，原格留半透明占位；经过的格子用 FLIP 平滑让位 */
+function makeSortable(container, opts) {
+  const state = { pending: null, drag: null, timer: 0, raf: 0, lastX: 0, lastY: 0, suppressClick: false, supTimer: 0, scroller: null };
+  const LONG_PRESS = 320;
+  const keyOf = (el) => el.dataset.sortKey || '';
+  const items = () => [...container.querySelectorAll(opts.itemSelector)];
+  const clearPending = () => { clearTimeout(state.timer); state.pending = null; };
+
+  function onDown(e) {
+    if (state.drag) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest && e.target.closest('input, select, textarea')) return;
+    if (opts.canSort && !opts.canSort()) return;
+    const item = e.target.closest ? e.target.closest(opts.itemSelector) : null;
+    if (!item || !container.contains(item)) return;
+    clearPending();
+    state.lastX = e.clientX; state.lastY = e.clientY;
+    state.pending = { item, pointerId: e.pointerId, x: e.clientX, y: e.clientY, type: e.pointerType };
+    if (e.pointerType !== 'mouse') {
+      state.timer = setTimeout(() => {
+        if (state.pending) beginDrag(state.pending, state.lastX, state.lastY);
+      }, LONG_PRESS);
+    }
+  }
+  function onMove(e) {
+    if (state.drag) {
+      if (e.pointerId !== state.drag.pointerId) return;
+      state.lastX = e.clientX; state.lastY = e.clientY;
+      return;
+    }
+    const p = state.pending;
+    if (!p || e.pointerId !== p.pointerId) return;
+    state.lastX = e.clientX; state.lastY = e.clientY;
+    if (Math.hypot(e.clientX - p.x, e.clientY - p.y) <= 6) return;
+    if (p.type === 'mouse') {
+      clearTimeout(state.timer);
+      beginDrag(p, e.clientX, e.clientY);
+    } else {
+      clearPending(); // 触摸：先移动说明是滚动或翻页，取消长按
+    }
+  }
+  function onUp(e) {
+    if (state.drag) {
+      if (e.pointerId === state.drag.pointerId) endDrag();
+      return;
+    }
+    if (state.pending && e.pointerId === state.pending.pointerId) clearPending();
+  }
+  function findScroller(el) {
+    let n = el.parentElement;
+    while (n && n !== document.body && n !== document.documentElement) {
+      const oy = getComputedStyle(n).overflowY;
+      if (/(auto|scroll)/.test(oy) && n.scrollHeight > n.clientHeight + 2) return n;
+      n = n.parentElement;
+    }
+    return null;
+  }
+  function placeGhost(x, y) {
+    const d = state.drag;
+    if (!d) return;
+    d.ghost.style.transform = 'translate3d(' + (x - d.offX) + 'px,' + (y - d.offY) + 'px,0)';
+  }
+  function autoScroll(y) {
+    const sc = state.scroller;
+    if (!sc) return;
+    const r = sc.getBoundingClientRect(), pad = 46;
+    if (y < r.top + pad) sc.scrollTop -= Math.min(12, Math.ceil((r.top + pad - y) / 4));
+    else if (y > r.bottom - pad) sc.scrollTop += Math.min(12, Math.ceil((y - (r.bottom - pad)) / 4));
+  }
+  function reorderAt(x, y) {
+    const d = state.drag;
+    const under = document.elementFromPoint(x, y);
+    const target = under && under.closest ? under.closest(opts.itemSelector) : null;
+    if (!target || target === d.item || !container.contains(target)) return;
+    const list = items();
+    const from = list.indexOf(d.item), to = list.indexOf(target);
+    if (from < 0 || to < 0 || from === to) return;
+    const before = new Map(list.map((n) => [n, n.getBoundingClientRect()]));
+    if (from < to) container.insertBefore(d.item, target.nextSibling);
+    else container.insertBefore(d.item, target);
+    d.moved = true;
+    /* FLIP：其他格子从旧位置平滑滑到新槽位 */
+    for (const n of items()) {
+      if (n === d.item) continue;
+      const b = before.get(n); if (!b) continue;
+      const a = n.getBoundingClientRect();
+      const dx = b.left - a.left, dy = b.top - a.top;
+      if (!dx && !dy) continue;
+      try {
+        n.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'translate(0,0)' }], { duration: 180, easing: 'ease-out' });
+      } catch { /* 老浏览器直接换位 */ }
+    }
+  }
+  function tick() {
+    if (!state.drag) return;
+    placeGhost(state.lastX, state.lastY);
+    autoScroll(state.lastY);
+    reorderAt(state.lastX, state.lastY);
+    state.raf = requestAnimationFrame(tick);
+  }
+  function beginDrag(p, cx, cy) {
+    const item = p.item;
+    const rect = item.getBoundingClientRect();
+    state.pending = null;
+    if (!rect.width || !rect.height) return;
+    const ghost = item.cloneNode(true);
+    ghost.removeAttribute('id');
+    ghost.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    ghost.querySelectorAll('img').forEach((img) => { img.draggable = false; });
+    ghost.classList.add('dk-drag-ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.style.width = rect.width + 'px';
+    ghost.style.height = rect.height + 'px';
+    document.body.appendChild(ghost);
+    state.drag = {
+      item, ghost, pointerId: p.pointerId,
+      offX: cx - rect.left, offY: cy - rect.top,
+      moved: false, startOrder: items().map(keyOf).join('|'),
+    };
+    state.scroller = findScroller(item);
+    state.lastX = cx; state.lastY = cy;
+    item.classList.add('dk-drag-src');
+    container.classList.add('dk-sorting');
+    document.body.classList.add('dk-drag-lock');
+    placeGhost(cx, cy);
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch { /* 忽略 */ }
+    state.raf = requestAnimationFrame(tick);
+  }
+  function endDrag() {
+    const d = state.drag;
+    if (!d) return;
+    state.drag = null;
+    cancelAnimationFrame(state.raf);
+    /* 浮层落回原槽位（现已换到新位置）并淡出 */
+    const rect = d.item.getBoundingClientRect();
+    const g = d.ghost;
+    g.style.transition = 'transform 160ms ease, opacity 160ms ease';
+    g.style.transform = 'translate3d(' + rect.left + 'px,' + rect.top + 'px,0)';
+    g.style.opacity = '0';
+    setTimeout(() => g.remove(), 220);
+    d.item.classList.remove('dk-drag-src');
+    container.classList.remove('dk-sorting');
+    document.body.classList.remove('dk-drag-lock');
+    /* 拖完不放行这次 click，避免松手时误开抽屉/误跳转；350ms 后自动恢复 */
+    state.suppressClick = true;
+    clearTimeout(state.supTimer);
+    state.supTimer = setTimeout(() => { state.suppressClick = false; }, 350);
+    const changed = d.moved && items().map(keyOf).join('|') !== d.startOrder;
+    if (changed && opts.onReorder) opts.onReorder();
+  }
+  function onTouchMove(e) { if (state.drag && e.cancelable) e.preventDefault(); }
+  function onClick(e) {
+    if (!state.suppressClick) return;
+    state.suppressClick = false;
+    clearTimeout(state.supTimer);
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  function onCtx(e) { if (state.drag || state.pending) e.preventDefault(); }
+  function onDragStart(e) { if (e.target.closest && e.target.closest(opts.itemSelector)) e.preventDefault(); }
+  function onBlur() { if (state.drag) endDrag(); clearPending(); }
+
+  container.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+  window.addEventListener('blur', onBlur);
+  document.addEventListener('touchmove', onTouchMove, { passive: false });
+  container.addEventListener('click', onClick, true);
+  container.addEventListener('contextmenu', onCtx);
+  container.addEventListener('dragstart', onDragStart);
+  /* 触摸翻页判断用：仅在“正在拖动 / 刚拖完防误触”时避开滑动（普通按住未移动不算） */
+  return { isBusy: () => !!(state.drag || state.suppressClick) };
 }
 
 /* ---------- 文件夹翻页：4 列 × 4 行，每页 16 格，共 1 页（16 组正好排满） ---------- */
@@ -640,13 +872,15 @@ function renderFolders() {
   for (const entry of list) {
     const wrap = document.createElement('div');
     wrap.className = 'dk-folder';
+    wrap.dataset.sortKey = entry.f.id;
     const box = document.createElement('button');
     box.className = 'dk-folder-box';
     box.type = 'button';
     const f = entry.f;
     box.setAttribute('aria-label', f.name + '，' + f.items.length + ' 个入口');
     for (const item of f.items.slice(0, 4)) box.appendChild(makeIcon(item));
-    box.addEventListener('click', () => openDrawer(f));
+    /* 每次打开都按最新顺序取文件夹，拖动图标后重开抽屉立即生效（闭包里的 f 是旧顺序） */
+    box.addEventListener('click', () => openDrawer(allFolders().find((x) => x.id === f.id) || f));
     const name = document.createElement('span');
     name.className = 'dk-folder-name';
     name.textContent = f.name;
@@ -655,10 +889,14 @@ function renderFolders() {
     grid.appendChild(wrap);
   }
   renderPager();
+  updateOrderUi();
 }
 
 function openDrawer(f) {
+  CURRENT_DRAWER = f;
   $('dkDrawerTitle').textContent = f.name + ' · ' + f.items.length + ' 个入口';
+  const tip = $('dkDrawerTip');
+  if (tip) tip.textContent = f.subgroups ? '点击图标打开（外链新窗口）' : '点击打开 · 按住拖动可调整顺序';
   const g = $('dkDrawerGrid');
   g.textContent = '';
   if (f.subgroups && f.subgroups.length) {
@@ -683,7 +921,7 @@ function openDrawer(f) {
   $('dkMask').hidden = false;
   $('dkDrawer').hidden = false;
 }
-function closeDrawer() { $('dkMask').hidden = true; $('dkDrawer').hidden = true; }
+function closeDrawer() { CURRENT_DRAWER = null; $('dkMask').hidden = true; $('dkDrawer').hidden = true; }
 
 function renderDock() {
   const recent = $('dkRecent');
@@ -920,6 +1158,22 @@ function bind() {
   $('dkPagePrev').addEventListener('click', () => setFolderPage(FOLDER_PAGE.idx - 1));
   $('dkPageNext').addEventListener('click', () => setFolderPage(FOLDER_PAGE.idx + 1));
   $('dkAddBtn').addEventListener('click', () => { $('dkModalMask').hidden = false; $('dkModal').hidden = false; });
+  // 自定义排列：按住拖动文件夹/抽屉图标换位；恢复默认
+  folderSort = makeSortable($('dkFolderGrid'), {
+    itemSelector: '.dk-folder',
+    onReorder: saveFolderOrderDom,
+  });
+  makeSortable($('dkDrawerGrid'), {
+    itemSelector: '.dk-app',
+    canSort: () => !!(CURRENT_DRAWER && !CURRENT_DRAWER.subgroups),
+    onReorder: () => { if (CURRENT_DRAWER) saveDrawerOrderDom(CURRENT_DRAWER.id); },
+  });
+  $('dkResetOrder').addEventListener('click', () => {
+    try { localStorage.removeItem(FOLDER_ORDER_KEY); localStorage.removeItem(ITEM_ORDER_KEY); } catch { /* 隐私模式忽略 */ }
+    FOLDER_PAGE.idx = 0;
+    renderFolders();
+    toast('已恢复默认排列');
+  });
   document.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
@@ -928,9 +1182,12 @@ function bind() {
     if (e.key === 'ArrowRight') { setFolderPage(FOLDER_PAGE.idx + 1); }
   });
   let swipeX = null;
-  $('dkFolderGrid').addEventListener('touchstart', (e) => { swipeX = e.touches[0]?.clientX ?? null; }, { passive: true });
+  $('dkFolderGrid').addEventListener('touchstart', (e) => {
+    if (folderSort && folderSort.isBusy()) { swipeX = null; return; }
+    swipeX = e.touches[0]?.clientX ?? null;
+  }, { passive: true });
   $('dkFolderGrid').addEventListener('touchend', (e) => {
-    if (swipeX === null) return;
+    if (swipeX === null || (folderSort && folderSort.isBusy())) { swipeX = null; return; }
     const dx = (e.changedTouches[0]?.clientX ?? swipeX) - swipeX;
     swipeX = null;
     if (Math.abs(dx) < 48) return;

@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="苦海桌面">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="/desktop.css?v=20261217l">
+<link rel="stylesheet" href="/desktop.css?v=20261218a">
 </head>
 <body data-wall="0" data-live="1">
 
@@ -240,6 +240,8 @@
         <button class="dk-page-btn" id="dkPageNext" type="button" aria-label="下一页">›</button>
         <span class="dk-page-hint" id="dkPageHint"></span>
       </nav>
+      <span class="dk-sorthint">按住拖动可调整位置</span>
+      <button class="dk-addbtn dk-resetbtn" id="dkResetOrder" type="button" title="恢复文件夹与抽屉图标的默认排列" hidden>⟲ 恢复默认</button>
       <button class="dk-addbtn" id="dkAddBtn" type="button" title="添加自定义图标">＋ 添加图标</button>
     </div>
   </section>
@@ -281,7 +283,7 @@
   <header class="dk-drawer-hd">
     <button class="dk-back" id="dkBack" type="button">‹ 返回主屏</button>
     <strong id="dkDrawerTitle">文件夹</strong>
-    <span class="dk-drawer-tip">点击图标打开（外链新窗口）</span>
+    <span class="dk-drawer-tip" id="dkDrawerTip">点击图标打开（外链新窗口）</span>
   </header>
   <div class="dk-drawer-grid" id="dkDrawerGrid"></div>
 </section>
@@ -330,6 +332,6 @@
   </div>
 </noscript>
 
-<script type="module" src="/desktop.js?v=20261217i"></script>
+<script type="module" src="/desktop.js?v=20261218a"></script>
 </body>
 </html>
