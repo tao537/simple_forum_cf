@@ -8,6 +8,11 @@
 <link rel="canonical" href="https://kuhai.de5.net/">
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#e9e4f7">
+<link rel="manifest" href="/manifest-desktop.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="苦海桌面">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
 <link rel="stylesheet" href="/desktop.css">
 </head>
 <body data-wall="0" data-live="1">
@@ -45,6 +50,9 @@
     <button class="dk-status dk-music-status" id="dkMusicBtn" type="button" title="播放轻音乐" aria-label="播放轻音乐" aria-pressed="false">
       <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M15.5 2.2v9.3a3 3 0 1 1-1.6-2.65V5.1l-6.2 1.4v7.1a3 3 0 1 1-1.6-2.65V5.25z"/></svg>
     </button>
+    <button class="dk-status dk-inst-status" id="dkInstallBtn" type="button" title="安装到本机" aria-label="安装到本机" aria-pressed="false">
+      <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5v9"/><path d="M6.5 8.5 10 12l3.5-3.5"/><path d="M3.5 14.5v2h13v-2"/></svg>
+    </button>
     <span class="dk-status dk-wifi" title="已连接" aria-hidden="true">
       <svg viewBox="0 0 20 16" width="15" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1.5 5.2a13 13 0 0 1 17 0"/><path d="M4.3 8.4a9 9 0 0 1 11.4 0"/><path d="M7.1 11.4a5 5 0 0 1 5.8 0"/><circle cx="10" cy="14" r="1.1" fill="currentColor" stroke="none"/></svg>
     </span>
@@ -72,6 +80,9 @@
   <div class="dk-ctl-card">
     <div class="dk-ctl-row"><span class="dk-ctl-ico">◉</span><div class="dk-ctl-info"><b>动态壁纸</b><small>柔光缓慢流动</small></div><button class="dk-ctl-switch" id="dkControlLive" type="button" aria-pressed="true">开</button></div>
     <div class="dk-ctl-row"><span class="dk-ctl-ico">🎨</span><div class="dk-ctl-info"><b>桌面外观</b><small>4 套浅色渐变</small></div><button class="dk-ctl-switch" id="dkControlWall" type="button">切换</button></div>
+  </div>
+  <div class="dk-ctl-card dk-inst-ctl">
+    <div class="dk-ctl-row"><span class="dk-ctl-ico">⬇</span><div class="dk-ctl-info"><b>安装到本机</b><small id="dkInstCtlHint">独立窗口 · 离线可用</small></div><button class="dk-ctl-switch" id="dkControlInstall" type="button">安装</button></div>
   </div>
   <div class="dk-ctl-foot">⌘ 苦海桌面 · 数据来自公开接口</div>
 </section>
@@ -230,9 +241,24 @@
 
   <footer class="dk-footer">
     <span>苦海桌面 · 数据来自公开接口，失败时自动降级</span>
-    <span><a href="/portal">经典首页</a> · <a href="/nav">站点导航</a> · <a href="/desktop-v1">旧版桌面</a></span>
+    <span><a href="/portal">经典首页</a> · <a href="/nav">站点导航</a> · <a href="/desktop-v1">旧版桌面</a> · <button class="dk-inst-foot" id="dkFootInstall" type="button">⬇ 安装到本机</button></span>
   </footer>
 </main>
+
+<!-- 安装到本机：3 分钟后自动询问一次，也可由按钮主动打开 -->
+<section class="dk-inst-ask" id="dkInstAsk" hidden role="dialog" aria-labelledby="dkInstAskTitle" aria-label="安装到本机">
+  <button class="dk-inst-x" id="dkInstAskClose" type="button" aria-label="关闭">✕</button>
+  <div class="dk-inst-ask-hd">
+    <span class="dk-inst-ask-ico" aria-hidden="true">⬇</span>
+    <div><strong id="dkInstAskTitle">把苦海桌面装到本机</strong><small>独立窗口打开，离线也能看到桌面</small></div>
+  </div>
+  <p class="dk-inst-ask-text" id="dkInstAskText">点「安装到本机」即可像应用一样打开，不占浏览器标签页。</p>
+  <div class="dk-inst-ask-btns">
+    <button class="dk-inst-later" id="dkInstAskLater" type="button">以后再说</button>
+    <button class="dk-inst-ok" id="dkInstAskOk" type="button">安装到本机</button>
+  </div>
+  <div class="dk-inst-ask-foot">不上传任何数据 · 安装只在本机生效</div>
+</section>
 
 <!-- 文件夹抽屉 / 子屏 -->
 <div class="dk-drawer-mask" id="dkMask" hidden></div>

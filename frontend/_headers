@@ -18,6 +18,10 @@
 /manifest.webmanifest
   Content-Type: application/manifest+json
   Cache-Control: public, max-age=0, must-revalidate
+# 桌面首页独立清单（2026-12-17 desktop-install 追加）
+/manifest-desktop.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=0, must-revalidate
 
 # 第三方库（hls.js）版本固定，可以长期缓存
 /vendor/*

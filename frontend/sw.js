@@ -1,6 +1,7 @@
 /* ============================================================
-   sw.js — 苦海音乐 PWA 离线静态壳
-   仅在 music.html 注册；只在根 scope 内对下面这份白名单生效。
+   sw.js — 苦海站点 PWA 离线静态壳（音乐页 + 桌面首页共用）
+   由 music-save.js 与 desktop.js 注册同一路径，register 幂等；
+   只在根 scope 内对下面这份白名单生效。
    严格边界：
      · 不缓存 /api/* 与任何非白名单 URL
      · 不拦截非 GET 请求
@@ -8,10 +9,10 @@
      · 不改写页面内容、不改播放器引擎、不动 localStorage
    策略：网络优先，成功则写入缓存；离线时回退缓存（忽略 ?v= 查询串）。
    版本常量升一位，activate 时清理所有旧版 kuhai-music-* 缓存。
-   新增于 2026-12-17。
+   新增于 2026-12-17（music-save）；2026-12-17 追加桌面首页静态壳（v2）。
    ============================================================ */
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE_PREFIX = 'kuhai-music-';
 const CACHE = CACHE_PREFIX + VERSION;
 
@@ -27,13 +28,23 @@ const SHELL_PATHS = [
   '/icons/icon-192.png',
   '/icons/icon-512.png',
 ];
-const SHELL = new Set(SHELL_PATHS);
+
+/* 桌面首页静态壳（2026-12-17 追加）：/ 与 /desktop 是同一份页面 */
+const DESKTOP_SHELL_PATHS = [
+  '/',
+  '/desktop',
+  '/desktop.css',
+  '/desktop.js',
+  '/manifest-desktop.webmanifest',
+];
+const ALL_SHELL_PATHS = [...SHELL_PATHS, ...DESKTOP_SHELL_PATHS];
+const SHELL = new Set(ALL_SHELL_PATHS);
 
 /* 安装期预热：逐个 add 且允许个别失败，避免一个资源 404 拖垮整个 SW */
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await Promise.allSettled(SHELL_PATHS.map((u) => cache.add(u)));
+    await Promise.allSettled(ALL_SHELL_PATHS.map((u) => cache.add(u)));
     await self.skipWaiting();
   })());
 });

@@ -553,3 +553,71 @@ span.dk-status { cursor: default; }
 @media (max-width: 767px) {
   .dk-clockbox { text-shadow: 0 2px 10px rgba(60,45,100,.34); }
 }
+
+/* ============================================================
+   安装到本机：菜单栏状态按钮 / 控制中心卡片 / 页脚入口 / 3 分钟询问卡
+   追加于 2026-12-17。独立类名前缀 dk-inst，不改既有胶囊与卡片规则。
+   ============================================================ */
+
+.dk-inst-status[aria-pressed="true"] { background: rgba(124,107,214,.18); color: #6646c4; }
+.dk-inst-status[aria-label="已安装到本机"] { color: #4f9a6a; }
+
+.dk-inst-ctl .dk-ctl-ico { background: rgba(90,140,220,.14); color: #4b7fc0; }
+.dk-inst-ctl .dk-ctl-switch { background: #7c6bd6; border-color: #7c6bd6; color: #fff; }
+.dk-inst-ctl .dk-ctl-switch[disabled] { opacity: .5; cursor: default; }
+
+.dk-inst-foot {
+  border: 0; padding: 0; margin: 0; background: transparent;
+  color: inherit; font: inherit; text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer;
+}
+
+/* ---------- 询问卡：右下磨砂白，浅色柔和，绝不遮挡左上菜单栏 ---------- */
+.dk-inst-ask {
+  position: fixed; right: 22px; bottom: 104px; z-index: 70;
+  width: 316px; padding: 18px 18px 14px;
+  background: rgba(255,255,255,.9); backdrop-filter: blur(28px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,.92); border-radius: 20px;
+  box-shadow: 0 20px 52px rgba(50,40,100,.22), inset 0 1px 0 rgba(255,255,255,.8);
+  color: #302b45; animation: dkInstIn 240ms ease both;
+}
+.dk-inst-ask[hidden] { display: none !important; }
+@keyframes dkInstIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.dk-inst-x {
+  position: absolute; top: 10px; right: 10px; width: 24px; height: 24px;
+  border: 0; border-radius: 50%; background: rgba(90,78,150,.1);
+  color: #6b6285; font-size: 11px; cursor: pointer;
+}
+.dk-inst-ask-hd { display: flex; align-items: center; gap: 12px; padding-right: 26px; }
+.dk-inst-ask-ico {
+  width: 42px; height: 42px; flex: none; display: flex; align-items: center; justify-content: center;
+  border-radius: 13px; font-size: 20px; color: #fff;
+  background: linear-gradient(145deg, #9b8ae8, #6b5cc4);
+  box-shadow: 0 6px 16px rgba(110,92,196,.32);
+}
+.dk-inst-ask-hd div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.dk-inst-ask-hd strong { font-size: 14px; }
+.dk-inst-ask-hd small { font-size: 10.5px; color: #8d86a0; }
+.dk-inst-ask-text { margin: 13px 0 15px; font-size: 12px; line-height: 1.7; color: #5b5278; }
+.dk-inst-ask-btns { display: flex; gap: 9px; }
+.dk-inst-ask-btns button {
+  flex: 1; min-height: 36px; border-radius: 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+  transition: transform var(--dk-t), box-shadow var(--dk-t);
+}
+.dk-inst-ask-btns button:hover { transform: translateY(-1px); }
+.dk-inst-later { border: 1px solid rgba(124,107,214,.25); background: #f7f4ff; color: #6a58ad; }
+.dk-inst-ok { border: 0; background: linear-gradient(145deg, #8b79dd, #6a58bd); color: #fff; box-shadow: 0 6px 16px rgba(106,88,189,.3); }
+.dk-inst-ok[disabled] { opacity: .55; cursor: default; transform: none; }
+.dk-inst-ask-foot { margin-top: 11px; text-align: center; font-size: 10px; color: #9a92ad; }
+
+/* 控制中心新增卡片后限制高度，避免手机端越过视口 */
+.dk-control { max-height: calc(100vh - 48px); overflow-y: auto; }
+
+@media (max-width: 767px) {
+  .dk-inst-ask { left: 10px; right: 10px; bottom: 96px; width: auto; }
+  .dk-inst-foot { font-size: inherit; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-inst-ask { animation: none !important; }
+  .dk-inst-ask-btns button:hover { transform: none; }
+}

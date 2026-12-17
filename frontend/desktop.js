@@ -643,7 +643,8 @@ const MENUS = {
   ],
   file: [
     { t: '新建自定义图标', k: '⌘N', act: 'custom' }, { t: '打开工具箱', act: 'open:/tools' },
-    { sep: 1 }, { t: '模板广场', act: 'open:/templates' }, { t: '两步验证码', act: 'open:/tools/totp' },
+    { sep: 1 }, { t: '安装到本机…', k: '⌘I', act: 'install' },
+    { t: '模板广场', act: 'open:/templates' }, { t: '两步验证码', act: 'open:/tools/totp' },
   ],
   edit: [
     { t: '刷新实时热搜', k: '⌘R', act: 'refresh-hot' }, { t: '刷新城市天气', act: 'refresh-weather' },
@@ -688,6 +689,7 @@ function execAct(act) {
     case 'dock': click('dkDockHide'); break;
     case 'aimodal': $('dkAiRow').querySelector('[data-ai="ask"]').click(); break;
     case 'music': musicToggle(); syncControl(); break;
+    case 'install': installRun(); break;
     default: break;
   }
 }
@@ -771,6 +773,188 @@ function initMacOS() {
     if (e.key === 'Escape') { closeMenu(); toggleControl(false); }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); $('dkLiveBtn').click(); syncControl(); }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); $('dkWallBtn').click(); syncControl(); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'i') { e.preventDefault(); installRun(); }
   });
 }
 initMacOS();
+
+/* ============================================================
+   安装到本机（PWA）：主界面按钮 + 停留 3 分钟自动询问一次
+   追加于 2026-12-17。
+   与 music-save.js 共用 /sw.js（同一路径 register 幂等，不会互相顶掉）。
+   自动询问只发生一次：localStorage 永久标记；已安装 / 拒绝 / 关闭后不再弹。
+   ============================================================ */
+
+const INSTALL = {
+  ASK_KEY: 'dk_install_asked_v2',
+  WAIT_MS: 180000,
+  prompt: null,
+  installed: false,
+  canInstall: false,
+  autoDone: false,
+  remaining: 180000,
+  startedAt: 0,
+  timer: null,
+  askedCount: 0,
+};
+const INSTALL_UA = navigator.userAgent || '';
+const INSTALL_WECHAT = /MicroMessenger/i.test(INSTALL_UA);
+const INSTALL_IOS = /iPad|iPhone|iPod/.test(INSTALL_UA) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function installStandalone() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    navigator.standalone === true;
+}
+function installAsked() {
+  try { return localStorage.getItem(INSTALL.ASK_KEY) === '1'; } catch { return false; }
+}
+function installMarkAsked() {
+  try { localStorage.setItem(INSTALL.ASK_KEY, '1'); } catch { /* 隐私模式忽略 */ }
+}
+function installCopy() {
+  if (installStandalone() || INSTALL.installed) return {
+    title: '已安装到本机',
+    text: '正在以独立窗口运行。离线也能打开这一页。',
+    ok: '', hint: '已安装 · 独立窗口', btn: '已安装', disabled: true,
+  };
+  if (INSTALL_WECHAT) return {
+    title: '在浏览器里打开后安装',
+    text: '微信内置浏览器不支持直接安装：点右上角 … → 在浏览器打开 → 再选「添加到主屏幕」。',
+    ok: '', hint: '微信内需先跳转浏览器', btn: '查看方法', disabled: false,
+  };
+  if (INSTALL_IOS) return {
+    title: '添加到主屏幕',
+    text: 'iOS / iPadOS：点底部「分享」按钮 → 选「添加到主屏幕」，之后从桌面图标独立打开。',
+    ok: '', hint: 'iOS 用分享菜单添加', btn: '查看方法', disabled: false,
+  };
+  if (INSTALL.canInstall) return {
+    title: '把苦海桌面装到本机',
+    text: '点「安装到本机」即可像应用一样打开：独立窗口、不占标签页，离线也能看到桌面。',
+    ok: '安装到本机', hint: '可安装 · 独立窗口', btn: '安装', disabled: false,
+  };
+  return {
+    title: '把苦海桌面装到本机',
+    text: '当前浏览器没有弹出安装提示时，可在浏览器菜单里选「安装应用 / 添加到主屏幕」；安装只在本机生效。',
+    ok: '', hint: '用浏览器菜单安装', btn: '查看方法', disabled: false,
+  };
+}
+function renderInstallUI() {
+  const c = installCopy();
+  const b = $('dkInstallBtn'), ctl = $('dkControlInstall'), hint = $('dkInstCtlHint'), foot = $('dkFootInstall');
+  b.setAttribute('aria-pressed', String(INSTALL.canInstall && !INSTALL.installed && !installStandalone()));
+  b.setAttribute('aria-label', c.hint);
+  b.title = c.hint;
+  ctl.textContent = c.btn;
+  ctl.disabled = !!c.disabled;
+  hint.textContent = c.hint;
+  foot.textContent = (INSTALL.installed || installStandalone()) ? '✓ 已安装到本机' : '⬇ 安装到本机';
+  foot.disabled = !!c.disabled;
+  $('dkInstAskTitle').textContent = c.title;
+  $('dkInstAskText').textContent = c.text;
+  $('dkInstAskOk').textContent = c.ok || '知道了';
+  $('dkInstAskOk').disabled = !c.ok;
+}
+function showInstallAsk(auto) {
+  if (installStandalone() || INSTALL.installed) { toast('已安装到本机，正在以独立窗口运行'); return; }
+  renderInstallUI();
+  const pop = $('dkInstAsk');
+  pop.dataset.auto = auto ? '1' : '0';
+  pop.hidden = false;
+  document.body.dataset.installAsk = '1';
+  INSTALL.askedCount++;
+  if (auto) { INSTALL.autoDone = true; installMarkAsked(); }
+}
+function closeInstallAsk() {
+  $('dkInstAsk').hidden = true;
+  document.body.dataset.installAsk = '0';
+  installMarkAsked();
+}
+async function installRun() {
+  if (installStandalone() || INSTALL.installed) { toast('已安装到本机，正在以独立窗口运行'); return; }
+  if (!INSTALL.prompt) { showInstallAsk(false); return; }
+  const p = INSTALL.prompt;
+  INSTALL.prompt = null;
+  INSTALL.canInstall = false;
+  toast('正在唤起浏览器安装对话框…');
+  try {
+    const choice = await Promise.race([
+      (async () => { await p.prompt(); return await p.userChoice; })(),
+      new Promise((res) => setTimeout(() => res(null), 8000)),
+    ]);
+    if (choice && choice.outcome === 'accepted') { INSTALL.installed = true; toast('正在安装到本机…'); }
+    else if (choice) { toast('已取消安装'); }
+    else { toast('安装对话框未弹出，可在浏览器菜单里手动安装'); }
+  } catch { toast('安装被浏览器拦下，请用浏览器菜单手动添加'); }
+  closeInstallAsk();
+  renderInstallUI();
+}
+function installArm() {
+  if (INSTALL.startedAt || INSTALL.autoDone || installAsked() || INSTALL.installed || installStandalone()) return;
+  INSTALL.startedAt = Date.now();
+  INSTALL.timer = setTimeout(() => {
+    INSTALL.timer = null;
+    INSTALL.startedAt = 0;
+    INSTALL.remaining = 0;
+    document.body.dataset.installWait = '0';
+    showInstallAsk(true);
+  }, INSTALL.remaining);
+  document.body.dataset.installWait = '1';
+}
+function installPause() {
+  if (!INSTALL.startedAt) return;
+  clearTimeout(INSTALL.timer);
+  INSTALL.timer = null;
+  INSTALL.remaining = Math.max(0, INSTALL.remaining - (Date.now() - INSTALL.startedAt));
+  INSTALL.startedAt = 0;
+  document.body.dataset.installWait = '0';
+}
+function initInstall() {
+  // 与音乐页共用同一个 SW：同路径 register 幂等，不会互相覆盖
+  if ('serviceWorker' in navigator) {
+    const registerSW = () => { navigator.serviceWorker.register('/sw.js').catch(() => { /* 不支持就当普通网页用 */ }); };
+    if (document.readyState === 'complete') registerSW();
+    else window.addEventListener('load', registerSW, { once: true });
+  }
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    INSTALL.prompt = e;
+    INSTALL.canInstall = true;
+    renderInstallUI();
+  });
+  window.addEventListener('appinstalled', () => {
+    INSTALL.prompt = null;
+    INSTALL.canInstall = false;
+    INSTALL.installed = true;
+    installMarkAsked();
+    installPause();
+    closeInstallAsk();
+    renderInstallUI();
+    toast('已安装到本机');
+  });
+  ['dkInstallBtn', 'dkControlInstall', 'dkFootInstall'].forEach((id) => {
+    $(id).addEventListener('click', (e) => { e.stopPropagation(); installRun(); });
+  });
+  $('dkInstAskOk').addEventListener('click', (e) => { e.stopPropagation(); installRun(); });
+  $('dkInstAskLater').addEventListener('click', (e) => { e.stopPropagation(); closeInstallAsk(); toast('好，需要时点菜单栏 ⬇ 即可安装'); });
+  $('dkInstAskClose').addEventListener('click', (e) => { e.stopPropagation(); closeInstallAsk(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('dkInstAsk').hidden) closeInstallAsk();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') installPause();
+    else installArm();
+  });
+  renderInstallUI();
+  document.body.dataset.installAsk = '0';
+  document.body.dataset.installWait = '0';
+  installArm();
+}
+initInstall();
+
+/* 只读调试入口：便于无头浏览器验收 3 分钟计时与安装分支，不影响正常用户 */
+window.__dkInstall = {
+  state: INSTALL,
+  fire: () => { installPause(); INSTALL.remaining = 0; INSTALL.autoDone = false; showInstallAsk(true); },
+  arm: installArm, pause: installPause, run: installRun, close: closeInstallAsk,
+};
