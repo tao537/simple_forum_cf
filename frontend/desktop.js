@@ -144,6 +144,123 @@ const FOLDERS = [
     X('自媒体维基', 'https://www.zmt.wiki/', 'zmt.wiki'),
     X('毒鸡汤', 'https://8zt.cc/', '8zt.cc'),
   ] },
+  /* T002 第三段：剩下未上传的外链，按类别分文件夹（点文件夹按钮 → 抽屉里是整类内容） */
+  { id: 'dm', name: '动漫追番', tint: ['#e69a6a', '#a85a2c'], items: [
+    X('Anime1', 'https://anime1.me/', 'anime1.me'),
+    X('Koharu', 'https://koharu.to/', 'koharu.to'),
+    X('man-wa.com', 'https://man-wa.com/', 'man-wa.com'),
+    X('manhuapica.com', 'https://manhuapica.com/', 'manhuapica.com'),
+    X('noy1.top', 'https://noy1.top/', 'noy1.top'),
+    X('NiceCat', 'https://web.nicecat.cc/', 'web.nicecat.cc'),
+    X('acgndog.com', 'https://www.acgndog.com/', 'acgndog.com'),
+    X('Age动漫', 'https://www.agedm.org/', 'agedm.org'),
+    X('mgnacg.com', 'https://www.mgnacg.com/', 'mgnacg.com'),
+    X('吐槽弹幕网', 'https://www.tucao.fun/', 'tucao.fun'),
+  ] },
+  { id: 'comic', name: '漫画小说', tint: ['#7fae6f', '#3f6b32'], items: [
+    X('caomeiyx.cn', 'https://www.caomeiyx.cn/', 'caomeiyx.cn'),
+    X('alhs.xyz', 'https://alhs.xyz/', 'alhs.xyz'),
+    X('book.jyacg.com', 'https://book.jyacg.com/', 'book.jyacg.com'),
+    X('epub.love', 'https://epub.love/wp', 'epub.love'),
+    X('gdqs.org', 'https://gdqs.org/', 'gdqs.org'),
+    X('mikagogo.com', 'https://mikagogo.com/', 'mikagogo.com'),
+    X('sakuradisplay.com', 'https://sakuradisplay.com/', 'sakuradisplay.com'),
+    X('sharemoe.net', 'https://sharemoe.net/', 'sharemoe.net'),
+    X('taoo.xyz', 'https://taoo.xyz/', 'taoo.xyz'),
+    X('w.linovelib.com', 'https://w.linovelib.com/', 'w.linovelib.com'),
+    X('gracg.com', 'https://www.gracg.com/', 'gracg.com'),
+    X('mobinovels.com', 'https://www.mobinovels.com/', 'mobinovels.com'),
+    X('pajiai.com', 'https://www.pajiai.com/', 'pajiai.com'),
+    X('pixiv.net', 'https://www.pixiv.net/', 'pixiv.net'),
+    X('pixivision.net', 'https://www.pixivision.net/zh', 'pixivision.net'),
+    X('qidian.com', 'https://www.qidian.com/2cy', 'qidian.com'),
+    X('shencou.com', 'https://www.shencou.com/', 'shencou.com'),
+    X('yamibo.com', 'https://www.yamibo.com/', 'yamibo.com'),
+    X('yodu.org', 'https://www.yodu.org/', 'yodu.org'),
+  ] },
+  { id: 'pic', name: '美图壁纸', tint: ['#d98fbf', '#8e4c7c'], items: [
+    X('acgwz.com', 'https://acgwz.com/', 'acgwz.com'),
+    X('Bangumi', 'https://bgm.tv/', 'bgm.tv'),
+    X('dimtown.com', 'https://dimtown.com/', 'dimtown.com'),
+    X('fufugal.com', 'https://fufugal.com/', 'fufugal.com'),
+    X('mcyacg.com', 'https://mcyacg.com/', 'mcyacg.com'),
+    X('mikuclub.win', 'https://www.mikuclub.win/', 'mikuclub.win'),
+    X('mtuacg.org', 'https://www.mtuacg.org/', 'mtuacg.org'),
+    X('nyato.com', 'https://www.nyato.com/', 'nyato.com'),
+  ] },
+  { id: 'soft', name: '软件下载', tint: ['#6f9fc0', '#3a5f84'], items: [
+    X('th-sjy.com', 'https://www.th-sjy.com/', 'th-sjy.com'),
+    X('fffxx.com', 'https://fffxx.com/', 'fffxx.com'),
+    X('foxirj.com', 'https://foxirj.com/', 'foxirj.com'),
+    X('ruancang.net', 'https://ruancang.net/', 'ruancang.net'),
+    X('423down.com', 'https://www.423down.com/', '423down.com'),
+    X('666888.best', 'https://www.666888.best/', '666888.best'),
+    X('fuzhugou.com', 'https://www.fuzhugou.com/', 'fuzhugou.com'),
+    X('ghxi.com', 'https://www.ghxi.com/', 'ghxi.com'),
+    X('ligonggong.com', 'https://www.ligonggong.com/', 'ligonggong.com'),
+    X('mefcl.com', 'https://www.mefcl.com/', 'mefcl.com'),
+    X('yrxitong.com', 'https://www.yrxitong.com/', 'yrxitong.com'),
+    X('yutu.cn', 'https://www.yutu.cn/popsoft.html', 'yutu.cn'),
+    X('ziyuanxiong.cn', 'https://ziyuanxiong.cn/', 'ziyuanxiong.cn'),
+  ] },
+  { id: 'res', name: '资源搜索', tint: ['#b08a5a', '#6e4f28'], items: [
+    X('永硕个人页', 'https://thislinda.ys168.com/', 'thislinda.ys168.com'),
+    X('alyunpan.com', 'https://alyunpan.com/', 'alyunpan.com'),
+    X('bbs.leyuxyz.com', 'https://bbs.leyuxyz.com/', 'bbs.leyuxyz.com'),
+    X('iao.su', 'https://iao.su/', 'iao.su'),
+    X('pan666.cn', 'https://pan666.cn/', 'pan666.cn'),
+    X('盘搜', 'https://pansoo.com/', 'pansoo.com'),
+    X('tuostudy.com', 'https://tuostudy.com/', 'tuostudy.com'),
+    X('百思派', 'https://www.bestpipe.cn/', 'bestpipe.cn'),
+    X('chenbo.info', 'https://www.chenbo.info/', 'chenbo.info'),
+    X('火车太堵', 'https://www.hctd1.com/', 'hctd1.com'),
+    X('panjdzy.com', 'https://www.panjdzy.com/', 'panjdzy.com'),
+    X('yunpanziyuan.xyz', 'https://www.yunpanziyuan.xyz/', 'yunpanziyuan.xyz'),
+    X('yunpan1.24kdh.cn', 'https://yunpan1.24kdh.cn/', 'yunpan1.24kdh.cn'),
+  ] },
+  { id: 'fun', name: '影音娱乐', tint: ['#c97a7a', '#8c3f3f'], items: [
+    X('dibidibi.cn', 'https://dibidibi.cn/', 'dibidibi.cn'),
+    X('韩剧网', 'https://hanju.com/', 'hanju.com'),
+    X('soupian.one', 'https://soupian.one/', 'soupian.one'),
+    X('518dir.com', 'https://www.518dir.com/', '518dir.com'),
+    X('51kanju.cn', 'https://www.51kanju.cn/', '51kanju.cn'),
+    X('acgdy.cn', 'https://www.acgdy.cn/', 'acgdy.cn'),
+    X('free8.cn', 'https://www.free8.cn/', 'free8.cn'),
+    X('keke1.app', 'https://www.keke1.app/', 'keke1.app'),
+    X('missevan.com', 'https://www.missevan.com/', 'missevan.com'),
+    X('zengxia.com', 'https://www.zengxia.com/', 'zengxia.com'),
+    X('yingheapp.com', 'https://yingheapp.com/', 'yingheapp.com'),
+    X('zhuiyingmao2.com', 'https://zhuiyingmao2.com/', 'zhuiyingmao2.com'),
+  ] },
+  { id: 'acg', name: 'ACG社区', tint: ['#8b7be0', '#5b4ea8'], items: [
+    X('ACG目录', 'https://acgmulu.com/', 'acgmulu.com'),
+    X('ACG里世界', 'https://acgn.zone/', 'acgn.zone'),
+    X('chunchao.ai', 'https://chunchao.ai/', 'chunchao.ai'),
+    X('Gal领域', 'https://galgame.zone/', 'galgame.zone'),
+    X('GAL图书馆', 'https://gallibrary.pw/', 'gallibrary.pw'),
+    X('绮梦ACG', 'https://game.acgs.one/', 'game.acgs.one'),
+    X('梦璃', 'https://moeli-desu.com/', 'moeli-desu.com'),
+    X('Tensou', 'https://tensou.app/', 'tensou.app'),
+    X('二刺螈导航', 'https://www.acg123.co/', 'acg123.co'),
+    X('ACG导航', 'https://www.acgdh.cc/', 'acgdh.cc'),
+    X('bbdacg1.com', 'https://www.bbdacg1.com/', 'bbdacg1.com'),
+    X('Crx搜搜', 'https://www.crxsoso.com/', 'crxsoso.com'),
+    X('鲲 Galgame 论坛', 'https://www.kungal.com/', 'kungal.com'),
+    X('nyantaku.com', 'https://www.nyantaku.com/', 'nyantaku.com'),
+    X('樱花导航', 'https://www.yvura.com/', 'yvura.com'),
+    X('xdgame.io', 'https://xdgame.io/', 'xdgame.io'),
+  ] },
+  { id: 'util', name: '效率常用', tint: ['#72a6c9', '#38628a'], items: [
+    X('百度云', 'https://pan.baidu.com/', 'pan.baidu.com'),
+    X('阿里云盘', 'https://www.aliyundrive.com/', 'aliyundrive.com'),
+    X('GPT导航站', 'https://www.gptdhz.com/', 'gptdhz.com'),
+    X('iSlide AI PPT', 'https://www.islide.cc/ai-beta', 'islide.cc'),
+    X('kedou.life', 'https://www.kedou.life/', 'kedou.life'),
+    X('kol123.com', 'https://www.kol123.com/', 'kol123.com'),
+    X('AI一键论文', 'https://www.qianbixiezuo.com/', 'qianbixiezuo.com'),
+    X('AI PPT', 'https://www.qzoffice.com/', 'qzoffice.com'),
+    X('微信网页版', 'https://wx.qq.com/', 'wx.qq.com'),
+  ] },
   { id: 'office', name: '办公效率', tint: ['#72a6c9', '#38628a'], items: [
     L('JSON 工具', '/tools/json', '{}', '#5a8bc4', '#2b4f80'),
     L('时间戳', '/tools/timestamp', '⏱️', '#6d84b8', '#37477e'),
@@ -269,10 +386,41 @@ function allFolders() {
   return list;
 }
 
+/* ---------- 文件夹翻页：每页 5 个文件夹 + 1 个「添加图标」，与 6 列网格对齐 ---------- */
+const FOLDER_PAGE = { idx: 0, size: 5 };
+function folderPageCount() { return Math.max(1, Math.ceil(allFolders().length / FOLDER_PAGE.size)); }
+function renderPager() {
+  const nav = $('dkPager'), total = folderPageCount();
+  if (!nav) return;
+  nav.hidden = total <= 1;
+  const dots = $('dkPageDots');
+  dots.textContent = '';
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('button');
+    d.className = 'dk-page-dot'; d.type = 'button';
+    d.setAttribute('aria-label', '第 ' + (i + 1) + ' 页');
+    d.setAttribute('aria-current', String(i === FOLDER_PAGE.idx));
+    d.addEventListener('click', () => setFolderPage(i));
+    dots.appendChild(d);
+  }
+  $('dkPagePrev').disabled = FOLDER_PAGE.idx === 0;
+  $('dkPageNext').disabled = FOLDER_PAGE.idx >= total - 1;
+  $('dkPageHint').textContent = '第 ' + (FOLDER_PAGE.idx + 1) + ' / ' + total + ' 页';
+}
+function setFolderPage(i) {
+  const total = folderPageCount();
+  const next = Math.max(0, Math.min(total - 1, i));
+  if (next === FOLDER_PAGE.idx) return;
+  FOLDER_PAGE.idx = next;
+  renderFolders();
+}
 function renderFolders() {
+  const total = folderPageCount();
+  if (FOLDER_PAGE.idx > total - 1) FOLDER_PAGE.idx = total - 1;
   const grid = $('dkFolderGrid');
   grid.textContent = '';
-  for (const f of allFolders()) {
+  const list = allFolders().slice(FOLDER_PAGE.idx * FOLDER_PAGE.size, (FOLDER_PAGE.idx + 1) * FOLDER_PAGE.size);
+  for (const f of list) {
     const wrap = document.createElement('div');
     wrap.className = 'dk-folder';
     const box = document.createElement('button');
@@ -308,6 +456,7 @@ function renderFolders() {
   wrap.appendChild(box);
   wrap.appendChild(name);
   grid.appendChild(wrap);
+  renderPager();
 }
 
 function openDrawer(f) {
@@ -551,6 +700,25 @@ function bind() {
   $('dkAiClose').addEventListener('click', () => { $('dkAiMask').hidden = true; $('dkAiModal').hidden = true; });
   $('dkAiMask').addEventListener('click', () => { $('dkAiMask').hidden = true; $('dkAiModal').hidden = true; });
   $('dkHotPlatform').addEventListener('change', (e) => { LS.set('dk_hot_platform_v2', e.target.value); loadHot(); });
+  // 文件夹翻页：按钮 / 左右方向键 / 手机左右滑动
+  $('dkPagePrev').addEventListener('click', () => setFolderPage(FOLDER_PAGE.idx - 1));
+  $('dkPageNext').addEventListener('click', () => setFolderPage(FOLDER_PAGE.idx + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+    if (!$('dkMask').hidden || !$('dkModalMask').hidden || !$('dkAiMask').hidden) return;
+    if (e.key === 'ArrowLeft') { setFolderPage(FOLDER_PAGE.idx - 1); }
+    if (e.key === 'ArrowRight') { setFolderPage(FOLDER_PAGE.idx + 1); }
+  });
+  let swipeX = null;
+  $('dkFolderGrid').addEventListener('touchstart', (e) => { swipeX = e.touches[0]?.clientX ?? null; }, { passive: true });
+  $('dkFolderGrid').addEventListener('touchend', (e) => {
+    if (swipeX === null) return;
+    const dx = (e.changedTouches[0]?.clientX ?? swipeX) - swipeX;
+    swipeX = null;
+    if (Math.abs(dx) < 48) return;
+    setFolderPage(FOLDER_PAGE.idx + (dx < 0 ? 1 : -1));
+  }, { passive: true });
   $('dkCity').addEventListener('change', (e) => { LS.set('dk_city_v2', e.target.value); loadWeather(); });
   $('dkCountTarget').addEventListener('change', (e) => { LS.set('dk_count_v2', e.target.value); renderCount(); });
   $('dkFishBtn').addEventListener('click', () => {
@@ -636,13 +804,13 @@ const MUSIC_CHORDS = [
 ];
 const MUSIC_PENTA = [523.25, 587.33, 659.25, 783.99, 880.00];
 
-function musicVoice(freq, at, dur, peak, wave) {
+function musicVoice(freq, at, dur, peak, wave, attack) {
   const c = MUSIC.ctx;
   const o = c.createOscillator(), g = c.createGain();
   o.type = wave || 'sine';
   o.frequency.setValueAtTime(freq, at);
   g.gain.setValueAtTime(0.0001, at);
-  g.gain.exponentialRampToValueAtTime(peak, at + 0.7);
+  g.gain.exponentialRampToValueAtTime(peak, at + (attack || 0.18));
   g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
   o.connect(g); g.connect(MUSIC.lp);
   o.start(at); o.stop(at + dur + 0.08);
@@ -651,16 +819,17 @@ function musicStep() {
   if (!MUSIC.playing || !MUSIC.ctx) return;
   const at = MUSIC.ctx.currentTime + 0.08;
   const chord = MUSIC_CHORDS[MUSIC.step % MUSIC_CHORDS.length];
-  chord.forEach((f, i) => musicVoice(f, at + i * 0.06, 5.6, 0.022, 'sine'));
+  chord.forEach((f, i) => musicVoice(f, at + i * 0.06, 5.6, 0.05, 'sine', 0.22));
   if (MUSIC.step % 2 === 0) {
-    musicVoice(MUSIC_PENTA[(MUSIC.step * 3) % MUSIC_PENTA.length], at + 0.9, 2.4, 0.016, 'triangle');
+    musicVoice(MUSIC_PENTA[(MUSIC.step * 3) % MUSIC_PENTA.length], at + 0.9, 2.4, 0.045, 'triangle', 0.12);
   }
-  if (MUSIC.step % 3 === 1) musicVoice(chord[0] / 2, at + 0.1, 5.2, 0.018, 'sine');
+  if (MUSIC.step % 3 === 1) musicVoice(chord[0] / 2, at + 0.1, 5.2, 0.04, 'sine', 0.25);
   MUSIC.step++;
 }
+function musicGain() { return Math.max(0.0001, MUSIC.vol * 0.85); }
 function musicSetVol(v) {
   MUSIC.vol = Math.max(0, Math.min(1, v));
-  if (MUSIC.master) MUSIC.master.gain.value = MUSIC.vol * 0.22;
+  if (MUSIC.master && MUSIC.playing) MUSIC.master.gain.setTargetAtTime(musicGain(), MUSIC.ctx.currentTime, 0.05);
 }
 function musicEnsureCtx() {
   if (MUSIC.ctx) return true;
@@ -681,9 +850,15 @@ function musicEnsureCtx() {
 }
 async function musicStart() {
   if (!musicEnsureCtx()) { toast('当前浏览器不支持音频播放'); return; }
-  try { await MUSIC.ctx.resume(); } catch { /* 浏览器策略拒绝时下面会提示 */ }
+  try { if (MUSIC.ctx.state !== 'running') await MUSIC.ctx.resume(); } catch { /* 浏览器策略拒绝时下面会提示 */ }
   if (MUSIC.ctx.state !== 'running') { toast('请再点一次以允许播放'); return; }
   MUSIC.playing = true;
+  MUSIC.master.gain.cancelScheduledValues(MUSIC.ctx.currentTime);
+  MUSIC.master.gain.setTargetAtTime(musicGain(), MUSIC.ctx.currentTime, 0.08);
+  // 开场一声轻提示音，确认音频确实出声（本机合成，无网络请求）
+  const at = MUSIC.ctx.currentTime + 0.04;
+  musicVoice(659.25, at, 1.8, 0.06, 'sine', 0.03);
+  musicVoice(987.77, at + 0.16, 1.5, 0.035, 'sine', 0.03);
   musicStep();
   MUSIC.timer = setInterval(musicStep, 2600);
   document.body.dataset.music = '1';
@@ -694,7 +869,12 @@ async function musicStart() {
 function musicStop() {
   MUSIC.playing = false;
   clearInterval(MUSIC.timer); MUSIC.timer = null;
-  if (MUSIC.ctx) { try { MUSIC.ctx.suspend(); } catch { /* 忽略 */ } }
+  if (MUSIC.ctx && MUSIC.master) {
+    try {
+      MUSIC.master.gain.cancelScheduledValues(MUSIC.ctx.currentTime);
+      MUSIC.master.gain.setTargetAtTime(0.0001, MUSIC.ctx.currentTime, 0.06);
+    } catch { /* 忽略 */ }
+  }
   document.body.dataset.music = '0';
   document.body.dataset.musicState = MUSIC.ctx ? MUSIC.ctx.state : 'none';
   renderMusicUI();
@@ -703,11 +883,17 @@ function musicStop() {
 function musicToggle() { if (MUSIC.playing) musicStop(); else musicStart(); }
 function renderMusicUI() {
   const on = MUSIC.playing;
-  const b = $('dkMusicBtn'), c = $('dkControlMusic');
+  const b = $('dkMusicBtn'), c = $('dkControlMusic'), p = $('dkMusicPill');
   b.setAttribute('aria-pressed', String(on));
   b.setAttribute('aria-label', on ? '暂停轻音乐' : '播放轻音乐');
   b.title = on ? '暂停轻音乐' : '播放轻音乐（本机合成，无网络请求）';
   c.setAttribute('aria-pressed', String(on));
+  if (p) {
+    p.setAttribute('aria-pressed', String(on));
+    p.title = on ? '暂停轻音乐' : '播放轻音乐（本机合成，无网络请求）';
+    const tx = p.querySelector('.dk-music-text');
+    if (tx) tx.textContent = on ? '轻音乐 · 开' : '轻音乐 · 关';
+  }
 }
 
 /* ---------- 菜单数据：全部静态常量，动作由 execAct 统一派发 ---------- */
@@ -832,6 +1018,7 @@ function initMacOS() {
     if (b) execAct(b.dataset.act);
   });
   $('dkMusicBtn').addEventListener('click', (e) => { e.stopPropagation(); musicToggle(); syncControl(); });
+  $('dkMusicPill').addEventListener('click', (e) => { e.stopPropagation(); musicToggle(); syncControl(); });
   $('dkControlBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleControl(); });
   $('dkControlClose').addEventListener('click', () => toggleControl(false));
   $('dkControlMusic').addEventListener('click', () => { musicToggle(); syncControl(); });

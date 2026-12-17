@@ -92,7 +92,10 @@
   <!-- 右上胶囊 -->
   <div class="dk-topright">
     <a class="dk-pill" href="/forum" target="_blank" rel="noopener" title="到苦海论坛反馈问题" aria-label="反馈问题">✎ <span class="dk-fb-text">反馈问题</span></a>
-    <button class="dk-pill dk-live" id="dkLiveBtn" type="button" title="关闭动态壁纸（回到静态柔光）" aria-pressed="true"><span class="dk-live-dot"></span><span class="dk-live-text">动态 · 开</span></button>
+    <div class="dk-topright-col">
+      <button class="dk-pill dk-live" id="dkLiveBtn" type="button" title="关闭动态壁纸（回到静态柔光）" aria-pressed="true"><span class="dk-live-dot"></span><span class="dk-live-text">动态 · 开</span></button>
+      <button class="dk-pill dk-music-pill" id="dkMusicPill" type="button" title="播放轻音乐（本机合成，无网络请求）" aria-pressed="false"><span class="dk-music-note" aria-hidden="true">♫</span><span class="dk-music-text">轻音乐 · 关</span></button>
+    </div>
     <button class="dk-pill" id="dkWallBtn" type="button" title="切换浅色壁纸">⟳ 换个背景</button>
   </div>
 
@@ -227,9 +230,20 @@
   <!-- 文件夹网格 -->
   <section class="dk-folders" aria-label="应用文件夹">
     <div class="dk-foldergrid" id="dkFolderGrid"></div>
+    <nav class="dk-pager" id="dkPager" aria-label="文件夹翻页" hidden>
+      <button class="dk-page-btn" id="dkPagePrev" type="button" aria-label="上一页">‹</button>
+      <div class="dk-page-dots" id="dkPageDots"></div>
+      <button class="dk-page-btn" id="dkPageNext" type="button" aria-label="下一页">›</button>
+      <span class="dk-page-hint" id="dkPageHint"></span>
+    </nav>
   </section>
 
-  <!-- 底部 Dock -->
+  <footer class="dk-footer">
+    <span>苦海桌面 · 数据来自公开接口，失败时自动降级</span>
+    <span><a href="/workbench">工作台</a> · <a href="/portal">经典首页</a> · <a href="/nav">站点导航</a> · <a href="/desktop-v1">旧版桌面</a> · <button class="dk-inst-foot" id="dkFootInstall" type="button">⬇ 安装到本机</button></span>
+  </footer>
+
+  <!-- 底部 Dock：紧随内容，不再与上方拉开大空隙 -->
   <nav class="dk-dock" aria-label="最近点击与推荐网站">
     <div class="dk-dock-label">最近点击</div>
     <div class="dk-dock-icons" id="dkRecent"></div>
@@ -238,11 +252,6 @@
     <div class="dk-dock-icons" id="dkRecommend"></div>
     <button class="dk-dock-hide" id="dkDockHide" type="button" title="收起/展开 Dock">隐藏 ⌄</button>
   </nav>
-
-  <footer class="dk-footer">
-    <span>苦海桌面 · 数据来自公开接口，失败时自动降级</span>
-    <span><a href="/workbench">工作台</a> · <a href="/portal">经典首页</a> · <a href="/nav">站点导航</a> · <a href="/desktop-v1">旧版桌面</a> · <button class="dk-inst-foot" id="dkFootInstall" type="button">⬇ 安装到本机</button></span>
-  </footer>
 </main>
 
 <!-- 安装到本机：3 分钟后自动询问一次，也可由按钮主动打开 -->

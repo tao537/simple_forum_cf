@@ -48,10 +48,11 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 
 /* ---------- 主舞台 ---------- */
 .dk-stage {
-  position: relative; max-width: 1180px; min-height: 100vh; margin: 0 auto;
-  padding: 58px 40px 100px; display: flex; flex-direction: column;
+  position: relative; max-width: 1180px; margin: 0 auto;
+  padding: 58px 40px 28px; display: flex; flex-direction: column;
 }
-.dk-topright { position: absolute; top: 48px; right: 38px; display: flex; gap: 8px; z-index: 5; }
+.dk-topright { position: absolute; top: 48px; right: 38px; display: flex; align-items: flex-start; gap: 8px; z-index: 5; }
+.dk-topright-col { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .dk-pill {
   display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 6px 14px;
   border: 1px solid rgba(255,255,255,.8); border-radius: 99px;
@@ -62,6 +63,21 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 }
 .dk-pill:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(72,60,120,.16); background: rgba(255,255,255,.8); }
 .dk-pill:active { transform: scale(.96); }
+
+/* 轻音乐主按钮：放在动态壁纸按钮正下方，带文字与播放态高亮 */
+.dk-music-pill {
+  justify-content: center; font-weight: 700; letter-spacing: .2px;
+  background: rgba(255,255,255,.82); border-color: rgba(124,104,206,.35);
+  color: #5b4bb0; box-shadow: 0 4px 14px rgba(94,76,170,.16);
+}
+.dk-music-pill .dk-music-note { font-size: 15px; line-height: 1; }
+.dk-music-pill[aria-pressed="true"] {
+  background: linear-gradient(135deg, #8b7be0, #5b4ea8); border-color: transparent; color: #fff;
+  box-shadow: 0 6px 20px rgba(91,78,168,.34);
+}
+.dk-music-pill[aria-pressed="true"] .dk-music-note { animation: dkNotePulse 1.6s ease-in-out infinite; }
+@keyframes dkNotePulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+@media (prefers-reduced-motion: reduce) { .dk-music-pill[aria-pressed="true"] .dk-music-note { animation: none; } }
 
 .dk-clockbox { position: absolute; top: 62px; left: 40px; z-index: 3; color: #3b3358; text-shadow: 0 2px 12px rgba(255, 255, 255, .75); }
 .dk-clock { font-size: 62px; font-weight: 700; line-height: 1; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
@@ -169,8 +185,24 @@ body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #
 .dk-since-input { margin-top: 6px; width: 100%; max-width: 118px; border: 1px solid #ece7f5; border-radius: 8px; background: #faf8ff; color: var(--dk-ink); font-size: 10px; padding: 3px 4px; min-height: 26px; }
 
 /* ---------- 文件夹网格 ---------- */
-.dk-folders { margin-top: 26px; }
-.dk-foldergrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 26px; }
+.dk-folders { margin-top: 20px; }
+.dk-foldergrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 26px; min-height: 134px; }
+/* 文件夹翻页 */
+.dk-pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; }
+.dk-page-btn {
+  width: 30px; height: 30px; border-radius: 99px; border: 1px solid rgba(255,255,255,.8);
+  background: rgba(255,255,255,.66); backdrop-filter: blur(10px); color: #574d78;
+  font-size: 20px; line-height: 1; padding: 0 0 3px; box-shadow: 0 3px 10px rgba(72,60,120,.1);
+}
+.dk-page-btn:hover { background: #fff; }
+.dk-page-btn:disabled { opacity: .38; cursor: default; }
+.dk-page-dots { display: flex; gap: 7px; }
+.dk-page-dot {
+  width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(90,78,140,.28); transition: transform var(--dk-t), background var(--dk-t);
+}
+.dk-page-dot[aria-current="true"] { background: #6b58c4; transform: scale(1.35); }
+.dk-page-hint { font-size: 10.5px; font-weight: 600; color: rgba(70,60,105,.62); }
 .dk-folder { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; }
 .dk-folder-box {
   width: 112px; height: 112px; padding: 11px;
@@ -523,8 +555,8 @@ span.dk-status { cursor: default; }
 
 /* ---------- Dock 向 macOS 靠拢：居中悬浮、浅色磨砂、hover 放大 ---------- */
 .dk-dock {
-  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
-  margin: 0; align-self: auto;
+  position: relative; left: auto; bottom: auto; transform: none;
+  margin: 20px auto 0; align-self: auto;
   background: rgba(255,255,255,.52); backdrop-filter: blur(26px) saturate(1.6);
   border: 1px solid rgba(255,255,255,.8); border-radius: 20px;
   box-shadow: 0 14px 38px rgba(60,48,110,.2), inset 0 1px 0 rgba(255,255,255,.7);
@@ -532,7 +564,7 @@ span.dk-status { cursor: default; }
 .dk-dock-label { writing-mode: horizontal-tb; letter-spacing: 0; color: #6b6285; font-size: 10px; font-weight: 600; }
 .dk-dock-sep { background: rgba(80,66,120,.16); }
 .dk-dock-hide, .dk-dock-empty { color: #6b6285; }
-.dk-dock.dk-collapsed { transform: translate(-50%, calc(100% - 24px)); }
+.dk-dock.dk-collapsed { transform: translateY(calc(100% - 24px)); }
 @media (hover: hover) { .dk-dock-ic:hover { transform: translateY(-9px) scale(1.22); box-shadow: 0 12px 22px rgba(50,40,100,.26); } }
 
 /* ---------- 手机端菜单栏与浮层 ---------- */
@@ -541,7 +573,7 @@ span.dk-status { cursor: default; }
   .dk-menus, .dk-app-name, .dk-menu-date, .dk-wifi { display: none; }
   .dk-menu-right { gap: 1px; }
   .dk-status, .dk-menu-item { min-width: 22px; height: 22px; }
-  .dk-dock { transform: none; }
+  .dk-dock { position: fixed; margin: 0; transform: none; }
   .dk-dock.dk-collapsed { transform: translateY(calc(100% - 22px)); }
   .dk-control { top: 32px; right: 10px; width: min(288px, calc(100vw - 20px)); }
   .dk-menu-pop { top: 30px; left: 8px; min-width: 200px; }
