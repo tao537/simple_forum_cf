@@ -1,0 +1,113 @@
+/* ============================================================
+   music-save.css — 苦海音乐 PWA 引导与歌单保存工具专用样式
+   独立文件、变量前缀 --ms- 与类名前缀 ms-，仅 music.html 引用。
+   沿用音乐页深蓝底色；不覆盖任何既有 music.css 规则。
+   注意：注释里不要出现变量名紧跟注释结束符的组合。
+   新增于 2026-12-17。
+   ============================================================ */
+
+:root {
+  --ms-panel: rgba(15, 23, 42, .55);
+  --ms-line: rgba(147, 197, 253, .26);
+  --ms-ink: #f1f5ff;
+  --ms-dim: #a8bce0;
+  --ms-accent: #60a5fa;
+  --ms-accent-ink: #0b1730;
+  --ms-ok: #86efac;
+  --ms-warn: #fcd34d;
+  --ms-radius: 12px;
+  --ms-dur: 130ms;
+}
+
+.ms-install, .ms-hint, .ms-tools {
+  border: 1px solid var(--ms-line);
+  border-radius: var(--ms-radius);
+  background: var(--ms-panel);
+  backdrop-filter: blur(6px);
+  color: var(--ms-ink);
+}
+
+/* ---------- 安装引导条 ---------- */
+.ms-install {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  margin: 0 0 10px;
+}
+.ms-ico { font-size: 20px; line-height: 1; flex: 0 0 auto; }
+.ms-install-text { flex: 1; margin: 0; font-size: 13px; line-height: 1.5; color: var(--ms-ink); }
+.ms-install-btn { flex: 0 0 auto; }
+
+/* ---------- 首次轻提示 ---------- */
+.ms-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  margin: 0 0 14px;
+  border-color: rgba(252, 211, 77, .35);
+  background: rgba(120, 83, 12, .22);
+  font-size: 12.5px;
+}
+.ms-hint > span { font-size: 16px; flex: 0 0 auto; }
+.ms-hint p { flex: 1; margin: 0; line-height: 1.5; }
+.ms-hint-close {
+  flex: 0 0 auto;
+  width: 44px; min-height: 44px;
+  border: 1px solid var(--ms-line); border-radius: 10px;
+  background: rgba(255, 255, 255, .06); color: var(--ms-ink);
+  font-size: 20px; line-height: 1;
+  transition: transform var(--ms-dur) ease, background-color var(--ms-dur) ease;
+}
+.ms-hint-close:active { transform: translateY(1px) scale(.98); }
+
+/* ---------- 歌单保存工具 ---------- */
+.ms-tools { padding: 12px; margin: 0 0 14px; }
+.ms-tools-head { display: flex; align-items: center; gap: 8px; }
+.ms-tools-head b { font-size: 14px; }
+.ms-tools-note { flex: 1; text-align: right; font-size: 11.5px; color: var(--ms-ok); }
+.ms-tools-tip { margin: 6px 0 10px; font-size: 12px; color: var(--ms-dim); line-height: 1.5; }
+.ms-tools-row { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.ms-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--ms-accent);
+  border-radius: 10px;
+  background: var(--ms-accent);
+  color: var(--ms-accent-ink);
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--ms-dur) ease, box-shadow var(--ms-dur) ease, filter var(--ms-dur) ease;
+}
+.ms-btn:active { transform: translateY(1px) scale(.98); filter: brightness(.92); }
+.ms-btn.ms-ok { background: var(--ms-ok); border-color: var(--ms-ok); }
+.ms-btn.ms-ghost { background: rgba(255, 255, 255, .06); color: var(--ms-ink); border-color: var(--ms-line); }
+@media (hover: hover) and (pointer: fine) {
+  .ms-btn:hover { box-shadow: 0 4px 14px rgba(96, 165, 250, .3); }
+}
+
+.ms-paste { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.ms-paste textarea {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--ms-line); border-radius: 10px;
+  background: rgba(2, 6, 23, .5); color: var(--ms-ink);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  resize: vertical;
+}
+.ms-paste textarea:focus { border-color: var(--ms-accent); outline: none; }
+.ms-paste .ms-btn { align-self: flex-start; }
+
+@media (max-width: 620px) {
+  .ms-install { flex-wrap: wrap; }
+  .ms-install-text { flex: 1 1 calc(100% - 34px); }
+  .ms-install-btn { flex: 1 1 100%; }
+  .ms-tools-row .ms-btn { flex: 1 1 calc(50% - 4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-btn, .ms-hint-close { transition-duration: .01ms; }
+}

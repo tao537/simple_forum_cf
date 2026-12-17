@@ -4,7 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>苦海音乐</title>
+<link rel="icon" href="data:,">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="苦海音乐">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
 <link rel="stylesheet" href="music.css?v=20261207e">
+<link rel="stylesheet" href="/music-save.css">
 </head>
 <body>
 <div class="container">
@@ -16,6 +23,20 @@
     <p>网易云曲库点播 · Spotify 内嵌 · 自己的歌单</p>
     <div class="mz-hero-line"><span id="mzNowHint">还没开始听</span></div>
   </header>
+
+  <!-- 安装引导（常驻窄条，三端文案由 music-save.js 适配；不阻塞播放） -->
+  <section class="ms-install" id="msInstall" aria-label="添加到主屏幕">
+    <span class="ms-ico" aria-hidden="true">📱</span>
+    <p class="ms-install-text" id="msInstallText">把苦海音乐添加到主屏幕，下次一点就到。</p>
+    <button type="button" class="ms-btn ms-install-btn" id="msInstallBtn">添加到主屏幕</button>
+  </section>
+
+  <!-- 首次访问轻提示：可关闭，localStorage 记住，不阻塞播放 -->
+  <div class="ms-hint" id="msHint" role="note">
+    <span aria-hidden="true">💡</span>
+    <p>歌单保存在本机浏览器，清缓存或换设备会丢，建议用下方「导出歌单 JSON」备份一份。</p>
+    <button type="button" class="ms-hint-close" id="msHintClose" aria-label="关闭提示">×</button>
+  </div>
 
   <!-- 页内标签：音乐点播 / 今日榜单 / 猜歌名 -->
   <nav class="mz-tabs" id="mzTabs">
@@ -134,9 +155,27 @@
       </div>
     </section>
 
+    <!-- 歌单保存：导出 / 导入 / 复制（music-save.js 驱动，不改播放引擎） -->
+    <section class="ms-tools" aria-label="歌单保存工具">
+      <div class="ms-tools-head"><b>💾 歌单保存</b><span class="ms-tools-note" id="msSaveStatus" aria-live="polite"></span></div>
+      <p class="ms-tools-tip">歌单保存在本机浏览器，清缓存 / 换设备会丢，可导出备份。</p>
+      <div class="ms-tools-row">
+        <button type="button" class="ms-btn" id="msExport">导出歌单 JSON</button>
+        <button type="button" class="ms-btn" id="msImportFile">导入歌单 JSON</button>
+        <button type="button" class="ms-btn" id="msPasteToggle">粘贴导入</button>
+        <button type="button" class="ms-btn" id="msCopyList">复制歌单清单</button>
+        <button type="button" class="ms-btn" id="msCopyLink">复制本页链接</button>
+      </div>
+      <input type="file" id="msFile" accept=".json,application/json" hidden>
+      <div class="ms-paste" id="msPasteBox" hidden>
+        <textarea id="msPaste" rows="4" spellcheck="false" placeholder="把导出的 JSON 粘贴到这里…"></textarea>
+        <button type="button" class="ms-btn" id="msPasteGo">导入这段 JSON</button>
+      </div>
+    </section>
+
     <div class="pl-panel" id="playlistPanel"></div>
     <div class="mz-tip">
-      歌单存在这台浏览器里，清缓存会丢；换设备不会同步。
+      歌单存在这台浏览器里，清缓存会丢；换设备不会同步。可用上方「导出歌单 JSON」备份。
     </div>
   </aside>
   </div>
@@ -2138,5 +2177,6 @@ renderOverview();
 const tabParam = new URLSearchParams(location.search).get('tab');
 if (tabParam === 'rank' || tabParam === 'guess' || tabParam === 'spotify' || tabParam === 'curate') switchTab(tabParam);
 </script>
+<script type="module" src="/music-save.js"></script>
 </body>
 </html>
