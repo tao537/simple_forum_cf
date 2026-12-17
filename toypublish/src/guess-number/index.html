@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>猜数字游戏 · 小游戏 | 苦海工具箱</title>
+<meta name="description" content="在限定次数内猜出隐藏数字，每次给出大小提示，可记录最少步数。纯本地运行。">
+
+
+<style>
+/* ============================================================
+   static-pages.css — traffic-phase1 新静态页共用样式
+   独立文件、独立前缀 --sp-*，不引用也不修改任何现有板块 CSS。
+   新增于 2026-12-16。
+   ============================================================ */
+:root {
+  --sp-bg: #f7f3ea;
+  --sp-panel: #ffffff;
+  --sp-line: #e6dccb;
+  --sp-ink: #2b2620;
+  --sp-dim: #6f665c;
+  --sp-accent: #b4532a;
+  --sp-accent-soft: #f6e9dd;
+  --sp-ok: #2f7d4f;
+  --sp-warn: #b7791f;
+  --sp-code-bg: #f4efe4;
+  --sp-radius: 12px;
+  --sp-shadow: 0 1px 2px rgba(65, 48, 30, .05), 0 6px 18px rgba(65, 48, 30, .04);
+  --sp-shadow-hover: 0 3px 10px rgba(65, 48, 30, .08), 0 12px 26px rgba(65, 48, 30, .06);
+  --sp-t: 110ms ease;
+}
+/* 深色偏好下走暖调深色，避免刺眼，同时不覆盖用户明确指定的暖白基底 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sp-bg: #201c17;
+    --sp-panel: #2a241d;
+    --sp-line: #463c30;
+    --sp-ink: #f0e6d6;
+    --sp-dim: #bcae9b;
+    --sp-accent: #e0a171;
+    --sp-accent-soft: #3d3024;
+    --sp-code-bg: #241f19;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: var(--sp-bg);
+  color: var(--sp-ink);
+  line-height: 1.75;
+  font-size: 15px;
+}
+.sp-wrap { max-width: 860px; margin: 0 auto; padding: 24px 18px 64px; }
+.sp-crumb { font-size: 13px; color: var(--sp-dim); margin-bottom: 18px; }
+.sp-crumb a { color: var(--sp-accent); text-decoration: none; }
+.sp-crumb a:hover { text-decoration: underline; }
+.sp-head { border-bottom: 1px solid var(--sp-line); padding-bottom: 18px; margin-bottom: 22px; }
+.sp-head h1 { font-size: 27px; line-height: 1.35; margin: 0 0 8px; }
+.sp-head p { margin: 0; color: var(--sp-dim); font-size: 14px; }
+.sp-tag {
+  display: inline-block; font-size: 12px; color: var(--sp-accent);
+  background: var(--sp-accent-soft); border-radius: 99px; padding: 2px 11px; margin-bottom: 12px;
+}
+.sp-card {
+  background: var(--sp-panel); border: 1px solid var(--sp-line);
+  border-radius: var(--sp-radius); box-shadow: var(--sp-shadow); padding: 20px; margin-bottom: 18px;
+}
+.sp-card h2 { font-size: 18px; margin: 0 0 12px; }
+.sp-card h3 { font-size: 15px; margin: 18px 0 8px; }
+.sp-card p { margin: 0 0 12px; }
+.sp-card p:last-child { margin-bottom: 0; }
+.sp-intro { font-size: 15px; }
+.sp-intro p { margin: 0 0 12px; }
+.sp-label { display: block; font-size: 13px; color: var(--sp-dim); margin: 12px 0 6px; }
+.sp-area {
+  width: 100%; min-height: 180px; resize: vertical;
+  border: 1px solid var(--sp-line); border-radius: 9px;
+  padding: 12px; font: 13px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+  background: var(--sp-code-bg); color: var(--sp-ink);
+}
+.sp-area:focus { outline: 2px solid var(--sp-accent); outline-offset: 1px; }
+.sp-input {
+  width: 100%; border: 1px solid var(--sp-line); border-radius: 9px;
+  padding: 10px 12px; font-size: 14px; background: var(--sp-code-bg); color: var(--sp-ink);
+}
+.sp-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sp-btn {
+  border: 1px solid var(--sp-accent); color: #fff; background: var(--sp-accent);
+  border-radius: 9px; padding: 8px 16px; font-size: 14px; cursor: pointer;
+}
+.sp-btn.ghost { color: var(--sp-accent); background: transparent; }
+/* hover / active 反馈统一放在文件末尾的动效段 */
+.sp-msg { font-size: 13px; color: var(--sp-ok); margin-top: 10px; min-height: 18px; }
+.sp-msg.err { color: #dc2626; }
+.sp-faq details { border-bottom: 1px solid var(--sp-line); padding: 11px 0; }
+.sp-faq details:last-child { border-bottom: 0; }
+.sp-faq summary { cursor: pointer; font-weight: 600; }
+.sp-faq p { color: var(--sp-dim); margin: 9px 0 0; font-size: 14px; }
+.sp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sp-table th, .sp-table td { border: 1px solid var(--sp-line); padding: 9px 11px; text-align: left; vertical-align: top; }
+.sp-table th { background: var(--sp-code-bg); font-weight: 600; }
+.sp-table code, .sp-inline-code {
+  background: var(--sp-code-bg); border-radius: 5px; padding: 1px 6px;
+  font: 12.5px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.sp-game { text-align: center; padding: 26px 20px; }
+.sp-game .sp-num { font-size: 46px; font-weight: 700; letter-spacing: 2px; margin: 12px 0; }
+.sp-game .sp-hint { color: var(--sp-dim); font-size: 14px; }
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.sp-link {
+  display: block; text-decoration: none; color: var(--sp-ink);
+  border: 1px solid var(--sp-line); border-radius: 10px; padding: 14px; background: var(--sp-panel);
+}
+.sp-link:hover { border-color: var(--sp-accent); }
+.sp-link b { display: block; font-size: 15px; margin-bottom: 3px; }
+.sp-link span { font-size: 13px; color: var(--sp-dim); }
+.sp-foot {
+  margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--sp-line);
+  font-size: 13px; color: var(--sp-dim);
+}
+.sp-foot a { color: var(--sp-accent); text-decoration: none; margin-right: 14px; }
+.sp-foot a:hover { text-decoration: underline; }
+/* ---- traffic-phase1b 追加：工具/游戏通用展示类（仍为 --sp-* 前缀）---- */
+.sp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sp-out {
+  border: 1px solid var(--sp-line); border-radius: 9px; padding: 11px 13px;
+  background: var(--sp-code-bg); font: 13px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace;
+  min-height: 44px; word-break: break-all;
+}
+.sp-hit { padding: 5px 0; border-bottom: 1px dashed var(--sp-line); }
+.sp-hit:last-child { border-bottom: 0; }
+.sp-swatch { height: 64px; border-radius: 10px; border: 1px solid var(--sp-line); margin: 10px 0; background: transparent; }
+.sp-demo { padding: 18px; border-radius: 9px; border: 1px solid var(--sp-line); margin: 10px 0; text-align: center; }
+.sp-check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; margin-right: 14px; }
+.sp-check input { width: auto; }
+.sp-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.sp-row > label { flex: 1 1 130px; }
+.sp-stat { font-size: 13px; color: var(--sp-dim); margin-top: 8px; }
+.sp-md h1, .sp-md h2, .sp-md h3 { line-height: 1.4; }
+.sp-md code { background: var(--sp-code-bg); border-radius: 5px; padding: 1px 5px; }
+.sp-score { font-size: 22px; font-weight: 700; color: var(--sp-accent); }
+.sp-big-num { font-size: 40px; font-weight: 700; letter-spacing: 3px; text-align: center; margin: 14px 0; }
+.sp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin-top: 12px; }
+.sp-cell {
+  border: 1px solid var(--sp-line); border-radius: 9px; min-height: 62px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  font-size: 13px; background: var(--sp-panel); user-select: none;
+}
+.sp-cell.flipped { background: var(--sp-accent-soft); }
+.sp-cell.matched { background: var(--sp-ok); color: #fff; }
+@media (max-width: 520px) {
+  .sp-two { grid-template-columns: 1fr; }
+}
+
+/* ---- 2026-12-17 追加：新页体系统一的点击与视觉动效（只用 transform / opacity） ---- */
+.sp-btn, .sp-input, .sp-area, .sp-link, .sp-card, .sp-table th, .sp-table td {
+  transition: transform var(--sp-t), box-shadow var(--sp-t), border-color var(--sp-t),
+              background var(--sp-t), color var(--sp-t), filter var(--sp-t);
+}
+.sp-btn { min-height: 44px; }
+.sp-btn:focus-visible, .sp-input:focus-visible, .sp-area:focus-visible,
+.sp-link:focus-visible, a:focus-visible {
+  outline: 2px solid var(--sp-accent); outline-offset: 2px;
+}
+.sp-area:focus, .sp-input:focus {
+  border-color: var(--sp-accent); box-shadow: 0 0 0 3px rgba(180, 83, 42, .10);
+  outline: none;
+}
+@media (hover: hover) {
+  .sp-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(180, 83, 42, .16); filter: brightness(1.03); }
+  .sp-card:hover, .sp-link:hover { transform: translateY(-2px); box-shadow: var(--sp-shadow-hover); }
+  .sp-link:hover { border-color: var(--sp-accent); }
+}
+.sp-btn:active { transform: translateY(1px) scale(.98); }
+.sp-link:active { transform: scale(.99); }
+.sp-card:active { transform: scale(.995); }
+.sp-chip-on { position: relative; }
+.sp-chip-on.on::after {
+  content: ''; position: absolute; left: 14px; right: 14px; bottom: 4px;
+  height: 2px; border-radius: 2px; background: currentColor; opacity: .75;
+  transition: opacity var(--sp-t);
+}
+/* 复制反馈：点击后短暂变绿，1.2s 由 static-pages.js 恢复 */
+.sp-copied { background: var(--sp-ok) !important; border-color: var(--sp-ok) !important; color: #fff !important; }
+/* 结果淡入上滑 / 错误轻抖 / 列表错开淡入 */
+.sp-pop { animation: sp-pop 140ms ease-out; }
+.sp-shake { animation: sp-shake 220ms ease-out; }
+.sp-stagger { animation: sp-stagger 220ms ease-out both; }
+@keyframes sp-pop { from { opacity: .55; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes sp-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes sp-stagger { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* Toast（static-pages.js 创建） */
+.sp-toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 18px);
+  background: var(--sp-ink); color: var(--sp-panel); padding: 11px 18px;
+  border-radius: 10px; font-size: 14px; z-index: 999;
+  opacity: 0; pointer-events: none; max-width: 88vw;
+  transition: transform 140ms ease, opacity 140ms ease;
+  box-shadow: 0 8px 24px rgba(43, 38, 32, .18);
+}
+.sp-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.sp-toast.err { background: #a53c2a; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important; scroll-behavior: auto !important;
+  }
+  .sp-stagger { opacity: 1 !important; transform: none !important; }
+}
+
+</style>
+</head>
+<body>
+<div class="sp-wrap">
+  <nav class="sp-crumb">苦海小游戏</nav>
+  <header class="sp-head">
+    <span class="sp-tag">小游戏 · 本地运行</span>
+    <h1>猜数字</h1>
+    <p>心里想一个数？不，是电脑想一个数——用最少的次数把它猜出来。</p>
+  </header>
+
+  <main>
+    <section class="sp-card">
+      <h2>游戏区</h2>
+      <p>系统随机想好一个 1~100 之间的整数，你有 7 次机会。每次输入后会提示偏大还是偏小。</p>
+      <div class="sp-row">
+        <label>你的猜测<input class="sp-input" id="g" type="number" min="1" max="100" placeholder="1-100"></label>
+        <button class="sp-btn" type="button" id="submit">猜</button>
+        <button class="sp-btn ghost" type="button" id="restart">重开一局</button>
+      </div>
+      <div class="sp-big-num" id="status">—</div>
+      <div class="sp-out" id="history" style="white-space:pre-wrap;min-height:60px">还没有猜测记录</div>
+      <div class="sp-stat" id="stat">剩余 7 次机会</div>
+      <div class="sp-btns"><button class="sp-btn ghost" type="button" id="share">复制成绩</button></div>
+      <div class="sp-msg" id="msg" aria-live="polite"></div>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>这个工具能做什么</h2>
+      <p>猜数字是最经典的推理小游戏之一：系统在心里想好一个数，你通过不断尝试和反馈，把它逼出来。每猜一次，系统会告诉你猜大了还是猜小了，你要根据这些信息缩小范围，用尽量少的次数命中答案。</p>
+      <p>这里默认范围是 1 到 100，共 7 次机会。想快一点，可以用二分法：每次都猜当前区间的中间值，无论提示偏大偏小，都能一次砍掉一半可能性，7 次足够覆盖 1 到 100 的全部情况。想挑战自己，也可以不用策略随手猜。</p>
+      <p>每局的最少步数会保存在浏览器本地，方便你和自己的纪录较劲。游戏完全在本地运行，数字由浏览器随机生成，不联网、不记录任何个人信息。输了也没关系，点「重开一局」再来一次就好。</p>
+    </section>
+
+    <section class="sp-card sp-faq">
+      <h2>常见问题</h2>
+      <details><summary>7 次够猜中吗？</summary><p>够。用二分法每次猜中间值，7 次能覆盖 1 到 100 的所有情况，关键是认真看每次的大小提示。</p></details>
+      <details><summary>最少步数纪录存在哪？</summary><p>存在当前浏览器的本地存储里，只用于显示你自己的最好成绩，清除数据会重置，不会上传。</p></details>
+      <details><summary>能改范围或次数吗？</summary><p>这个版本固定为 1 到 100、7 次机会，规则简单明了。想玩别的难度可以在以后版本里扩展。</p></details>
+      <details><summary>数字是随机的吗？</summary><p>是，用浏览器的随机数在本地生成，每局重新开始都会换一个数，不联网也不作弊。</p></details>
+    </section>
+
+    <section class="sp-card">
+      <h2>相关页面</h2>
+      <div class="sp-grid">
+        <a class="sp-link" href="#"><b>工具箱</b><span>19 个本地小工具</span></a>
+        <a class="sp-link" href="#"><b>小游戏</b><span>随时玩一局</span></a>
+        <a class="sp-link" href="#"><b>苦海论坛</b><span>交流与使用反馈</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-foot"><span>苦海小游戏 · 离线单页版</span></footer>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
+  function cp(text) {
+    var done = function () { say('已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
+    else fb();
+    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
+  }
+  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
+  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
+  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
+  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+
+  var KEY='kuhai_guess_best';
+  var secret=0, left=7, hist=[], over=false;
+  function reset(){
+    secret=Math.floor(Math.random()*100)+1; left=7; hist=[]; over=false;
+    $('g').value=''; $('status').textContent='—'; $('history').textContent='还没有猜测记录';
+    $('stat').textContent='剩余 7 次机会'; $('g').disabled=false; say('新一局开始，猜一个数吧');
+  }
+  function submit(){
+    if(over) return say('本局已结束，点重开一局', true);
+    var n=Number($('g').value);
+    if(!Number.isInteger(n)||n<1||n>100) return say('请输入 1 到 100 的整数', true);
+    left--; hist.push(n);
+    $('history').textContent=hist.map(function(x,i){ return '第'+(i+1)+'次：'+x; }).join('\n');
+    if(n===secret){
+      $('status').textContent='🎉 猜中了！'; over=true; $('g').disabled=true;
+      var steps=hist.length, best=Number(localStorage.getItem(KEY)||0);
+      if(!best||steps<best){ localStorage.setItem(KEY,String(steps)); best=steps; say('新纪录！'+steps+' 次猜中'); }
+      else say('猜中了，用了 '+steps+' 次');
+      $('stat').textContent='最少步数纪录：'+best+' 次';
+    } else if(left<=0){
+      $('status').textContent='💔 机会用完'; over=true; $('g').disabled=true;
+      $('stat').textContent='答案是 '+secret; say('机会用完，答案是 '+secret, true);
+    } else {
+      $('status').textContent=n<secret?'📈 偏小':'📉 偏大';
+      $('stat').textContent='剩余 '+left+' 次机会'; say('');
+    }
+  }
+  $('submit').addEventListener('click', submit);
+  $('g').addEventListener('keydown', function(e){ if(e.key==='Enter') submit(); });
+  $('restart').addEventListener('click', reset);
+  $('share').addEventListener('click', function(){
+    var best=localStorage.getItem(KEY)||'—';
+    cp('我在「苦海工具箱」玩猜数字，最少 '+best+' 次猜中，来挑战我？');
+  });
+  reset();
+})();
+</script>
+  
+</body>
+</html>
