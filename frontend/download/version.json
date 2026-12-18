@@ -45,8 +45,8 @@
     "packageName": "com.kuhai.reader.debug",
     "note": "debug 包仅本地验收用，未上传公网站点（60.7 MB，同样超过 Pages 单文件 25 MiB 上限）"
   },
-  "sourceCodeUrl": "",
-  "sourceCodeNote": "待公开源码仓库：GPL-3.0 要求分发修改版时提供对应源码，当前源码尚未公开，sourceCodeUrl 留空占位；公开仓库或提供获取方式后再回填，不伪造已公开。",
+  "sourceCodeUrl": "https://github.com/tao537/kuhai_reader_apk",
+  "sourceCodeNote": "对应源码（GPL-3.0）：https://github.com/tao537/kuhai_reader_apk",
   "license": "GPL-3.0",
   "upstream": {
     "name": "Futon",

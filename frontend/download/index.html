@@ -92,7 +92,7 @@
         <div><dt>许可证</dt><dd id="dl-m-license">GPL-3.0</dd></div>
         <div><dt>最低系统</dt><dd id="dl-m-min">Android 6.0 (API 23)</dd></div>
         <div><dt>上游项目</dt><dd id="dl-m-up">Futon 10.0 · 4d801fa</dd></div>
-        <div><dt>源码</dt><dd id="dl-m-src">待公开源码仓库</dd></div>
+        <div><dt>源码</dt><dd id="dl-m-src"><a href="https://github.com/tao537/kuhai_reader_apk" target="_blank" rel="noopener">github.com/tao537/kuhai_reader_apk</a></dd></div>
       </div>
     </section>
   </div>
@@ -108,7 +108,7 @@
   </section>
 
   <p class="dl-foot">
-    苦海阅读 · GPL-3.0 · 对应源码：待公开源码仓库（见 version.json 的 sourceCodeUrl）<br/>
+    苦海阅读 · GPL-3.0 · 对应源码：<a href="https://github.com/tao537/kuhai_reader_apk" target="_blank" rel="noopener">github.com/tao537/kuhai_reader_apk</a>（见 version.json 的 sourceCodeUrl）<br/>
     上游：<a href="https://github.com/AppFuton/Futon" rel="noopener" target="_blank">AppFuton/Futon</a> · 元数据文件：version.json / ads.json
   </p>
 </div>
@@ -138,7 +138,7 @@
       ]
     },
     variants: [{ label: '通用版（universal）', abi: 'universal', apkUrl: PAGE_URL }],
-    sourceCodeUrl: '', license: 'GPL-3.0',
+    sourceCodeUrl: 'https://github.com/tao537/kuhai_reader_apk', license: 'GPL-3.0',
     upstream: { name: 'Futon', version: '10.0', commit: '4d801fa' }
   };
   var FALLBACK_ADS = { adEnabled: false, provider: 'none', testBannerText: '测试广告位 · 占位展示' };
@@ -258,7 +258,8 @@
     txt('dl-m-license', v.license || 'GPL-3.0');
     txt('dl-m-min', L.minAndroid || 'Android 6.0 (API 23)');
     txt('dl-m-up', (v.upstream && v.upstream.name ? v.upstream.name : 'Futon') + ' ' + (v.upstream && v.upstream.version ? v.upstream.version : '10.0') + (v.upstream && v.upstream.commit ? ' · ' + v.upstream.commit : ''));
-    txt('dl-m-src', v.sourceCodeUrl || '待公开源码仓库');
+    var srcUrl = v.sourceCodeUrl || 'https://github.com/tao537/kuhai_reader_apk';
+    $('dl-m-src').innerHTML = '<a href="' + esc(srcUrl) + '" target="_blank" rel="noopener">' + esc(srcUrl.replace(/^https?:\/\//, '')) + '</a>';
     if (Array.isArray(L.changelog) && L.changelog.length) {
       $('dl-changelog').innerHTML = L.changelog.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     }
