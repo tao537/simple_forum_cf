@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="苦海桌面">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="/desktop.css?v=20261218b">
+<link rel="stylesheet" href="/desktop.css?v=20261218c">
 </head>
 <body data-wall="0" data-live="1">
 
@@ -22,6 +22,7 @@
 
 <!-- 壁纸：纯 CSS 渐变 + 柔光波纹，无任何外链图片 -->
 <div class="dk-wall" aria-hidden="true">
+  <span class="dk-wall-photo" id="dkWallPhoto"></span>
   <span class="dk-wave dk-wave-a"></span>
   <span class="dk-wave dk-wave-b"></span>
   <span class="dk-wave dk-wave-c"></span>
@@ -91,6 +92,37 @@
 </section>
 
 <main class="dk-stage">
+
+  <!-- 右侧模式栏：点分类整页原地切换内容；壁纸按钮打开预设/随机/自定义 -->
+  <aside class="dk-modes" id="dkModes" aria-label="桌面模式与壁纸">
+    <button class="dk-mode-btn dk-on" type="button" data-mode="home" aria-pressed="true" title="主页"><span class="dk-mode-ico" aria-hidden="true">⌂</span><span class="dk-mode-tx">主页</span></button>
+    <button class="dk-mode-btn" type="button" data-mode="study" aria-pressed="false" title="学习"><span class="dk-mode-ico" aria-hidden="true">✎</span><span class="dk-mode-tx">学习</span></button>
+    <button class="dk-mode-btn" type="button" data-mode="anime" aria-pressed="false" title="二次元"><span class="dk-mode-ico" aria-hidden="true">✦</span><span class="dk-mode-tx">二次元</span></button>
+    <button class="dk-mode-btn" type="button" data-mode="fun" aria-pressed="false" title="娱乐"><span class="dk-mode-ico" aria-hidden="true">♪</span><span class="dk-mode-tx">娱乐</span></button>
+    <button class="dk-mode-btn" type="button" data-mode="office" aria-pressed="false" title="办公"><span class="dk-mode-ico" aria-hidden="true">▤</span><span class="dk-mode-tx">办公</span></button>
+    <button class="dk-mode-btn" type="button" data-mode="life" aria-pressed="false" title="生活"><span class="dk-mode-ico" aria-hidden="true">☕</span><span class="dk-mode-tx">生活</span></button>
+    <button class="dk-mode-btn" type="button" data-mode="ai" aria-pressed="false" title="AI"><span class="dk-mode-ico" aria-hidden="true">✧</span><span class="dk-mode-tx">AI</span></button>
+    <button class="dk-mode-btn" type="button" data-mode="tools" aria-pressed="false" title="工具"><span class="dk-mode-ico" aria-hidden="true">⚙</span><span class="dk-mode-tx">工具</span></button>
+    <div class="dk-mode-sep" role="separator"></div>
+    <button class="dk-mode-btn dk-mode-wallbtn" type="button" id="dkWallOpen" aria-haspopup="dialog" aria-expanded="false" title="壁纸：预设 / 随机 / 自定义"><span class="dk-mode-ico" aria-hidden="true">◐</span><span class="dk-mode-tx">壁纸</span></button>
+  </aside>
+
+  <!-- 壁纸面板：4 套预设 + 随机 + 本地自定义图片 -->
+  <div class="dk-wallpop" id="dkWallPop" hidden role="dialog" aria-label="壁纸设置">
+    <div class="dk-wallpop-hd"><strong>壁纸</strong><button class="dk-wallpop-x" id="dkWallPopClose" type="button" aria-label="关闭">✕</button></div>
+    <div class="dk-wallpop-sw" id="dkWallSw" role="group" aria-label="预设壁纸">
+      <button type="button" data-wall-i="0">浅紫</button>
+      <button type="button" data-wall-i="1">暖橘</button>
+      <button type="button" data-wall-i="2">薄荷</button>
+      <button type="button" data-wall-i="3">樱粉</button>
+    </div>
+    <div class="dk-wallpop-row">
+      <button type="button" id="dkWallRandom">🎲 随机</button>
+      <label class="dk-wall-up">🖼 自定义<input id="dkWallFile" type="file" accept="image/*" hidden></label>
+      <button type="button" id="dkWallClear" hidden>清除自定义</button>
+    </div>
+    <p class="dk-wallpop-tip" id="dkWallTip">点色块换预设，或随机换一张；自定义图片压缩后只存本机浏览器。</p>
+  </div>
 
   <!-- 右上胶囊 -->
   <div class="dk-topright">
@@ -246,6 +278,16 @@
     </div>
   </section>
 
+  <!-- 分类模式面板（学习 / 二次元 / 娱乐 / 办公 / 生活 / AI / 工具；主页时隐藏） -->
+  <section class="dk-modepanel" id="dkModePanel" aria-label="分类入口" hidden>
+    <div class="dk-modepanel-hd">
+      <strong id="dkModeTitle">学习</strong>
+      <span class="dk-modepanel-count" id="dkModeCount"></span>
+      <span class="dk-modepanel-tip">点击图标打开 · 上下滚动查看更多</span>
+    </div>
+    <div class="dk-modegrid" id="dkModeGrid"></div>
+  </section>
+
   <footer class="dk-footer">
     <span>苦海桌面（简约版）· 数据来自公开接口，失败时自动降级</span>
     <span><a class="dk-foot-switch" href="/workbench">◈ 复杂版</a> · <a href="/portal">经典首页</a> · <a href="/nav">站点导航</a> · <a href="/desktop-v1">旧版桌面</a> · <button class="dk-inst-foot" id="dkFootInstall" type="button">⬇ 安装到本机</button></span>
@@ -332,6 +374,6 @@
   </div>
 </noscript>
 
-<script type="module" src="/desktop.js?v=20261218a"></script>
+<script type="module" src="/desktop.js?v=20261218c"></script>
 </body>
 </html>

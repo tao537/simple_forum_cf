@@ -740,3 +740,170 @@ span.dk-status { cursor: default; }
 .dk-restore-hd { font-size: 12px; font-weight: 700; color: #5b4f86; padding: 6px 2px 8px; border-bottom: 1px solid rgba(90,78,140,.14); margin-bottom: 8px; }
 .dk-restore-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (max-width: 767px) { .dk-restore-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ============================================================
+   2026-12-18 改版层：右侧模式栏 / 紧凑排版 / 分类模式面板 / 壁纸自定义与随机
+   只追加不覆盖旧规则；前缀仍为 dk-。桌面(≥1081)与手机(≤767)分开写，
+   避免覆盖原媒体查询里的文档流布局。
+   ============================================================ */
+
+/* ---------- 右侧模式栏：固定右缘，桌面与手机都在右侧 ---------- */
+.dk-modes {
+  position: fixed; right: 10px; top: 50%; transform: translateY(-50%); z-index: 40;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  width: 56px; max-height: calc(100vh - 60px); overflow-y: auto; scrollbar-width: none;
+  padding: 7px 4px; border-radius: 22px;
+  background: rgba(255,255,255,.66); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,.88);
+  box-shadow: 0 12px 34px rgba(60,48,110,.2), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.dk-modes::-webkit-scrollbar { display: none; }
+.dk-mode-btn {
+  flex: none; width: 46px; min-height: 42px; padding: 4px 0 3px; border: 0; border-radius: 13px;
+  background: transparent; color: #4a4268; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1px; line-height: 1;
+  transition: background var(--dk-t), color var(--dk-t), transform var(--dk-t);
+}
+.dk-mode-ico { font-size: 15px; line-height: 1.05; }
+.dk-mode-tx { font-size: 9.5px; font-weight: 700; letter-spacing: .3px; white-space: nowrap; }
+@media (hover: hover) { .dk-mode-btn:hover { background: rgba(124,107,214,.12); } }
+.dk-mode-btn:active { transform: scale(.93); }
+.dk-mode-btn:focus-visible { outline: 2px solid #8c74d8; outline-offset: 2px; }
+.dk-mode-btn.dk-on { background: linear-gradient(145deg, #8b79dd, #6a58bd); color: #fff; box-shadow: 0 5px 14px rgba(106,88,189,.34); }
+.dk-mode-sep { flex: none; width: 24px; height: 1px; margin: 4px 0; background: rgba(80,66,120,.18); }
+.dk-mode-wallbtn[aria-expanded="true"] { background: rgba(124,107,214,.16); }
+
+/* 内容让出右侧栏（桌面与平板） */
+.dk-stage { padding-right: clamp(82px, 6.4vw, 96px); }
+.dk-topright { right: clamp(80px, 6.2vw, 94px); }
+
+/* ---------- 紧凑排版（仅桌面 ≥1081，避免覆盖 ≤1080 的文档流规则） ---------- */
+@media (min-width: 1081px) {
+  .dk-widgets { margin-top: clamp(126px, 10vw, 144px); gap: clamp(10px, 1.1vw, 14px); }
+  .dk-card { height: clamp(118px, 14vh, 142px); padding-bottom: 19px; padding-top: 17px; border-radius: 16px; }
+  .dk-w-hot { padding-top: 0; }
+  .dk-temp { font-size: 30px; }
+  .dk-w-emoji { font-size: 21px; }
+  .dk-hot-head { height: 27px; }
+  .dk-w-cal .dk-cal-day { font-size: 36px; }
+  .dk-cat { width: 84px; height: 74px; top: 24px; }
+  .dk-fishbtn svg { width: 78px; height: 58px; }
+  .dk-since-days { font-size: 23px; }
+  .dk-folders { margin-top: clamp(14px, 1.5vw, 20px); }
+  .dk-foldernav { margin-top: 10px; gap: 8px; }
+  .dk-footer { margin-top: clamp(10px, 1.2vw, 16px); }
+}
+
+/* ---------- 文件夹网格更紧凑：桌面每排 8 格（16 组 8+8 两排） ---------- */
+.dk-foldergrid {
+  --dk-blk: clamp(70px, min(7vw, 9.6vh), 92px);
+  --dk-gapx: clamp(12px, 1.7vw, 26px);
+  gap: 11px var(--dk-gapx);
+  max-width: calc(8 * var(--dk-blk) + 7 * var(--dk-gapx));
+}
+.dk-foldergrid .dk-folder { width: var(--dk-blk); gap: 5px; }
+.dk-foldergrid .dk-folder-box { width: var(--dk-blk); height: var(--dk-blk); padding: 8px; gap: 5px; border-radius: 18px; }
+.dk-foldergrid .dk-ic { font-size: 18px; }
+.dk-foldergrid .dk-folder-name { font-size: 11px; }
+
+/* ---------- 分类模式面板（非主页时原地替换文件夹网格） ---------- */
+.dk-modepanel { margin-top: clamp(16px, 1.8vw, 24px); }
+/* ≥1081 头部为绝对定位：模式面板顶到与小组件同一起线，避开时钟/搜索/右上胶囊 */
+@media (min-width: 1081px) { .dk-modepanel { margin-top: clamp(126px, 10vw, 144px); } }
+/* ≤1080 头部改文档流：模式面板排在搜索框之后、页脚之前 */
+@media (max-width: 1080px) { .dk-modepanel { order: 4; } }
+.dk-modepanel[hidden] { display: none !important; }
+.dk-modepanel-hd { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 10px; }
+.dk-modepanel-hd strong { font-size: 15px; color: #3b3358; text-shadow: 0 1px 4px rgba(255,255,255,.75); }
+.dk-modepanel-count { font-size: 10.5px; font-weight: 600; color: rgba(70,60,105,.62); }
+.dk-modepanel-tip { margin-left: auto; font-size: 10px; color: rgba(70,60,105,.5); white-space: nowrap; }
+.dk-modegrid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px 4px;
+  padding: 12px 10px; border-radius: 20px;
+  background: rgba(255,255,255,.44); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,.68); box-shadow: 0 8px 22px rgba(66,54,118,.1);
+}
+.dk-mode-app {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0;
+  padding: 6px 2px; border-radius: 13px; color: #3f3860;
+  transition: background var(--dk-t), transform var(--dk-t);
+}
+@media (hover: hover) { .dk-mode-app:hover { background: rgba(255,255,255,.72); transform: translateY(-2px); } }
+.dk-mode-app:active { transform: scale(.95); }
+.dk-mode-app .dk-ic { width: 44px; height: 44px; border-radius: 26%; font-size: 20px; flex: none; }
+.dk-mode-app .dk-link-name {
+  font-size: 10.5px; font-weight: 600; line-height: 1.3; text-align: center;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(255,255,255,.8);
+}
+.dk-mode-empty { grid-column: 1 / -1; margin: 6px 4px; font-size: 12px; color: #7a7295; }
+[data-dk-mode]:not([data-dk-mode="home"]) .dk-widgets,
+[data-dk-mode]:not([data-dk-mode="home"]) .dk-folders { display: none !important; }
+[data-dk-mode="home"] .dk-modepanel { display: none !important; }
+
+/* ---------- 壁纸：自定义照片层 + 面板 ---------- */
+.dk-wall-photo { position: absolute; inset: 0; display: none; background-position: center; background-size: cover; background-repeat: no-repeat; }
+body[data-dk-wallmode="photo"] .dk-wall-photo { display: block; }
+body[data-dk-wallmode="photo"] .dk-wall { background: #e7e2f6; }
+body[data-dk-wallmode="photo"] .dk-wave,
+body[data-dk-wallmode="photo"] .dk-glow { opacity: .3; }
+body[data-dk-wallmode="photo"][data-live="1"] .dk-wall { animation: none; background-size: 100% 100%; }
+.dk-wallpop {
+  position: fixed; right: 74px; top: 50%; transform: translateY(-50%); z-index: 55;
+  width: min(264px, calc(100vw - 84px)); padding: 12px 13px 10px; border-radius: 18px;
+  background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
+  border: 1px solid rgba(255,255,255,.94); box-shadow: 0 18px 46px rgba(52,40,100,.26);
+  color: #3b3358;
+}
+.dk-wallpop[hidden] { display: none !important; }
+.dk-wallpop-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+.dk-wallpop-hd strong { font-size: 13px; }
+.dk-wallpop-x { width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(90,78,150,.1); color: #6b6285; font-size: 11px; }
+.dk-wallpop-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.dk-wallpop-sw button {
+  min-height: 34px; border-radius: 11px; border: 1px solid rgba(255,255,255,.9);
+  font-size: 11.5px; font-weight: 700; color: #3f3860; cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(90,78,150,.08);
+}
+.dk-wallpop-sw button[data-wall-i="0"] { background: linear-gradient(165deg, #f4effb, #dfe6fa 62%, #e8dff2); }
+.dk-wallpop-sw button[data-wall-i="1"] { background: linear-gradient(165deg, #fff2e9, #efe9fb 62%, #e5f0fb); }
+.dk-wallpop-sw button[data-wall-i="2"] { background: linear-gradient(165deg, #eaf8f3, #eeeffb 62%, #f6eaf6); }
+.dk-wallpop-sw button[data-wall-i="3"] { background: linear-gradient(165deg, #fdeef4, #e6ecfb 62%, #e8f6f4); }
+.dk-wallpop-sw button[aria-pressed="true"] { outline: 2px solid #7c6bd6; outline-offset: 1px; }
+.dk-wallpop-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.dk-wallpop-row > button, .dk-wall-up {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 32px; padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(124,107,214,.28);
+  background: #f7f4ff; color: #5a4a9c; font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+@media (hover: hover) { .dk-wallpop-row > button:hover, .dk-wall-up:hover { background: #efe9ff; } }
+.dk-wallpop-row > button[hidden] { display: none !important; }
+.dk-wallpop-tip { margin: 9px 2px 0; font-size: 10px; line-height: 1.6; color: #8d86a0; }
+
+/* ---------- 手机端：右侧栏收窄，内容让出右缘，紧凑布局 ---------- */
+@media (max-width: 767px) {
+  .dk-stage { padding: 34px 58px 22px 12px; }
+  .dk-topright { gap: 5px; margin-top: 8px; }
+  .dk-widgets { margin-top: 12px; gap: 10px; }
+  .dk-card { flex: 0 0 68vw; height: 138px; }
+  .dk-w-hot, .dk-w-count { flex-basis: 82vw; }
+  .dk-folders { margin-top: 14px; }
+  .dk-foldergrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; max-width: none; }
+  .dk-foldergrid .dk-folder { width: auto; }
+  .dk-foldergrid .dk-folder-box { width: 100%; height: auto; aspect-ratio: 1; padding: 7px; gap: 5px; border-radius: 16px; }
+  .dk-foldergrid .dk-ic { font-size: 17px; }
+  .dk-foldergrid .dk-folder-name { font-size: 10.5px; }
+  .dk-modes { right: 4px; width: 46px; padding: 5px 2px; gap: 1px; border-radius: 18px; max-height: calc(100vh - 110px); }
+  .dk-mode-btn { width: 42px; min-height: 40px; }
+  .dk-mode-ico { font-size: 14px; }
+  .dk-mode-tx { font-size: 9px; }
+  .dk-modepanel { margin-top: 14px; }
+  .dk-modepanel-hd { flex-wrap: wrap; gap: 4px 8px; }
+  .dk-modepanel-tip { margin-left: 0; flex-basis: 100%; }
+  .dk-modegrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 2px; padding: 10px 6px; }
+  .dk-mode-app { padding: 5px 1px; }
+  .dk-mode-app .dk-ic { width: 42px; height: 42px; font-size: 19px; }
+  .dk-mode-app .dk-link-name { font-size: 10px; }
+  .dk-wallpop { right: 52px; width: min(248px, calc(100vw - 62px)); }
+  [data-dk-mode]:not([data-dk-mode="home"]) .dk-mweather { display: none; }
+}

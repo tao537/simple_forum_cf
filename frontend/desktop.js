@@ -1125,6 +1125,182 @@ function renderLiveBtn() {
   }
 }
 
+/* ---------- 右侧模式栏：分类模式（复用现有 FOLDER_GROUPS 数据，不新增外链） ---------- */
+const DK_MODES = [
+  { id: 'home',   label: '主页',   ico: '⌂', groups: null },
+  { id: 'study',  label: '学习',   ico: '✎', groups: ['t002_study', 'read'] },
+  { id: 'anime',  label: '二次元', ico: '✦', groups: ['anime', 'comic'] },
+  { id: 'fun',    label: '娱乐',   ico: '♪', groups: ['arcade', 't002_media', 'pic'] },
+  { id: 'office', label: '办公',   ico: '▤', groups: ['office'] },
+  { id: 'life',   label: '生活',   ico: '☕', groups: ['t002_life'] },
+  { id: 'ai',     label: 'AI',     ico: '✧', groups: ['ai'] },
+  { id: 'tools',  label: '工具',   ico: '⚙', groups: ['core', 'links', 't002_nav', 'soft', 'res'] },
+];
+const MODE_KEY = 'dk_mode_v1';
+let dkMode = 'home';
+function modeItems(modeId) {
+  const def = DK_MODES.find((m) => m.id === modeId);
+  if (!def || !def.groups) return [];
+  const map = new Map(allFolders().map((f) => [f.id, f]));
+  const seen = new Set(); const out = [];
+  for (const gid of def.groups) {
+    const f = map.get(gid); if (!f || !Array.isArray(f.items)) continue;
+    for (const it of f.items) {
+      if (!it || !it.u || seen.has(it.u)) continue;
+      seen.add(it.u); out.push(it);
+    }
+  }
+  return out;
+}
+function renderMode() {
+  const def = DK_MODES.find((m) => m.id === dkMode) || DK_MODES[0];
+  document.body.dataset.dkMode = def.id;
+  document.querySelectorAll('#dkModes .dk-mode-btn[data-mode]').forEach((b) => {
+    const on = b.dataset.mode === def.id;
+    b.classList.toggle('dk-on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  const panel = $('dkModePanel');
+  if (!panel) return;
+  if (def.id === 'home') { panel.hidden = true; return; }
+  const items = modeItems(def.id);
+  $('dkModeTitle').textContent = def.label + '模式';
+  $('dkModeCount').textContent = items.length + ' 个入口';
+  const grid = $('dkModeGrid');
+  grid.textContent = '';
+  if (!items.length) {
+    const p = document.createElement('p');
+    p.className = 'dk-mode-empty';
+    p.textContent = '这个分类暂时没有入口';
+    grid.appendChild(p);
+  } else {
+    for (const it of items) {
+      const a = document.createElement('a');
+      a.className = 'dk-mode-app';
+      a.href = it.u;
+      a.title = it.n;
+      if (it.ext) { a.target = '_blank'; a.rel = 'noopener'; }
+      a.appendChild(makeIcon(it));
+      const nm = document.createElement('span');
+      nm.className = 'dk-link-name';
+      nm.textContent = it.n;
+      a.appendChild(nm);
+      a.addEventListener('click', (ev) => openItem(it, ev));
+      grid.appendChild(a);
+    }
+  }
+  panel.hidden = false;
+}
+function setMode(id) {
+  if (!DK_MODES.some((m) => m.id === id)) id = 'home';
+  if (id === dkMode) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  dkMode = id;
+  LS.set(MODE_KEY, id);
+  closeDrawer();
+  renderMode();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  toast(id === 'home' ? '回到主页' : '已切换到「' + DK_MODES.find((m) => m.id === id).label + '」');
+}
+
+/* ---------- 壁纸：4 套预设 + 随机 + 本地自定义图片（压缩后只存本机） ---------- */
+const WALL_PRESETS = 4;
+const WALL_NAMES = ['浅紫', '暖橘', '薄荷', '樱粉'];
+const WALL_KEY = 'dk_wall_v2';
+const WALL_MODE_KEY = 'dk_wall_mode_v1';
+const WALL_PHOTO_KEY = 'dk_wall_photo_v1';
+function wallState() {
+  const photo = LS.get(WALL_PHOTO_KEY, '');
+  const mode = LS.get(WALL_MODE_KEY, 'preset') === 'photo' && photo ? 'photo' : 'preset';
+  const raw = Number(LS.get(WALL_KEY, 0)) || 0;
+  return { mode, idx: ((raw % WALL_PRESETS) + WALL_PRESETS) % WALL_PRESETS, photo };
+}
+function applyWallpaper() {
+  const st = wallState();
+  document.body.dataset.wall = String(st.idx);
+  const photo = $('dkWallPhoto');
+  if (st.mode === 'photo') {
+    document.body.dataset.dkWallmode = 'photo';
+    if (photo) photo.style.backgroundImage = 'linear-gradient(180deg, rgba(255,255,255,.44), rgba(255,255,255,.24)), url("' + st.photo + '")';
+  } else {
+    document.body.dataset.dkWallmode = 'preset';
+    if (photo) photo.style.backgroundImage = '';
+  }
+  const pop = $('dkWallPop');
+  if (pop) {
+    pop.querySelectorAll('#dkWallSw button').forEach((b) => b.setAttribute('aria-pressed', String(st.mode === 'preset' && Number(b.dataset.wallI) === st.idx)));
+    const clear = $('dkWallClear');
+    if (clear) clear.hidden = !st.photo;
+  }
+}
+function setWallPreset(i, note) {
+  const idx = ((i % WALL_PRESETS) + WALL_PRESETS) % WALL_PRESETS;
+  LS.set(WALL_KEY, idx);
+  LS.set(WALL_MODE_KEY, 'preset');
+  applyWallpaper();
+  if (note) toast(note);
+}
+function cycleWallpaper() {
+  const st = wallState();
+  if (st.mode === 'photo') { setWallPreset(0, '已切换壁纸'); return; }
+  const next = (st.idx + 1) % WALL_PRESETS;
+  setWallPreset(next, '已切换壁纸 ' + (next + 1) + '/4');
+}
+function randomWallpaper() {
+  const cur = wallState().idx;
+  let next = cur;
+  while (next === cur) next = Math.floor(Math.random() * WALL_PRESETS);
+  setWallPreset(next, '随机壁纸：' + WALL_NAMES[next]);
+}
+function compressWallImage(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error('读取图片失败'));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('图片格式不支持'));
+      img.onload = () => {
+        try {
+          const sw = img.naturalWidth || 1, sh = img.naturalHeight || 1;
+          const steps = [[1440, .78], [1180, .7], [960, .62], [760, .55], [600, .5]];
+          let out = '';
+          for (const [maxW, q] of steps) {
+            const scale = Math.min(1, maxW / Math.max(sw, sh));
+            const w = Math.max(1, Math.round(sw * scale));
+            const h = Math.max(1, Math.round(sh * scale));
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            const cx = cv.getContext('2d');
+            if (!cx) throw new Error('画布不可用');
+            cx.drawImage(img, 0, 0, w, h);
+            out = cv.toDataURL('image/jpeg', q);
+            if (out.length <= 1100000) break;
+          }
+          if (out.length > 1300000) throw new Error('图片过大，请换一张更小的');
+          resolve(out);
+        } catch (err) { reject(err); }
+      };
+      img.src = String(fr.result);
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function handleWallFile(file) {
+  const tip = $('dkWallTip');
+  try {
+    if (tip) tip.textContent = '正在压缩处理图片…';
+    const data = await compressWallImage(file);
+    try { localStorage.setItem(WALL_PHOTO_KEY, JSON.stringify(data)); } catch { throw new Error('图片太大，浏览器存储已满'); }
+    LS.set(WALL_MODE_KEY, 'photo');
+    applyWallpaper();
+    if (tip) tip.textContent = '自定义壁纸已应用（仅保存在本机浏览器）';
+    toast('已应用自定义壁纸');
+  } catch (err) {
+    const msg = String((err && err.message) || err || '处理失败');
+    if (tip) tip.textContent = msg;
+    toast('自定义壁纸失败：' + msg);
+  }
+}
+
 /* ---------- 交互绑定 ---------- */
 function bind() {
   $('dkLiveBtn').addEventListener('click', () => {
@@ -1134,13 +1310,50 @@ function bind() {
     renderLiveBtn();
     toast(on ? '动态壁纸已开启' : '已回到静态柔光壁纸');
   });
-  $('dkWallBtn').addEventListener('click', () => {
-    const cur = Number(document.body.dataset.wall || 0);
-    const next = (cur + 1) % 4;
-    document.body.dataset.wall = String(next);
-    LS.set('dk_wall_v2', next);
-    toast('已切换壁纸 ' + (next + 1) + '/4');
+  $('dkWallBtn').addEventListener('click', cycleWallpaper);
+
+  // 右侧模式栏：点分类原地切换内容（不弹抽屉）
+  document.querySelectorAll('#dkModes .dk-mode-btn[data-mode]').forEach((b) => {
+    b.addEventListener('click', () => setMode(b.dataset.mode));
   });
+  // 壁纸面板：预设 / 随机 / 自定义图片
+  const wallOpen = $('dkWallOpen');
+  wallOpen.addEventListener('click', () => {
+    const pop = $('dkWallPop');
+    const show = pop.hidden;
+    pop.hidden = !show;
+    wallOpen.setAttribute('aria-expanded', String(show));
+    if (show) applyWallpaper();
+  });
+  $('dkWallPopClose').addEventListener('click', () => { $('dkWallPop').hidden = true; wallOpen.setAttribute('aria-expanded', 'false'); });
+  $('dkWallSw').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-wall-i]');
+    if (!b) return;
+    const i = Number(b.dataset.wallI);
+    setWallPreset(i, '已切换壁纸 ' + (i + 1) + '/4');
+  });
+  $('dkWallRandom').addEventListener('click', randomWallpaper);
+  $('dkWallFile').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (f) handleWallFile(f);
+  });
+  $('dkWallClear').addEventListener('click', () => {
+    try { localStorage.removeItem(WALL_PHOTO_KEY); } catch { /* ignore */ }
+    LS.set(WALL_MODE_KEY, 'preset');
+    applyWallpaper();
+    const tip = $('dkWallTip');
+    if (tip) tip.textContent = '已清除自定义壁纸，恢复预设渐变。';
+    toast('已清除自定义壁纸');
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.isTrusted) return;
+    const pop = $('dkWallPop');
+    if (!pop || pop.hidden) return;
+    if (e.target.closest && (e.target.closest('#dkWallPop') || e.target.closest('#dkWallOpen'))) return;
+    pop.hidden = true; wallOpen.setAttribute('aria-expanded', 'false');
+  });
+
   $('dkSearchForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const q = $('dkSearchInput').value.trim();
@@ -1239,16 +1452,21 @@ function bind() {
     $('dkMask').hidden = true;
     $('dkModalMask').hidden = true; $('dkModal').hidden = true;
     $('dkAiMask').hidden = true; $('dkAiModal').hidden = true;
+    const wp = $('dkWallPop');
+    if (wp && !wp.hidden) { wp.hidden = true; $('dkWallOpen').setAttribute('aria-expanded', 'false'); }
   });
 }
 
 /* ---------- 启动 ---------- */
 function boot() {
-  document.body.dataset.wall = String(LS.get('dk_wall_v2', 0));
+  applyWallpaper();
   document.body.dataset.live = LS.get('dk_live_v2', true) ? '1' : '0';
   renderLiveBtn();
   renderFolders();
   renderDock();
+  dkMode = LS.get(MODE_KEY, 'home') || 'home';
+  if (!DK_MODES.some((m) => m.id === dkMode)) dkMode = 'home';
+  renderMode();
   renderClock();
   renderCount();
   renderFish();
