@@ -5,12 +5,12 @@
 > 要动前端再读 `docs/前端结构与约定.md`；要动门禁/举报再读 `docs/后端模块化与门禁说明.md`。
 > **不要整仓通读。**
 
-## 一、当前状态（2026-12-18 18:50，前端 HEAD `df988e2`；Worker Version 以最近一次部署回报为准）
+## 一、当前状态（2026-12-18 18:50，编写时前端代码 HEAD `df988e2`；Worker Version 以最近一次部署回报为准）
 
 | 项 | 值 |
 |---|---|
 | 仓库根 | `simple_forum_cf/.git`（注意：工作目录本身不是 git 根） |
-| 分支 | `main`，本地 HEAD `df988e2`（工作区干净，与远端一致） |
+| 分支 | `main`，工作区干净、与远端一致（编写时前端代码 HEAD `df988e2`；当前 HEAD 以 `git log -1` 为准） |
 | 站点 | 前端 `https://kuhai.de5.net`（Pages，push 后自动发布）　后端 `https://api.kuhai.de5.net`（Worker `forum-api`） |
 | 线上入口 | 简约版 `/`、复杂版 `/workbench`、苦海阅读下载页 `/download/`（最新进展见文末「八、状态快照」） |
 | 绑定 | D1 `DB = forum-db`、KV `IMG_KV`；`GAME_DB` 已注释停用（游戏库并入 forum-db） |
@@ -176,7 +176,7 @@ cd backend && npx wrangler deploy --minify
 仓库里**不放任何 token 与 secret**（remote URL 里的凭据、`JWT_SECRET`、门禁口令都不写进文件）。
 需要推送权限或线上口令时，向站长本人索取，**不要从仓库历史、日志或文档里找**。
 
-## 八、状态快照（2026-12-18 18:50，HEAD `df988e2`）
+## 八、状态快照（2026-12-18 18:50，代码 HEAD `df988e2`）
 
 > 给接手 AI 的一页速览。细账见 `logs/final-summary-*.md`；完整报告在 Claw 工作区 `项目目前状态报告-给DS-20261218.md`。
 
