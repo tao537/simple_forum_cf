@@ -5,13 +5,14 @@
 > 要动前端再读 `docs/前端结构与约定.md`；要动门禁/举报再读 `docs/后端模块化与门禁说明.md`。
 > **不要整仓通读。**
 
-## 一、当前状态（2026-12-06，前端 HEAD `fb57720`；Worker Version 以最近一次部署回报为准）
+## 一、当前状态（2026-12-18 18:50，前端 HEAD `df988e2`；Worker Version 以最近一次部署回报为准）
 
 | 项 | 值 |
 |---|---|
 | 仓库根 | `simple_forum_cf/.git`（注意：工作目录本身不是 git 根） |
-| 分支 | `main`，本地与 `origin/main` 一致 |
+| 分支 | `main`，本地 HEAD `df988e2`（工作区干净，与远端一致） |
 | 站点 | 前端 `https://kuhai.de5.net`（Pages，push 后自动发布）　后端 `https://api.kuhai.de5.net`（Worker `forum-api`） |
+| 线上入口 | 简约版 `/`、复杂版 `/workbench`、苦海阅读下载页 `/download/`（最新进展见文末「八、状态快照」） |
 | 绑定 | D1 `DB = forum-db`、KV `IMG_KV`；`GAME_DB` 已注释停用（游戏库并入 forum-db） |
 | 后端部署状态 | **已上线**，当前代码已全部模块化；`d203594`（音乐/小说代理）与 `729c436`（影视多源兜底）均已部署，线上影视/音乐/小说/安全基线 2026-12-04 实测通过；Version ID 以 Mint 侧 `wrangler deployments list` 为准 |
 
@@ -174,3 +175,13 @@ cd backend && npx wrangler deploy --minify
 
 仓库里**不放任何 token 与 secret**（remote URL 里的凭据、`JWT_SECRET`、门禁口令都不写进文件）。
 需要推送权限或线上口令时，向站长本人索取，**不要从仓库历史、日志或文档里找**。
+
+## 八、状态快照（2026-12-18 18:50，HEAD `df988e2`）
+
+> 给接手 AI 的一页速览。细账见 `logs/final-summary-*.md`；完整报告在 Claw 工作区 `项目目前状态报告-给DS-20261218.md`。
+
+- **两版改版已上线**（`ad54a31`/`a1aa781`/`a252ab6`/`a44cf13`）：简约版 `/` 与复杂版 `/workbench` 右侧固定模式栏（主页/学习/二次元/娱乐/办公/生活/AI/工具，原地切换，`body[data-dk-mode]` / `data-wb-mode`），紧凑排版，壁纸预设 + 随机 + 本机图；手机优先样式（≤767 / ≤820）。
+- **苦海阅读下载页** `/download/`（`8f5b0f2`/`b6a624e`）：Pages 单文件 25 MiB 上限 → `frontend/download/parts/` 2 个分片 + 页面合并 SHA-256 校验；`frontend/download/{index.html,version.json,ads.json,icon.png}` 与 `kuhai_reader_apk/reader-download/*` 保持同步。
+- **开源仓库入口**：`https://github.com/tao537/kuhai_reader_apk`（GPL-3.0）——下载页头部卡片 `.dl-repo`（`615c727`）、简约版「苦海核心」抽屉 + 页脚、复杂版常驻磁贴 + 工具模式（`8d1589f`）。
+- **版本**：`desktop.js?v=20261218d`、`workbench.js?v=20261218c`、`sw.js` VERSION `v12`；未改 `common.js`，未动后端 / D1 / 密钥。
+- **待定**：发布渠道与广告 SDK 等站长拍板（`ads.json` 仍 `adEnabled=false` / `provider=none`）。
