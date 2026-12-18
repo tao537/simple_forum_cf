@@ -76,6 +76,7 @@ const SITES_LIFE = [
   ['阿里巴巴供应商', 'https://supplier.alibaba.com/', 'supplier.alibaba.com'],
 ];
 const SITES_TOOL = [
+  ['开源仓库', 'https://github.com/tao537/kuhai_reader_apk', 'github.com'],
   ['跟哈工具', 'https://www.genha.com/', 'genha.com'],
   ['狗狗查', 'https://www.ggcha.com/', 'ggcha.com'],
   ['光速图床', 'https://www.gsimg.com/', 'gsimg.com'],
@@ -376,6 +377,7 @@ const AI_TILES = [
   { n: '数据图表', u: 'https://www.lddgo.net/', d: 'lddgo.net', e: '📈', c1: '#f0b24a', c2: '#c58a1d' },
   { n: 'AI思维导图', u: 'https://gitmind.cn/', d: 'gitmind.cn', e: '🧠', c1: '#8e6bf0', c2: '#5b3bc0' },
 ];
+const REPO_TILE = { n: '开源仓库', u: 'https://github.com/tao537/kuhai_reader_apk', d: 'github.com', e: '🐙', c1: '#4a5160', c2: '#1f232c' };
 const DOCK = [
   { n: '音乐', u: '/music', e: '🎵', c1: '#3f6fd8', c2: '#1d3f9a' },
   { n: '书库', u: '/novel', e: '📚', c1: '#c58a55', c2: '#7a4a22' },
@@ -891,6 +893,9 @@ function renderTiles() {
   folder.append(fic, fnm, fsub);
   folder.addEventListener('click', () => openSitesDrawer());
   wrap.appendChild(folder);
+
+  // 苦海阅读开源仓库（常驻入口）
+  wrap.appendChild(tileAnchor(REPO_TILE));
 
   // AI 工具 8 个
   for (const t of AI_TILES) wrap.appendChild(tileAnchor(t));

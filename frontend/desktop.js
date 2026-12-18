@@ -217,6 +217,7 @@ const FOLDERS = [
     L('工具箱', '/tools', '🧰', '#7c91a8', '#40536b'),
     L('站点导航', '/nav', '🧭', '#4d9c93', '#225b55'),
     L('模板广场', '/templates', '📋', '#e08a45', '#a85426'),
+    X('苦海阅读源码', 'https://github.com/tao537/kuhai_reader_apk', 'github.com', '🐙'),
   ] },
   { id: 'arcade', name: '街机游戏', tint: ['#9b6ce0', '#5b3a9e'], items: [
     L('游戏门户', '/games', '🕹️', '#7b4fd0', '#3d2385'),
