@@ -1032,38 +1032,192 @@ function openSitesDrawer() {
   ];
   drawerState.tab = 0; drawerState.search = '';
   $('wbDrawerSearch').value = '';
-  railCurrent = null;
   showDrawer();
 }
 function openInnerDrawer() {
   drawerState.title = '更多站内入口';
   drawerState.tabs = [{ n: '全部', list: INNER_LINKS }];
   drawerState.tab = 0; drawerState.search = '';
-  railCurrent = null;
   showDrawer();
 }
-/* 左竖栏分类顺序：滚轮在这 6 个之间循环切换（主页=关闭抽屉） */
-const RAIL_CATS = ['home', 'ai', 'code', 'design', 'fun', 'media'];
-let railCurrent = 'home';
-function setRailActive(act) {
-  document.querySelectorAll('.wb-rbtn[data-rail]').forEach((x) => x.classList.toggle('wb-on', x.dataset.rail === act));
+
+/* ---------------- 右侧模式栏：分类模式（原地替换主区，数据复用现有站点目录） ---------------- */
+const WB_MODES = [
+  { id: 'home',   label: '主页',   ico: '⌂', lists: null },
+  { id: 'study',  label: '学习',   ico: '✎', lists: [SITES_STUDY] },
+  { id: 'anime',  label: '二次元', ico: '✦', lists: [SITES_ANIME, WB_RESTORED_ANIME] },
+  { id: 'fun',    label: '娱乐',   ico: '♪', lists: [SITES_MEDIA, SITES_FUN, CATS.fun.items, CATS.media.items, WB_RESTORED_LIFE] },
+  { id: 'office', label: '办公',   ico: '▤', lists: [SITES_WORK, CATS.code.items, CATS.design.items] },
+  { id: 'life',   label: '生活',   ico: '☕', lists: [SITES_LIFE] },
+  { id: 'ai',     label: 'AI',     ico: '✧', lists: [SITES_AI, CATS.ai.items, AI_TILES] },
+  { id: 'tools',  label: '工具',   ico: '🧰', lists: [SITES_TOOL, SITES_NAV, SITES_HOT] },
+];
+const MODE_KEY = 'mode_v1';
+let wbMode = 'home';
+function modeList(modeId) {
+  const def = WB_MODES.find((m) => m.id === modeId);
+  if (!def || !def.lists) return [];
+  const seen = new Set(); const out = [];
+  for (const arr of def.lists) {
+    for (const raw of arr) {
+      const it = toItem(raw);
+      if (!it || !it.u || seen.has(it.u)) continue;
+      seen.add(it.u); out.push(it);
+    }
+  }
+  return out;
 }
-function openCatDrawer(key) {
-  const c = CATS[key];
-  if (!c) return;
-  railCurrent = key;
-  setRailActive(key);
-  drawerState.title = c.title;
-  drawerState.tabs = [{ n: '全部', list: c.items }];
-  drawerState.tab = 0; drawerState.search = '';
-  $('wbDrawerSearch').value = '';
-  $('wbDrawer').scrollTop = 0;
-  showDrawer();
+function renderMode() {
+  const def = WB_MODES.find((m) => m.id === wbMode) || WB_MODES[0];
+  document.body.dataset.wbMode = def.id;
+  document.querySelectorAll('.wb-rbtn[data-mode]').forEach((b) => {
+    const on = b.dataset.mode === def.id;
+    b.classList.toggle('wb-on', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  const panel = $('wbModePanel');
+  if (!panel) return;
+  if (def.id === 'home') { panel.hidden = true; return; }
+  const list = modeList(def.id);
+  $('wbModeTitle').textContent = def.label + '模式';
+  $('wbModeCount').textContent = list.length + ' 个入口';
+  const grid = $('wbModeGrid');
+  grid.textContent = '';
+  if (!list.length) {
+    const p = document.createElement('div');
+    p.className = 'wb-mode-empty';
+    p.textContent = '这个分类暂时没有入口';
+    grid.appendChild(p);
+  } else {
+    for (const it of list) {
+      const a = document.createElement('a');
+      a.className = 'wb-mode-app';
+      a.href = it.u;
+      a.title = it.n;
+      if (/^https?:/.test(it.u)) { a.target = '_blank'; a.rel = 'noopener'; }
+      a.appendChild(iconEl(it, 'wb-tile-ic'));
+      const nm = document.createElement('span');
+      nm.className = 'wb-tile-name';
+      nm.textContent = it.n;
+      a.appendChild(nm);
+      grid.appendChild(a);
+    }
+  }
+  panel.hidden = false;
+}
+function setMode(id) {
+  if (!WB_MODES.some((m) => m.id === id)) id = 'home';
+  if (id === wbMode) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  wbMode = id;
+  LS.set(MODE_KEY, id);
+  closeDrawer();
+  closeWallPop();
+  renderMode();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  toast(id === 'home' ? '回到主页' : '已切换到「' + WB_MODES.find((m) => m.id === id).label + '」');
 }
 function closeDrawer() {
   $('wbMask').hidden = true; $('wbDrawer').hidden = true;
-  railCurrent = 'home';
-  setRailActive('home');
+}
+
+/* ---------------- 壁纸：3 套夜空预设（深空/极光/暮色）+ 随机 + 本地自定义图片 ---------------- */
+const SKY_NAMES = ['深空', '极光', '暮色'];
+const SKY_KEY = 'sky_v1';
+const SKY_PHOTO_KEY = 'sky_photo_v1';
+function skyState() {
+  const photo = LS.get(SKY_PHOTO_KEY, '');
+  const raw = LS.get(SKY_KEY, '0');
+  const mode = raw === 'photo' && photo ? 'photo' : String(Math.max(0, Math.min(2, Number(raw) || 0)));
+  return { mode, photo };
+}
+function applySky() {
+  const st = skyState();
+  const sky = document.querySelector('.wb-sky');
+  document.body.dataset.sky = st.mode;
+  if (sky) {
+    if (st.mode === 'photo') sky.style.backgroundImage = 'linear-gradient(180deg, rgba(5,8,26,.5), rgba(8,10,32,.6)), url("' + st.photo + '")';
+    else sky.style.backgroundImage = '';
+  }
+  const pop = $('wbWallPop');
+  if (pop) {
+    pop.querySelectorAll('#wbWallSw button').forEach((b) => b.setAttribute('aria-pressed', String(st.mode === b.dataset.sky)));
+    const clear = $('wbWallClear');
+    if (clear) clear.hidden = !st.photo;
+  }
+}
+function setSkyPreset(i, note) {
+  const idx = ((i % 3) + 3) % 3;
+  LS.set(SKY_KEY, String(idx));
+  applySky();
+  if (note) toast(note);
+}
+function randomSky() {
+  const st = skyState();
+  const cur = st.mode === 'photo' ? -1 : Number(st.mode);
+  let next = cur;
+  while (next === cur) next = Math.floor(Math.random() * 3);
+  setSkyPreset(next, '随机壁纸：' + SKY_NAMES[next]);
+}
+function compressSkyImage(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error('读取图片失败'));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('图片格式不支持'));
+      img.onload = () => {
+        try {
+          const sw = img.naturalWidth || 1, sh = img.naturalHeight || 1;
+          const steps = [[1600, .78], [1280, .7], [1024, .62], [800, .55], [640, .5]];
+          let out = '';
+          for (const [maxW, q] of steps) {
+            const scale = Math.min(1, maxW / Math.max(sw, sh));
+            const w = Math.max(1, Math.round(sw * scale));
+            const h = Math.max(1, Math.round(sh * scale));
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            const cx = cv.getContext('2d');
+            if (!cx) throw new Error('画布不可用');
+            cx.drawImage(img, 0, 0, w, h);
+            out = cv.toDataURL('image/jpeg', q);
+            if (out.length <= 1100000) break;
+          }
+          if (out.length > 1300000) throw new Error('图片过大，请换一张更小的');
+          resolve(out);
+        } catch (err) { reject(err); }
+      };
+      img.src = String(fr.result);
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function handleSkyFile(file) {
+  const tip = $('wbWallTip');
+  try {
+    if (tip) tip.textContent = '正在压缩处理图片…';
+    const data = await compressSkyImage(file);
+    try { localStorage.setItem('kuhai_desktop_wb_' + SKY_PHOTO_KEY, JSON.stringify(data)); } catch { throw new Error('图片太大，浏览器存储已满'); }
+    LS.set(SKY_KEY, 'photo');
+    applySky();
+    if (tip) tip.textContent = '自定义壁纸已应用（仅保存在本机浏览器）';
+    toast('已应用自定义壁纸');
+  } catch (err) {
+    const msg = String((err && err.message) || err || '处理失败');
+    if (tip) tip.textContent = msg;
+    toast('自定义壁纸失败：' + msg);
+  }
+}
+function openWallPop() {
+  const pop = $('wbWallPop'); const btn = $('wbWallOpen');
+  if (!pop) return;
+  pop.hidden = false;
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  applySky();
+}
+function closeWallPop() {
+  const pop = $('wbWallPop'); const btn = $('wbWallOpen');
+  if (pop) pop.hidden = true;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
 }
 
 /* ---------------- 弹窗：添加自定义 / 设置 ---------------- */
@@ -1149,68 +1303,60 @@ function bind() {
       $('wbSearchInput').focus();
       $('wbSearchInput').select();
     }
-    if (e.key === 'Escape') { closeDrawer(); closeModals(); }
+    if (e.key === 'Escape') { closeDrawer(); closeModals(); closeWallPop(); }
   });
 
-  // 左竖栏
+  // 右侧模式栏：点分类原地切换主区内容（不弹抽屉），滚轮保留给页面上下滚动
+  document.querySelectorAll('.wb-rbtn[data-mode]').forEach((b) => {
+    b.addEventListener('click', () => setMode(b.dataset.mode));
+  });
   document.querySelectorAll('.wb-rbtn[data-rail]').forEach((b) => {
     b.addEventListener('click', () => {
       const act = b.dataset.rail;
-      if (act === 'home') { closeDrawer(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       if (act === 'add') { openAddModal(); return; }
       if (act === 'settings') { openSettings(); return; }
+      if (act === 'wall') {
+        const pop = $('wbWallPop');
+        if (pop && pop.hidden) openWallPop(); else closeWallPop();
+        return;
+      }
       if (act === 'live') {
         const on = document.body.dataset.live === '0';
         LS.set('live', on);
         applyLive();
         toast(on ? '背景动效已开启' : '背景动效已关闭');
-        return;
       }
-      openCatDrawer(act);
     });
   });
 
-  // 滚轮切换分类：主页 ↔ AI ↔ 编程 ↔ 设计 ↔ 摸鱼 ↔ 影音（抽屉内到达边界后继续滚即切换；页面先滚到底再切）
-  let wAcc = 0, wLock = 0, wDir = 0, wLast = 0;
-  const canScrollIn = (el, dir) => {
-    if (!el || el.nodeType !== 1) return false;
-    if (el === document.body || el === document.documentElement) return false;
-    const st = getComputedStyle(el);
-    if (!/(auto|scroll)/.test(st.overflowY) || el.scrollHeight <= el.clientHeight + 1) return false;
-    return dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0;
-  };
-  window.addEventListener('wheel', (e) => {
-    if (e.ctrlKey || e.metaKey || e.defaultPrevented) return;
-    const dy = e.deltaY;
-    if (!dy || Math.abs(dy) < 1) return;
-    const t = e.target;
-    if (t && t.closest && t.closest('input, textarea, select')) return;
-    if (!$('wbModal').hidden || !$('wbSetModal').hidden) return;
-    const drawerOpen = !$('wbDrawer').hidden;
-    if (drawerOpen && !railCurrent) return;             // 常用资讯 / 站内入口等抽屉不参与分类切换
-    const dir = dy > 0 ? 1 : -1;
-    for (let el = t; el && el !== document.documentElement; el = el.parentElement) {
-      if (canScrollIn(el, dir)) { wAcc = 0; return; }   // 内部可滚区域优先（热搜列表、抽屉长列表）
-    }
-    if (!drawerOpen) {
-      const root = document.scrollingElement || document.documentElement;
-      const canTop = root.scrollTop > 0;
-      const canBottom = root.scrollTop + root.clientHeight < root.scrollHeight - 1;
-      if ((dir > 0 && canBottom) || (dir < 0 && canTop)) { wAcc = 0; return; }
-    }
-    const now = performance.now();
-    if (now < wLock) { wAcc = 0; if (dir === wDir) wLock = Math.max(wLock, now + 220); if (drawerOpen) e.preventDefault(); return; }
-    if (dir !== wDir || now - wLast > 350) { wDir = dir; wAcc = 0; }
-    wLast = now;
-    wAcc += dy;
-    if (Math.abs(wAcc) < 55) { if (drawerOpen) e.preventDefault(); return; }
-    wAcc = 0; wLock = now + 700; wDir = dir;
-    e.preventDefault();
-    const idx = RAIL_CATS.indexOf(railCurrent || 'home');
-    const next = RAIL_CATS[(idx + dir + RAIL_CATS.length) % RAIL_CATS.length];
-    if (next === 'home') closeDrawer();
-    else openCatDrawer(next);
-  }, { passive: false });
+  // 壁纸面板：预设 / 随机 / 自定义图片
+  $('wbWallClose').addEventListener('click', closeWallPop);
+  $('wbWallSw').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-sky]');
+    if (!b) return;
+    setSkyPreset(Number(b.dataset.sky), '已切换壁纸：' + SKY_NAMES[Number(b.dataset.sky)]);
+  });
+  $('wbWallRandom').addEventListener('click', randomSky);
+  $('wbWallFile').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (f) handleSkyFile(f);
+  });
+  $('wbWallClear').addEventListener('click', () => {
+    try { localStorage.removeItem('kuhai_desktop_wb_' + SKY_PHOTO_KEY); } catch { /* ignore */ }
+    LS.set(SKY_KEY, '0');
+    applySky();
+    const tip = $('wbWallTip');
+    if (tip) tip.textContent = '已清除自定义壁纸，恢复默认夜空。';
+    toast('已清除自定义壁纸');
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.isTrusted) return;
+    const pop = $('wbWallPop');
+    if (!pop || pop.hidden) return;
+    if (e.target.closest && (e.target.closest('#wbWallPop') || e.target.closest('#wbWallOpen'))) return;
+    closeWallPop();
+  });
 
   // 天气城市
   const sel = $('wbCity');
@@ -1324,7 +1470,11 @@ function bind() {
 /* ---------------- 启动 ---------------- */
 function init() {
   buildStars();
+  applySky();
   applyLive();
+  wbMode = LS.get(MODE_KEY, 'home') || 'home';
+  if (!WB_MODES.some((m) => m.id === wbMode)) wbMode = 'home';
+  renderMode();
   bind();
   renderClock();
   renderMemo();

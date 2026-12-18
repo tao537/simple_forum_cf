@@ -535,3 +535,169 @@ body.wb-still .wb-stars i,body.wb-still .wb-glow{animation:none !important}
   .wb-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   .wb-clock{font-size:40px}
 }
+
+/* ============================================================
+   2026-12-18 改版层：右侧模式栏 / 紧凑排版 / 分类模式面板 / 壁纸自定义与随机
+   只追加不覆盖旧规则；前缀仍为 wb-。桌面(≥821)与手机(≤820)分开写，
+   避免覆盖原媒体查询里的文档流布局。
+   ============================================================ */
+
+/* ---------- 右侧竖栏（原左侧改为右缘；分类模式 + 添加/简约/壁纸/设置/动效） ---------- */
+@media (min-width: 821px) {
+  .wb-main { padding: 14px clamp(78px, 6.2vw, 94px) 112px clamp(14px, 2.4vw, 26px); }
+  .wb-rail {
+    left: auto; right: 12px; top: 14px; bottom: 14px; width: 54px;
+    padding: 8px 0; gap: 2px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+  }
+  .wb-rail::-webkit-scrollbar { display: none; }
+  .wb-rbtn { width: 44px; min-height: 40px; padding: 4px 0 3px; font-size: 15px; border-radius: 12px; }
+  .wb-rbtn span { font-size: 9px; }
+  .wb-rail-sep { flex: none; width: 24px; height: 1px; margin: 3px 0; background: var(--wb-line); }
+  .wb-rail-foot { margin-top: auto; }
+
+  /* 紧凑排版（桌面/平板横屏） */
+  .wb-top { padding: 4px 0 10px; gap: 10px; }
+  .wb-clock { font-size: clamp(38px, 4.2vw, 54px); letter-spacing: 2px; }
+  .wb-date { margin-top: 6px; font-size: 12.5px; }
+  .wb-search { height: 42px; }
+  .wb-search input { height: 34px; font-size: 13.5px; }
+  .wb-sel { height: 30px; }
+  .wb-kbd { display: none; }
+  .wb-row { gap: 10px; margin-top: 10px; }
+  .wb-card { padding: 10px 12px; border-radius: 16px; gap: 6px; }
+  .wb-temp { font-size: 34px; }
+  .wb-wemoji { font-size: 20px; }
+  .wb-cal { gap: 10px; }
+  .wb-cal-l { min-width: 94px; }
+  .wb-cal-day { font-size: 38px; margin: 2px 0 4px; }
+  .wb-cal-grid button { height: 24px; font-size: 11px; }
+  .wb-hotlist li { padding: 2px 0; }
+  .wb-count-days { margin-top: 4px; }
+  .wb-count-days b { font-size: 32px; }
+  .wb-row3 { grid-template-columns: 132px 1fr; }
+  .wb-tiles { padding: 10px 12px; gap: 9px 8px; }
+  .wb-tile { gap: 4px; }
+  .wb-tile-ic { width: 44px; height: 44px; border-radius: 14px; font-size: 20px; }
+  .wb-tile-ic img { width: 28px; height: 28px; }
+  .wb-tile-name { font-size: 10.5px; }
+  .wb-dock { bottom: 12px; padding: 7px 10px; }
+  .wb-dock-ic { width: 42px; height: 42px; border-radius: 14px; font-size: 19px; }
+  .wb-update { right: 78px; top: 12px; }
+  .wb-toast { bottom: 86px; }
+}
+
+/* ---------- 分类模式面板（非主页时原地替换小组件与磁贴） ---------- */
+.wb-mode { margin-top: 2px; }
+.wb-mode[hidden] { display: none !important; }
+.wb-mode-hd { display: flex; align-items: baseline; gap: 8px; margin: 2px 2px 10px; }
+.wb-mode-hd strong { font-size: 15px; }
+.wb-mode-count { font-size: 11px; color: var(--wb-dim); }
+.wb-mode-tip { margin-left: auto; font-size: 10px; color: var(--wb-faint); white-space: nowrap; }
+.wb-mode-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px 4px;
+  padding: 12px 10px; border-radius: 20px;
+  background: rgba(16,18,50,.46); border: 1px solid rgba(255,255,255,.09);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.wb-mode-app {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0;
+  padding: 6px 2px; border-radius: 12px; color: var(--wb-ink);
+  transition: background var(--wb-t), transform var(--wb-t);
+}
+@media (hover: hover) { .wb-mode-app:hover { background: rgba(255,255,255,.09); transform: translateY(-2px); } }
+.wb-mode-app:active { transform: scale(.95); }
+.wb-mode-app .wb-tile-ic { width: 44px; height: 44px; border-radius: 14px; font-size: 19px; flex: none; }
+.wb-mode-app .wb-tile-name { font-size: 10.5px; max-width: 100%; }
+.wb-mode-empty { grid-column: 1 / -1; margin: 6px 4px; font-size: 12px; color: var(--wb-faint); }
+body:not([data-wb-mode="home"]) .wb-row,
+body:not([data-wb-mode="home"]) .wb-tiles { display: none !important; }
+body[data-wb-mode="home"] .wb-mode { display: none !important; }
+
+/* ---------- 壁纸：3 套夜空预设 + 自定义照片 ---------- */
+body[data-sky="1"] .wb-sky {
+  background:
+    radial-gradient(900px 480px at 80% 12%, rgba(60,220,180,.26), transparent 62%),
+    radial-gradient(760px 460px at 14% 18%, rgba(90,120,255,.26), transparent 62%),
+    linear-gradient(180deg,#03121c 0%,#062336 34%,#0d3b4a 58%,#18525a 78%,#0b2630 100%);
+}
+body[data-sky="2"] .wb-sky {
+  background:
+    radial-gradient(900px 480px at 80% 10%, rgba(255,150,90,.24), transparent 62%),
+    radial-gradient(760px 460px at 14% 16%, rgba(160,90,220,.24), transparent 62%),
+    linear-gradient(180deg,#0d0717 0%,#231030 36%,#4a1f4c 58%,#7a3350 78%,#391a2e 100%);
+}
+body[data-sky="photo"] .wb-sky { background-color: #070a20; background-position: center; background-size: cover; background-repeat: no-repeat; }
+body[data-sky="photo"] .wb-mount,
+body[data-sky="photo"] .wb-glow { display: none; }
+body[data-sky="photo"] .wb-stars { opacity: .45; }
+.wb-wallpop {
+  position: fixed; right: 78px; top: 50%; transform: translateY(-50%); z-index: 55;
+  width: min(248px, calc(100vw - 88px)); padding: 12px 13px 10px; border-radius: 18px;
+  background: rgba(16,18,50,.93); border: 1px solid var(--wb-line);
+  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+  box-shadow: 0 18px 46px rgba(0,0,0,.5); color: var(--wb-ink);
+}
+.wb-wallpop[hidden] { display: none !important; }
+.wb-wallpop-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+.wb-wallpop-hd strong { font-size: 13px; }
+.wb-wallpop-x { width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(255,255,255,.1); color: var(--wb-dim); font-size: 11px; }
+.wb-wallpop-sw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.wb-wallpop-sw button {
+  min-height: 34px; border-radius: 11px; border: 1px solid rgba(255,255,255,.16);
+  font-size: 11.5px; font-weight: 700; color: #fff; cursor: pointer;
+}
+.wb-wallpop-sw button[data-sky="0"] { background: linear-gradient(180deg, #0a0f34, #5a3166 78%, #9c5474); }
+.wb-wallpop-sw button[data-sky="1"] { background: linear-gradient(180deg, #062336, #0d3b4a 58%, #18525a); }
+.wb-wallpop-sw button[data-sky="2"] { background: linear-gradient(180deg, #231030, #4a1f4c 58%, #7a3350); }
+.wb-wallpop-sw button[aria-pressed="true"] { outline: 2px solid #9fb4ff; outline-offset: 1px; }
+.wb-wallpop-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.wb-wallpop-row > button, .wb-wall-up {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 32px; padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(160,170,255,.32);
+  background: rgba(255,255,255,.08); color: var(--wb-ink); font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+@media (hover: hover) { .wb-wallpop-row > button:hover, .wb-wall-up:hover { background: rgba(255,255,255,.16); } }
+.wb-wallpop-row > button[hidden] { display: none !important; }
+.wb-wallpop-tip { margin: 9px 2px 0; font-size: 10px; line-height: 1.6; color: var(--wb-faint); }
+
+/* ---------- 手机端（≤820）：右侧栏固定在右缘，内容让出右缘与底部 Dock ---------- */
+@media (max-width: 820px) {
+  .wb-main { padding: 8px 60px 88px 12px; max-width: 100%; }
+  .wb-rail {
+    position: fixed; right: 5px; left: auto; top: 8px; bottom: 8px; width: 46px; height: auto;
+    margin: 0; padding: 5px 2px; flex-direction: column; align-items: center; gap: 1px;
+    border-radius: 18px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; z-index: 40;
+  }
+  .wb-rail::-webkit-scrollbar { display: none; }
+  .wb-avatar { display: none; }
+  .wb-rbtn { width: 42px; min-height: 40px; padding: 4px 0 2px; font-size: 15px; border-radius: 12px; }
+  .wb-rbtn span { font-size: 8.5px; }
+  .wb-rail-sep { flex: none; width: 20px; height: 1px; margin: 2px 0; background: var(--wb-line); }
+  .wb-rail-foot { margin: 0; flex-direction: column; gap: 1px; }
+  .wb-top { padding: 2px 0 10px; gap: 9px; }
+  .wb-clock { font-size: 38px; letter-spacing: 1.5px; }
+  .wb-date { margin-top: 5px; font-size: 11.5px; }
+  .wb-search { height: 42px; width: 100%; }
+  .wb-row { gap: 8px; margin-top: 8px; }
+  .wb-card { padding: 9px 11px; border-radius: 15px; gap: 5px; }
+  .wb-row2 { gap: 8px; }
+  .wb-row2 .wb-card { min-width: 72vw; }
+  .wb-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 10px 8px; gap: 9px 4px; }
+  .wb-tile { gap: 4px; }
+  .wb-tile-ic { width: 44px; height: 44px; border-radius: 14px; font-size: 19px; }
+  .wb-tile-name { font-size: 10px; }
+  .wb-dock {
+    left: 6px; right: 60px; bottom: 8px; transform: none; width: auto; max-width: none;
+    padding: 6px 8px; border-radius: 22px;
+  }
+  .wb-dock-ic { width: 42px; height: 42px; border-radius: 13px; font-size: 19px; }
+  .wb-update { margin: 10px 0 84px; font-size: 10.5px; }
+  .wb-mode { margin-top: 0; }
+  .wb-mode-hd { flex-wrap: wrap; gap: 4px 8px; margin: 0 2px 8px; }
+  .wb-mode-tip { margin-left: 0; flex-basis: 100%; }
+  .wb-mode-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 2px; padding: 10px 6px; border-radius: 16px; }
+  .wb-mode-app .wb-tile-ic { width: 42px; height: 42px; }
+  .wb-mode-app .wb-tile-name { font-size: 10px; }
+  .wb-wallpop { right: 54px; top: 42%; width: min(236px, calc(100vw - 62px)); }
+  .wb-toast { bottom: 84px; }
+}
