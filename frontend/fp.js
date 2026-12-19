@@ -30,7 +30,8 @@
   try {
     var a = new (window.AudioContext || window.webkitAudioContext)();
     var o = a.createOscillator(), an = a.createAnalyser(); o.connect(an); o.start();
-    out.audio = h([].join.call(an.getFloatFrequencyData(new Float32Array(64)), ',').slice(0, 200)); o.stop();
+    var freq = new Float32Array(64); an.getFloatFrequencyData(freq);
+    out.audio = h(Array.prototype.join.call(freq, ',').slice(0, 200)); o.stop();
   } catch (e) {}
   var ips = [];
   try {
