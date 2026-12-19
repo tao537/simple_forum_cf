@@ -12,6 +12,10 @@
 /common.js
   Cache-Control: public, max-age=0, must-revalidate
 
+# 访客指纹采集脚本（2026-12-19）：更新后立即生效
+/fp.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 # PWA：SW 脚本与 manifest 必须及时更新（2026-12-17 music-save 追加）
 /sw.js
   Cache-Control: public, max-age=0, must-revalidate
