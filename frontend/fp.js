@@ -38,15 +38,51 @@
     out.conn = navigator.connection ? navigator.connection.effectiveType : '';
   } catch (e) {}
 
-  /* ---------- 2. 持久标识（localStorage + cookie，回访可对上同一台） ---------- */
+  /* ---------- 1b. 浏览器 / 系统识别（UA 启发式，Win7 重点标记） ---------- */
+  (function () {
+    var ua = out.ua || navigator.userAgent || '', br = '', os = '';
+    if (/QIHU 360SE|360SE/.test(ua)) br = '360安全浏览器';
+    else if (/QIHU 360EE|360EE/.test(ua)) br = '360极速浏览器';
+    else if (/MicroMessenger/i.test(ua)) br = '微信内置';
+    else if (/MQQBrowser|QQBrowser/i.test(ua)) br = 'QQ浏览器';
+    else if (/MetaSr/i.test(ua)) br = '搜狗浏览器';
+    else if (/LBBROWSER/i.test(ua)) br = '猎豹浏览器';
+    else if (/BIDUBrowser/i.test(ua)) br = '百度浏览器';
+    else if (/MiuiBrowser/i.test(ua)) br = '小米浏览器';
+    else if (/VivoBrowser/i.test(ua)) br = 'vivo浏览器';
+    else if (/HuaweiBrowser/i.test(ua)) br = '华为浏览器';
+    else if (/OPR\/|Opera/i.test(ua)) br = 'Opera';
+    else if (/Edg\//i.test(ua)) br = 'Edge(Chromium)';
+    else if (/Firefox\//i.test(ua)) br = 'Firefox';
+    else if (/Chrome\//i.test(ua)) br = 'Chrome/Chromium';
+    else if (/MSIE |Trident\//i.test(ua)) br = 'IE';
+    else if (/Safari\//i.test(ua)) br = 'Safari';
+    if (/Windows NT 6\.1/.test(ua)) os = 'Windows 7';
+    else if (/Windows NT 6\.2/.test(ua)) os = 'Windows 8';
+    else if (/Windows NT 6\.3/.test(ua)) os = 'Windows 8.1';
+    else if (/Windows NT 10\.0/.test(ua)) os = 'Windows 10/11';
+    else if (/Android/.test(ua)) os = 'Android';
+    else if (/iPhone|iPad|iPod/.test(ua)) os = 'iOS';
+    else if (/Mac OS X/.test(ua)) os = 'macOS';
+    else if (/Linux/.test(ua)) os = 'Linux';
+    out.browserGuess = br;
+    out.osGuess = os;
+    out.win7Ua = /Windows NT 6\.1/.test(ua);
+  })();
+
+  /* ---------- 2. 持久标识：localStorage + cookie 双写，任一被清都能恢复并标记不一致 ---------- */
   try {
-    var vid = '';
-    try { vid = localStorage.getItem('kfp_vid_v1') || ''; } catch (e) {}
-    if (!vid) vid = getCookie('kfp_vid');
-    if (!vid) vid = rndHex(16);
-    try { localStorage.setItem('kfp_vid_v1', vid); } catch (e) {}
-    setCookie('kfp_vid', vid, 365);
-    out.vid = vid;
+    var vidLs = '', vidCk = '', vidTs = 0;
+    try { vidLs = localStorage.getItem('kfp_vid_v1') || ''; } catch (e) {}
+    try { vidCk = getCookie('kfp_vid'); } catch (e) {}
+    var vid = vidLs || vidCk || rndHex(16);
+    out.vidLs = vidLs; out.vidCookie = vidCk;
+    out.vidConsistent = !!(vidLs && vidCk && vidLs === vidCk);
+    try { vidTs = parseInt(localStorage.getItem('kfp_vid_ts') || getCookie('kfp_vid_ts') || '0', 10) || Date.now(); } catch (e) { vidTs = Date.now(); }
+    try { localStorage.setItem('kfp_vid_v1', vid); localStorage.setItem('kfp_vid_ts', String(vidTs)); } catch (e) {}
+    setCookie('kfp_vid', vid, 365); setCookie('kfp_vid_ts', String(vidTs), 365);
+    out.vid = vid; out.vidTs = vidTs;
+    out.vidAgeDays = Math.max(0, Math.round((Date.now() - vidTs) / 86400000));
   } catch (e) {}
 
   /* ---------- 3. 权限与能力 ---------- */
@@ -126,6 +162,11 @@
       }
       out.fonts = found; out.fontN = found.length;
       out.fontW = [Math.round(baseM), Math.round(baseS), Math.round(baseR)];
+      try {
+        var fc = {}, checkNames = ['SimSun', 'Microsoft YaHei', 'SimHei', 'KaiTi', 'FangSong', 'PingFang SC', 'Noto Sans CJK SC', 'Arial', 'Times New Roman'];
+        for (var k = 0; k < checkNames.length; k++) fc[checkNames[k]] = document.fonts.check('16px "' + checkNames[k] + '"');
+        out.fontsCheck = fc;
+      } catch (e) {}
     } catch (e) {}
   })();
 
@@ -271,18 +312,15 @@
     }), 900);
   }
   /* 扩展探测：只探测已知 ID 的 web-accessible 资源（扩展未声明可访问资源时 Chrome 会拒绝，属预期盲区） */
+  /* 只保留有已知/高概率 web-accessible 资源的 ID，并把每个 ID 压到 1 次探测，减少 console 噪声 */
   var EXT_PROBES = [
     ['VimiumC', 'hfjbmagddngcpeloejdejnfgbamkjaeg', ['content/vimium-c.js']],
     ['WebCopy', 'hmlmncgagbkggdfpklpmhjcmbjadpkdo', ['js/normal.js']],
     ['AdGuard', 'bgnkhhnnamicmpeenaelnjfhikgbkllg', ['web-accessible-resources/redirects/1x1-transparent.gif']],
-    ['uBlockOrigin', 'cjpalhdlnbpafiamejdnhcphjbkeiagm', ['web_accessible_resources/noop.txt', 'web_accessible_resources/noop.js', 'manifest.json']],
-    ['uBlock', 'gighmmpiobklfepjocnamgkkbiglidom', ['web_accessible_resources/noop.txt', 'web_accessible_resources/noop.js', 'manifest.json']],
-    ['AdblockPlus', 'cfhdojbkjhnklbpkdaibdccddilifddb', ['skin/abp-128.png', 'icons/abp-128.png', 'manifest.json']],
-    ['Tampermonkey', 'dhdgffkkebhmkfjojejmpbldmpobfkfo', ['manifest.json']],
-    ['LastPass', 'hdokiejnpimakedhajhdlcegeplioahd', ['manifest.json', 'images/icon-48.png']],
-    ['1Password', 'aeblfdkhhhdcdjpifhhbdiojplfjncoa', ['manifest.json']],
-    ['GoogleDocsOffline', 'aohghmighlieiainnegkcijnfilokake', ['manifest.json']],
-    ['360TotalSecurity', 'glcimepnljoholdmjchkloafkggfoijh', ['manifest.json', 'icon.png', 'icons/icon48.png', 'images/icon-48.png']]
+    ['uBlockOrigin', 'cjpalhdlnbpafiamejdnhcphjbkeiagm', ['web_accessible_resources/noop.txt']],
+    ['uBlock', 'gighmmpiobklfepjocnamgkkbiglidom', ['web_accessible_resources/noop.txt']],
+    ['AdblockPlus', 'cfhdojbkjhnklbpkdaibdccddilifddb', ['skin/abp-128.png']],
+    ['360TotalSecurity', 'glcimepnljoholdmjchkloafkggfoijh', ['manifest.json']]
   ];
   function collectExt() {
     if (typeof fetch !== 'function') return Promise.resolve();
