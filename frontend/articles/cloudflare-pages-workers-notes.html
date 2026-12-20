@@ -220,10 +220,10 @@ curl -s https://kuhai.de5.net/sitemap.xml | grep -n "download"</code></pre>
 
     <section class="sp-card sp-intro">
       <h2>踩坑四：25 MiB 单文件上限与 34,439,091 字节的 APK</h2>
-      <p><strong>现象：</strong>苦海阅读 10.0-kuhai.1 的正式版 APK（<code>com.kuhai.reader</code>，GPL-3.0）大小是 34,439,091 字节，约 32.8 MiB，直接上传 Pages 会超过单文件 25 MiB（26,214,400 字节）上限，放不进静态托管。<strong>原因：</strong>Pages 是静态文件托管，不是对象存储，单文件有硬上限；34,439,091 字节超出了 26,214,400 字节。<strong>怎么解决：</strong>把 APK 按 20 MiB 切成两片放 <code>/download/parts/</code>：part1 正好 20,971,520 字节，part2 为 13,467,571 字节，两片相加等于原文件 34,439,091 字节。<code>/download/version.json</code> 里同时给出每片的 sizeBytes、sha256 以及合并后整包的 sha256（<code>7badd7d7…</code>）；下载页在浏览器本地重组并校验整体 sha256 后才触发保存。顺便一提，60,728,216 字节的 debug 包同样超过上限，只在本地验收，没有上传公网。</p>
-      <pre><code>curl -s https://kuhai.de5.net/download/version.json | python3 -m json.tool | grep -E 'sizeBytes|sha256'
-# 期望看到 20971520 / 13467571 以及 34439091</code></pre>
-      <p>如果以后改用支持直链的对象存储，只需要把 <code>apkUrl</code> 换成直链并移除分片配置；在 Pages 上，分片加浏览器合并是继续静态托管大文件的可复现方案。</p>
+      <p><strong>现象：</strong>苦海阅读 10.0-kuhai.1 的正式版 APK（<code>com.kuhai.reader</code>，GPL-3.0）大小是 34,439,091 字节，约 32.8 MiB，直接上传 Pages 会超过单文件 25 MiB（26,214,400 字节）上限，放不进静态托管。<strong>原因：</strong>Pages 是静态文件托管，不是对象存储，单文件有硬上限；34,439,091 字节超出了 26,214,400 字节。<strong>最初的做法：</strong>把 APK 按 20 MiB 切成两片放 <code>/download/parts/</code>：part1 正好 20,971,520 字节，part2 为 13,467,571 字节，两片相加等于原文件 34,439,091 字节；<code>/download/version.json</code> 给出每片的 sizeBytes、sha256 以及整包 sha256（<code>7badd7d7…</code>），下载页在浏览器本地重组并校验后才保存。<strong>最终的处理：</strong>2026-12-20 收到 Google Search Console 的「安全问题」提示后，站点把分片和 <code>/download/parts/</code> 一起下架，APK 改由 GitHub Releases（<code>tao537/kuhai_reader_apk</code>，同一版本标签 <code>v10.0-kuhai.1</code>）分发：<code>version.json</code> 的 <code>apkUrl</code> 直接指向 Release 资产 <code>app-release.apk</code>（34,439,091 字节，附 <code>SHA256.txt</code>），站内下载页只保留说明与跳转按钮。这样既绕开 25 MiB 上限，也不再让本站直接对外提供可执行二进制。顺便一提，60,728,216 字节的 debug 包同样超过上限，只在本地验收，没有上传公网。</p>
+      <pre><code>curl -s https://kuhai.de5.net/download/version.json | python3 -m json.tool | grep -E 'apkUrl|sizeBytes|sha256'
+# 期望 apkUrl 指向 GitHub Release，sizeBytes 为 34439091</code></pre>
+      <p>如果以后改用支持直链的对象存储或 Releases，只需要把 <code>apkUrl</code> 换成直链并移除分片配置。在 Pages 上，分片加浏览器合并、校验 SHA-256 是继续静态托管大文件的可复现方案，前提是站点被允许托管可执行文件；对 Android APK 这类容易被安全扫描误报的下载，更稳妥的做法是交给 GitHub Releases 或独立下载源，站内下载页只保留哈希、说明与跳转按钮。</p>
     </section>
 
     <section class="sp-card sp-intro">
@@ -281,7 +281,7 @@ curl -s https://kuhai.de5.net/sitemap.xml | grep -n "download"</code></pre>
         <a class="sp-link" href="/articles/why-split-tools"><b>为什么把工具箱拆成独立页</b><span>可收藏、可分享、可检索的取舍</span></a>
         <a class="sp-link" href="/articles/building-a-static-tool-site"><b>为什么把工具箱做成纯静态站点</b><span>建站选型、组织纪律与规模边界</span></a>
         <a class="sp-link" href="/tools"><b>苦海工具箱</b><span>20 个纯本地在线工具</span></a>
-        <a class="sp-link" href="/download/"><b>苦海阅读下载页</b><span>Android 阅读器 APK：34,439,091 字节的分片下载</span></a>
+        <a class="sp-link" href="/download/"><b>苦海阅读下载页</b><span>Android 阅读器 APK：GitHub Releases 下载（34,439,091 字节）</span></a>
         <a class="sp-link" href="/blog"><b>苦海博客</b><span>建站笔记与更新记录</span></a>
         <a class="sp-link" href="/forum"><b>苦海论坛</b><span>资源、壁纸、求助与闲聊</span></a>
       </div>

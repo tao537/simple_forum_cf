@@ -39,11 +39,9 @@
   ! X-Frame-Options
   X-Frame-Options: SAMEORIGIN
 
-# 苦海阅读 APK 下载页（2026-12-18 追加）：version.json 及时更新，分片名带版本号可长期缓存
+# 苦海阅读下载页（2026-12-18 追加；2026-12-20 停用分片直链，APK 改由 GitHub Releases 分发）
 /download/version.json
   Cache-Control: public, max-age=0, must-revalidate
-/download/parts/*
-  Cache-Control: public, max-age=31536000, immutable
 # Atom 订阅源（2026-12-20 S3 追加）
 /feed.xml
   Content-Type: application/atom+xml; charset=utf-8

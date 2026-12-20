@@ -5,20 +5,8 @@
     "versionName": "10.0-kuhai.1",
     "versionCode": 100000,
     "publishedAt": "2026-12-18",
-    "apkUrl": "https://kuhai.de5.net/download/",
+    "apkUrl": "https://github.com/tao537/kuhai_reader_apk/releases/download/v10.0-kuhai.1/app-release.apk",
     "apkFileName": "app-release.apk",
-    "apkParts": [
-      {
-        "url": "https://kuhai.de5.net/download/parts/app-release-10.0-kuhai.1.apk.part1",
-        "sizeBytes": 20971520,
-        "sha256": "bc51fd1f71af2dfcb3c0f942e2fec65ec4db5b28e988fbe47d8dec9f31eb3c8c"
-      },
-      {
-        "url": "https://kuhai.de5.net/download/parts/app-release-10.0-kuhai.1.apk.part2",
-        "sizeBytes": 13467571,
-        "sha256": "ead6fa7b4c78770a06688a833ba8a9ba90b7d4298b631d74cc70de643dcc7872"
-      }
-    ],
     "sha256": "7badd7d75063c5f06a5085ed7921ca848ea53834c33f9e9270711ffaf4bc1eef",
     "sizeBytes": 34439091,
     "minAndroid": "Android 6.0 (API 23)",
@@ -35,7 +23,7 @@
     {
       "label": "通用版（universal）",
       "abi": "universal",
-      "apkUrl": "https://kuhai.de5.net/download/"
+      "apkUrl": "https://github.com/tao537/kuhai_reader_apk/releases/download/v10.0-kuhai.1/app-release.apk"
     }
   ],
   "debug": {
@@ -54,5 +42,5 @@
     "version": "10.0",
     "commit": "4d801fa"
   },
-  "note": "公网分发说明：Cloudflare Pages 单文件上限 25 MiB，34,439,091 字节的 app-release.apk（32.8 MiB）无法作为单文件直链部署，因此按 20 MiB 切成 parts/ 下两个静态分片；apkUrl 指向下载页 https://kuhai.de5.net/download/ ，页面自动下载分片、本地合并为 app-release.apk 并校验 sha256 后保存。若后续改用 Cloudflare R2 或其它可直链托管，把 apkUrl 换成直链并移除 apkParts 即可。"
+  "note": "分发说明（2026-12-20 起）：APK 不再由本站托管或分片直链，统一由 GitHub Releases（https://github.com/tao537/kuhai_reader_apk/releases ）分发；下载页按钮直接指向 GitHub Releases 的 app-release.apk（34,439,091 字节，sha256 见上），该版本同时提供 SHA256.txt 与对应 GPL-3.0 源码。"
 }

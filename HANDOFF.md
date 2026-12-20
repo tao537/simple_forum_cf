@@ -207,3 +207,14 @@ cd backend && npx wrangler deploy --minify
 - **S3 Atom**：新建 `frontend/feed.xml`（4 篇文章，`https://kuhai.de5.net/feed.xml`）；`index.html` 与 `articles/index.html` `<head>` 加 `rel="alternate" type="application/atom+xml"`；`_headers` 加 `/feed.xml` 的 `application/atom+xml` 类型。
 - **S4 面包屑**：4 篇文章 `@graph` 由 `[Article, FAQPage]` 扩为 `[Article, FAQPage, BreadcrumbList]`（首页 › 文章 › 标题）；20 个工具页由单个 `SoftwareApplication` 改为 `@graph [SoftwareApplication, BreadcrumbList]`（首页 › 工具箱 › 工具名），FAQ 与正文仍一致，canary 仍 1 次。
 - **未做**：S5 深层页标记、S6 llms.txt（不推荐）；站外渠道（GitHub README 等）需站长本人。
+
+## 十一、2026-12-20 下架站内 APK 分片，改用 GitHub Releases 分发（方案 A）
+
+背景：Google Search Console 报「安全问题」（站点级警告，指向站内可下载的 Android APK）。
+
+- 删除 `frontend/download/parts/` 两个分片（`app-release-10.0-kuhai.1.apk.part1/.part2`）与 `_headers` 里的 `/download/parts/*` 规则，站内不再托管任何可执行二进制。
+- `frontend/download/version.json`：`latest.apkParts` 移除，`latest.apkUrl` 与 `variants[0].apkUrl` 改指 GitHub Release 资产 `https://github.com/tao537/kuhai_reader_apk/releases/download/v10.0-kuhai.1/app-release.apk`（34,439,091 字节，sha256 不变）；`note` 改为分发说明。
+- `frontend/download/index.html`：删掉分片合并逻辑与 `PART_BASE`，按钮改为「前往 GitHub 下载 APK」直接跳 GitHub Releases；卡片文案改为指向 Release。
+- 文章 `frontend/articles/cloudflare-pages-workers-notes.html`：踩坑四改为「最初分片 → 因 GSC 安全提示改 GitHub Releases」，命令示例与相关链接文案同步。
+- `kuhai_reader_apk/reader-download/{index.html,version.json}` 同步更新。
+- 验证：`/download/parts/*` 应 404；`/download/version.json` 含 GitHub 直链；下载页 200。

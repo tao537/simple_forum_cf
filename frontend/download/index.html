@@ -103,7 +103,7 @@
     <span class="dl-repo-ico" aria-hidden="true"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor"><path d="M8 1.2a.75.75 0 0 1 .75.75v6.19l2.47-2.47a.75.75 0 1 1 1.06 1.06l-3.75 3.75a.75.75 0 0 1-1.06 0L3.72 6.73a.75.75 0 0 1 1.06-1.06l2.47 2.47V1.95A.75.75 0 0 1 8 1.2zM2.5 11.5a.75.75 0 0 1 .75.75v1.25h9.5v-1.25a.75.75 0 0 1 1.5 0v1.5c0 .83-.67 1.5-1.5 1.5h-10c-.83 0-1.5-.67-1.5-1.5v-1.5a.75.75 0 0 1 .75-.75z"/></svg></span>
     <span class="dl-repo-tx">
       <b>GitHub Releases — 直接下载 v10.0-kuhai.1 安装包与校验文件</b>
-      <span>每个版本附完整源码、SHA-256 与变更说明 · 国内访问不稳定时用下方官网下载页</span>
+      <span>每个版本附完整源码、SHA-256 与变更说明 · 下方下载按钮同样指向此 Release</span>
     </span>
     <span class="dl-repo-go">查看 Release ↗</span>
   </a>
@@ -148,16 +148,11 @@
 
 <script>
 (function () {
-  var PAGE_URL = 'https://kuhai.de5.net/download/';
-  var PART_BASE = 'https://kuhai.de5.net/download/parts/';
+  var APK_URL = 'https://github.com/tao537/kuhai_reader_apk/releases/download/v10.0-kuhai.1/app-release.apk';
   var FALLBACK_VERSION = {
     latest: {
       versionName: '10.0-kuhai.1', versionCode: 100000, publishedAt: '2026-12-18',
-      apkUrl: PAGE_URL, apkFileName: 'app-release.apk',
-      apkParts: [
-        { url: PART_BASE + 'app-release-10.0-kuhai.1.apk.part1', sizeBytes: 20971520 },
-        { url: PART_BASE + 'app-release-10.0-kuhai.1.apk.part2', sizeBytes: 13467571 }
-      ],
+      apkUrl: APK_URL, apkFileName: 'app-release.apk',
       sizeBytes: 34439091,
       sha256: '7badd7d75063c5f06a5085ed7921ca848ea53834c33f9e9270711ffaf4bc1eef',
       minAndroid: 'Android 6.0 (API 23)',
@@ -170,7 +165,7 @@
         '2026-12-18 完成可安装 APK 构建：app-debug.apk（60,728,216 字节）与签名 app-release.apk（34,439,091 字节）'
       ]
     },
-    variants: [{ label: '通用版（universal）', abi: 'universal', apkUrl: PAGE_URL }],
+    variants: [{ label: '通用版（universal）', abi: 'universal', apkUrl: APK_URL }],
     sourceCodeUrl: 'https://github.com/tao537/kuhai_reader_apk', license: 'GPL-3.0',
     upstream: { name: 'Futon', version: '10.0', commit: '4d801fa' }
   };
@@ -179,109 +174,6 @@
   function txt(id, v) { if (v != null) $(id).textContent = v; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function fmtSize(n) { return n > 0 ? (n / 1048576).toFixed(1) + ' MB' : ''; }
-
-  var busy = false;
-
-  function failDownload(msg) {
-    busy = false;
-    var btn = $('dl-btn'), note = $('dl-note');
-    btn.disabled = false;
-    btn.classList.remove('off');
-    btn.textContent = '重新下载 APK';
-    note.className = 'dl-note dl-err';
-    note.textContent = msg + ' 请检查网络后重试；若在微信/QQ 内打开，请点右上角改用系统浏览器。';
-  }
-
-  function downloadChunked(L) {
-    if (busy) return;
-    busy = true;
-    var btn = $('dl-btn'), note = $('dl-note'), bar = $('dl-bar'), fill = $('dl-fill');
-    btn.disabled = true;
-    btn.classList.add('off');
-    btn.textContent = '准备下载…';
-    bar.hidden = false;
-    fill.style.width = '0%';
-    note.className = 'dl-note';
-    note.textContent = '正在获取安装包分片并本地合并，请保持页面打开…';
-    var total = L.sizeBytes || 0;
-    var parts = L.apkParts || [];
-    var loaded = 0;
-    function progress(label) {
-      var mb = (loaded / 1048576).toFixed(1);
-      var tot = total ? (total / 1048576).toFixed(1) : '';
-      btn.textContent = '正在下载分片 ' + label + ' · ' + mb + (tot ? ' / ' + tot : '') + ' MB';
-      if (total) fill.style.width = Math.min(100, loaded / total * 100).toFixed(1) + '%';
-    }
-    (async function () {
-      var buffers = [];
-      for (var i = 0; i < parts.length; i++) {
-        var p = parts[i];
-        var res;
-        try { res = await fetch(p.url, { cache: 'no-store' }); }
-        catch (e) { return failDownload('下载分片 ' + (i + 1) + ' 失败（网络错误）。'); }
-        if (!res.ok) return failDownload('下载分片 ' + (i + 1) + ' 失败（HTTP ' + res.status + '）。');
-        var chunks = [], got = 0;
-        if (res.body && res.body.getReader) {
-          var reader = res.body.getReader();
-          for (;;) {
-            var r = await reader.read();
-            if (r.done) break;
-            chunks.push(r.value);
-            got += r.value.length;
-            loaded += r.value.length;
-            progress((i + 1) + '/' + parts.length);
-          }
-        } else {
-          var ab = await res.arrayBuffer();
-          chunks.push(new Uint8Array(ab));
-          got = ab.byteLength;
-          loaded += got;
-          progress((i + 1) + '/' + parts.length);
-        }
-        var need = p.sizeBytes || 0;
-        if (need && got !== need) return failDownload('分片 ' + (i + 1) + ' 大小不符（收到 ' + got + ' / 应为 ' + need + ' 字节）。');
-        var part = new Uint8Array(got), off = 0;
-        for (var c = 0; c < chunks.length; c++) { part.set(chunks[c], off); off += chunks[c].length; }
-        buffers.push(part);
-      }
-      var sum = 0;
-      for (var k = 0; k < buffers.length; k++) sum += buffers[k].length;
-      if (total && sum !== total) return failDownload('安装包大小不符（拼得 ' + sum + ' / 应为 ' + total + ' 字节）。');
-      var all = new Uint8Array(sum), pos = 0;
-      for (var m = 0; m < buffers.length; m++) { all.set(buffers[m], pos); pos += buffers[m].length; buffers[m] = null; }
-      if (window.crypto && crypto.subtle && crypto.subtle.digest) {
-        btn.textContent = '正在校验 SHA-256…';
-        try {
-          var digest = await crypto.subtle.digest('SHA-256', all.buffer);
-          var hex = Array.prototype.map.call(new Uint8Array(digest), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
-          if (L.sha256 && hex.toLowerCase() !== String(L.sha256).toLowerCase()) {
-            return failDownload('SHA-256 校验失败（' + hex + '），已取消下载。');
-          }
-        } catch (e) { /* 校验器不可用时不阻断保存 */ }
-      }
-      var fileName = L.apkFileName || 'app-release.apk';
-      var blob = new Blob([all], { type: 'application/vnd.android.package-archive' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      a.rel = 'noopener';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
-      loaded = sum;
-      fill.style.width = '100%';
-      busy = false;
-      btn.disabled = false;
-      btn.classList.remove('off');
-      btn.textContent = '重新下载 APK';
-      note.className = 'dl-note dl-ok';
-      note.textContent = '已生成 ' + fileName + '（' + fmtSize(sum) + '）并触发保存。若浏览器没有开始下载，请改用系统浏览器打开本页并允许下载文件。';
-    })().catch(function (e) {
-      failDownload('下载过程出错：' + (e && e.message ? e.message : e));
-    });
-  }
 
   function renderVersion(v) {
     var L = v.latest || FALLBACK_VERSION.latest;
@@ -297,19 +189,12 @@
       $('dl-changelog').innerHTML = L.changelog.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     }
     var btn = $('dl-btn'), note = $('dl-note'), bar = $('dl-bar');
-    var hasParts = Array.isArray(L.apkParts) && L.apkParts.length > 0;
-    if (hasParts) {
+    if (L.apkUrl) {
       btn.className = 'dl-btn';
       btn.disabled = false;
-      btn.textContent = '下载 APK' + (L.sizeBytes ? ' · ' + fmtSize(L.sizeBytes) : '');
-      btn.onclick = function () { downloadChunked(L); };
-      note.textContent = '安装包由 ' + L.apkParts.length + ' 个静态分片组成（Cloudflare Pages 单文件上限 25 MiB），点击后浏览器自动合并为 ' + (L.apkFileName || 'app-release.apk') + ' 并校验 SHA-256' + (L.sha256 ? '：' + L.sha256 : '') + '。首次安装需在系统中允许安装未知来源应用。';
-    } else if (L.apkUrl) {
-      btn.className = 'dl-btn';
-      btn.disabled = false;
-      btn.textContent = '下载 APK' + (L.sizeBytes ? ' · ' + fmtSize(L.sizeBytes) : '');
+      btn.textContent = '前往 GitHub 下载 APK' + (L.sizeBytes ? ' · ' + fmtSize(L.sizeBytes) : '');
       btn.onclick = function () { window.location.href = L.apkUrl; };
-      note.textContent = '下载后请核对 SHA-256' + (L.sha256 ? '：' + L.sha256 : '（待维护者填写）') + '。首次安装需在系统中允许安装未知来源应用。';
+      note.textContent = '安装包由 GitHub Releases 分发，点击后跳转到 GitHub 下载 ' + (L.apkFileName || 'app-release.apk') + '；下载后请核对 SHA-256' + (L.sha256 ? '：' + L.sha256 : '（待维护者填写）') + '。首次安装需在系统中允许安装未知来源应用。';
       bar.hidden = true;
     } else {
       btn.className = 'dl-btn off';
@@ -320,9 +205,9 @@
     var box = $('dl-variants');
     var list = Array.isArray(v.variants) ? v.variants : [];
     box.innerHTML = list.map(function (it) {
-      var link = it.apkParts && it.apkParts.length
-        ? '<a href="' + esc(L.apkUrl || PAGE_URL) + '">前往下载页</a>'
-        : (it.apkUrl ? '<a href="' + esc(it.apkUrl) + '">下载</a>' : '<span>待上传</span>');
+      var link = it.apkUrl
+        ? '<a href="' + esc(it.apkUrl) + '" target="_blank" rel="noopener">前往 GitHub 下载</a>'
+        : '<span>待上传</span>';
       return '<div class="dl-variant"><span>' + esc(it.label || it.abi || '通用版') + '</span>' + link + '</div>';
     }).join('');
   }
