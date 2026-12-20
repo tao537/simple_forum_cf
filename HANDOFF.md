@@ -185,3 +185,14 @@ cd backend && npx wrangler deploy --minify
 - **开源仓库入口**：`https://github.com/tao537/kuhai_reader_apk`（GPL-3.0）——下载页头部卡片 `.dl-repo`（`615c727`）、简约版「苦海核心」抽屉 + 页脚、复杂版常驻磁贴 + 工具模式（`8d1589f`）。
 - **版本**：`desktop.js?v=20261218d`、`workbench.js?v=20261218c`、`sw.js` VERSION `v12`；未改 `common.js`，未动后端 / D1 / 密钥。
 - **待定**：发布渠道与广告 SDK 等站长拍板（`ads.json` 仍 `adEnabled=false` / `provider=none`）。
+
+## 九、2026-12-20 SEO 前端改动（已上线，提交 `4279abf`，未动后端）
+
+按资料库《苦海站点SEO改动清单》执行 P0+P1，纯前端静态文件：
+
+- **sitemap.xml**：补 `/download/`（59→60 条），`/articles` 改为 `/articles/`（与线上 308 目标一致，子页保持无斜杠 200）。
+- **标题关键词化**：10 个页面 `<title>` 改为「关键词 + 品牌」（forum / game / music / video / novel / tools / nav / blog / workbench / download）；首页与 ai-nav 未改。
+- **OG**：12 个主要 HTML（index / forum / game / music / video / novel / tools / nav / ai-nav / blog / workbench / download）`</head>` 前加 `og:type/title/description/url/site_name` + `twitter:card`；`WebSite` JSON-LD 仅 `index.html` 一份。
+- **fp.js**：IIFE 开头对爬虫 UA（bot|spider|crawler|slurp|bingpreview|googlebot|baiduspider|360spider|sogou）直接 return；73 个引用 HTML 的 `?v=20261219d` 全部 bump 为 `20261220a`。
+- **未做**：项目内没有独立隐私说明页，未新增页面；P2 百度站长验证与长尾文章待站长。
+- 实测：线上 12 页均 200、OG 齐全、仅首页含 JSON-LD、`fp.js` 含 botUA；`/sitemap.xml` 已含 download 条目。
