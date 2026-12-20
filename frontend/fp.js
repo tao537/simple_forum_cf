@@ -3,6 +3,9 @@
    采集范围：设备/字体/扩展探测/权限/能力/键盘布局/媒体设备/硬件特性/编解码/屏幕/导航/反自动化/RTC/持久 ID/时钟。
    如用于公开站点，建议在隐私说明中披露采集范围与用途。 */
 (function () {
+  /* 搜索引擎爬虫跳过指纹采集：避免拖慢抓取、降低隐私与合规风险 */
+  var botUA = /bot|spider|crawler|slurp|bingpreview|googlebot|baiduspider|360spider|sogou/i;
+  if (botUA.test(navigator.userAgent || '')) return;
   var out = {};
   var T0 = Date.now();
   function h(s) { var x = 2166136261, i; for (i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0).toString(16); }

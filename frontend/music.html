@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>苦海音乐</title>
+<title>在线听歌_网易云/Spotify 歌单聚合 - 苦海音乐</title>
 <link rel="canonical" href="https://kuhai.de5.net/music">
 <meta name="description" content="苦海音乐：在线听歌与歌单鉴赏，内嵌精选歌单、AI 点歌与我的收藏，浏览器直接播放。">
 <link rel="icon" href="data:,">
@@ -14,6 +14,13 @@
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <link rel="stylesheet" href="music.css?v=20261207e">
 <link rel="stylesheet" href="/music-save.css">
+<!-- 社交分享卡片 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="在线听歌_网易云/Spotify 歌单聚合 - 苦海音乐">
+<meta property="og:description" content="苦海音乐：在线听歌与歌单鉴赏，内嵌精选歌单、AI 点歌与我的收藏，浏览器直接播放。">
+<meta property="og:url" content="https://kuhai.de5.net/music">
+<meta property="og:site_name" content="苦海">
+<meta name="twitter:card" content="summary">
 </head>
 <body>
 <div class="container">
@@ -2180,6 +2187,6 @@ const tabParam = new URLSearchParams(location.search).get('tab');
 if (tabParam === 'rank' || tabParam === 'guess' || tabParam === 'spotify' || tabParam === 'curate') switchTab(tabParam);
 </script>
 <script type="module" src="/music-save.js"></script>
-<script src="/fp.js?v=20261219d"></script>
+<script src="/fp.js?v=20261220a"></script>
 </body>
 </html>
