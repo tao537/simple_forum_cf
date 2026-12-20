@@ -4,18 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<title>Cloudflare Pages 与 Workers 怎么分工？实战笔记 | 苦海工具箱</title>
-<meta name="description" content="静态站点配边缘接口的实践记录：Pages 与 Workers 的分工、部署要点、发布延迟与常见坑。">
+<title>Cloudflare Pages 与 Workers 怎么分工？24 个静态页 + 1 个边缘接口的实战笔记 | 苦海工具箱</title>
+<meta name="description" content="苦海站点的部署笔记：24 个顶层静态 HTML 交给 Cloudflare Pages，1 个 Workers 接口承接动态请求；部署顺序、6 条验证命令、60–120 秒发布延迟，以及 workers.dev TLS、公开接口泄露内部字段、响应头追加、25MiB 分片、脚本版本号、12 秒超时六个真实踩坑。">
 <link rel="canonical" href="https://kuhai.de5.net/articles/cloudflare-pages-workers-notes">
 <link rel="stylesheet" href="/static-pages.css">
-<script type="application/ld+json">
-{
+<script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Article",
-      "headline": "Cloudflare Pages 与 Workers 的几条实战笔记",
-      "description": "静态站点配边缘接口的实践记录：Pages 与 Workers 的分工、部署要点、发布延迟与常见坑。",
+      "headline": "Cloudflare Pages 与 Workers 怎么分工？24 个静态页 + 1 个边缘接口的实战笔记",
+      "description": "苦海站点的部署笔记：24 个顶层静态 HTML 交给 Cloudflare Pages，1 个 Workers 接口承接动态请求；部署顺序、6 条验证命令、60–120 秒发布延迟，以及 workers.dev TLS、公开接口泄露内部字段、响应头追加、25MiB 分片、脚本版本号、12 秒超时六个真实踩坑。",
       "url": "https://kuhai.de5.net/articles/cloudflare-pages-workers-notes",
       "inLanguage": "zh-CN",
       "datePublished": "2026-12-20",
@@ -34,71 +33,232 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "发布后新页面为什么短暂 404？",
+          "name": "Pages 和 Workers 在苦海站点里各管什么？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "静态托管构建和分发需要时间，推送后到完全生效之间有个窗口，等待并重试通常就能访问。"
+            "text": "Pages 负责发布 frontend/ 下的静态文件：24 个顶层 HTML（其中 1 个站点验证文件）、20 个工具页、4 篇文章、CSS 和同源脚本。Workers 只运行一个 Hono 应用，提供 api.kuhai.de5.net 上的登录、帖子、上传、后台、举报以及音乐影视代理等接口，是唯一访问 D1 与 KV 的入口。"
           }
         },
         {
           "@type": "Question",
-          "name": "为什么要先拉取再部署？",
+          "name": "改完前端代码多久能上线？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "避免把本地旧代码部署上去。先看状态、确认版本、拉取最新，能保证线上跑的是你验证过的那份代码。"
+            "text": "交接卡写的保守口径是 push 到 main 后 60–120 秒自动发布；2026-12-20 改 sitemap 时实测约 30 秒生效。后端不同步：必须手动执行 cd backend && npx wrangler deploy --minify，所以前端和后端改动最好分成两步发布，并在等待后用 curl 验证。"
           }
         },
         {
           "@type": "Question",
-          "name": "哪些逻辑适合放浏览器？",
+          "name": "为什么不能直接用 workers.dev 的域名测试接口？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "格式转换、编码解码、文本处理这类纯计算都适合本地做，不上传数据、不消耗服务器资源。"
+            "text": "默认 workers.dev 域名在国内网络下直连会在 TLS 阶段失败，容易把网络问题误判成接口故障。站点的 Worker 已绑定自定义域名 api.kuhai.de5.net，所有验证命令都走这个域名，CORS 也只放行三个站点域名。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "/api/settings 为什么只返回 5 个键？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因为曾经出现过公开接口把整条设置记录返回的情况，包含不该公开的内部字段。修复后在 modules/site.ts 保留 pickPublicSettings，只输出 cardSize、density、imageMaxWidth、imageQuality、thumbnailSize 五个键，并用固定 curl 命令持续验证。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么 _headers 里要先写 ! X-Frame-Options？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pages 的自定义响应头同名时是追加而不是覆盖。全局已经写了 X-Frame-Options: DENY，若在 /vendor/games/* 下直接写 SAMEORIGIN，响应会出现两个冲突值，Chrome 会回退到 deny 导致 iframe 加载失败。先写 ! X-Frame-Options 删除继承值，再设置 SAMEORIGIN 才有效。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "34,439,091 字节的 APK 怎么放进静态站点？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pages 单文件上限是 25 MiB（26,214,400 字节），放不下 34,439,091 字节的正式包。做法是按 20 MiB 切成两片：part1 为 20,971,520 字节，part2 为 13,467,571 字节，version.json 记录两片与整包的 sha256，下载页在浏览器本地合并并校验整体 sha256 后保存。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "改了 common.js 为什么所有页面都要改版本号？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因为 Pages 会忽略 _headers 里静态 JS 的 Cache-Control，浏览器可能缓存旧脚本约 4 小时。历史上就因此出现过手机端门禁一直请求超时的问题是旧域名残留。约定是改 common.js 后所有 HTML 的 ?v= 都加一，改 admin.js 或 admin.css 则同步改 admin.html 里的两处版本号。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "第三方接口为什么统一用 12 秒超时？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "影视和音乐依赖第三方源，源站可能限流、超时或被拦截。modules/media.ts 的三条抓取路径都用 AbortController 设了 12,000 毫秒超时，影视按 subocaiji.com、ffzy5.tv、apibdzy.com 的顺序兜底，音乐回退到 iTunes 30 秒试听预览，避免请求无限挂起。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "怎么收藏苦海，或者直接访问本站？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "直接打开 https://kuhai.de5.net/ 就能访问本站，不需要登录。收藏时在电脑浏览器按 Ctrl+D（macOS 按 ⌘+D）加入书签栏；手机浏览器从菜单选「加入书签」或「添加到主屏幕」。建议收藏主域名而不是单篇文章链接，本站还有工具箱、论坛、导航、音乐影视、书院和下载页等入口。"
           }
         }
       ]
     }
   ]
-}
-</script>
+}</script>
 </head>
 <body>
 <div class="sp-wrap">
-  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/articles">文章</a> › Cloudflare P…</nav>
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/articles/">文章</a> › Cloudflare Pages 与 Workers 怎么分工…</nav>
   <header class="sp-head">
     <span class="sp-tag">部署笔记</span>
-    <h1>Cloudflare Pages 与 Workers 的几条实战笔记</h1>
-    <p>静态前端加边缘后端，这套组合用起来顺手，但有几个细节提前知道能少踩坑。</p>
+    <h1>Cloudflare Pages 与 Workers 怎么分工？24 个静态页 + 1 个边缘接口的实战笔记</h1>
+    <p>前端是 24 个顶层静态 HTML，后端是一个运行在 Workers 上的 Hono 应用。下面记录这套分工怎么落地、怎么发布和验证，以及 2026 年实际踩过的 6 个坑。</p>
   </header>
 
   <main>
     <section class="sp-card">
       <h2>本文要点</h2>
-      <p>静态前端加边缘后端，这套组合用起来顺手，但有几个细节提前知道能少踩坑。</p>
-      <p>分类：部署笔记　·　阅读约 2 分钟</p>
+      <p>苦海站点采用「静态页面交给 Cloudflare Pages、动态接口交给一个 Workers 服务」的分工：<code>frontend/</code> 顶层有 24 个 HTML 文件（其中 1 个是站点验证文件），另有 <code>/tools/</code> 下 20 个工具独立页和 <code>/articles/</code> 下 4 篇文章；接口只有一个 Worker（Hono 框架），域名是 <code>api.kuhai.de5.net</code>，<code>backend/src</code> 共 4,802 行 TypeScript，<code>index.ts</code> 只做装配并挂载 17 个 <code>app.route</code>。</p>
+      <p>两条发布链路互相独立：前端 push 到 <code>main</code> 后由 Pages 自动发布，交接卡写的保守口径是 60–120 秒（2026-12-20 实测约 30 秒就看到新 sitemap）；后端必须手动执行 <code>cd backend &amp;&amp; npx wrangler deploy --minify</code>。后端部署前一定要先 <code>git pull --rebase</code> 并 grep 新路由，否则可能把旧代码传上去。</p>
+      <p>上线后有 6 条固定验证命令：<code>GET /</code> 返回 <code>{"ok":true,"service":"forum-api"}</code>；<code>/api/settings</code> 只返回 5 个公开键（cardSize、density、imageMaxWidth、imageQuality、thumbnailSize）；<code>/api/game/gate</code> 只含 enabled/hasPassword/hint/ttl；<code>/api/game/posts</code> 在门禁开启时返回 401；<code>/api/admin/gate</code> 未登录返回 403；已删除的后门路由返回 404。任一不符就停手回报。</p>
+      <p>六个真实踩坑：workers.dev 在国内直连会 TLS 失败；<code>/api/settings</code> 曾把内部字段整包返回；<code>_headers</code> 的响应头同名时是追加而非覆盖；Pages 单文件 25 MiB 上限迫使 34,439,091 字节的 APK 切成两片；改 <code>common.js</code> 不换 <code>?v=</code> 会被缓存约 4 小时；<code>media.ts</code> 的第三方请求用 12,000 毫秒超时并做多源兜底。</p>
+      <p>给访客的提示：可以直接访问主站 <a href="https://kuhai.de5.net/">https://kuhai.de5.net</a> 并把主域名加入书签（电脑按 <code>Ctrl+D</code> 或 <code>⌘+D</code>，手机选「添加到主屏幕」），比只收藏单篇文章更实用。</p>
     </section>
 
     <section class="sp-card sp-intro">
-      <h2>正文</h2>
-      <p>这个站点用的是静态前端加边缘接口的组合：页面文件放在静态托管上，需要数据处理的部分交给边缘函数。静态页面负责展示和本地计算，接口负责那些必须在服务端完成的事。两边分工清楚，各自部署，互不干扰。</p>
-      <p>第一条经验是「发布不是即时的」。静态托管推送代码后需要一段时间构建和分发，期间新页面可能短暂返回找不到，过一会儿再访问就正常了。所以验证发布结果时要有等待和重试，别看到一次异常就慌着回滚。</p>
-      <p>第二条是「部署前先确认代码就是你要的版本」。本地改动没提交就直接部署，很容易把旧代码传上去，线上表现和本地不一致。稳妥的顺序是先看状态、确认改动、拉取最新、再部署，部署后用接口探测确认新逻辑真的生效。</p>
-      <p>第三条是「静态和动态要划清边界」。能在浏览器里算的就不要发请求，既省服务器也保护隐私；确实需要服务端的才走接口。分清楚这条线，站点会更稳，也更容易解释每个请求的来源。这些笔记不是教程，只是实践里反复验证过的几点体会。</p>
+      <h2>为什么是「Pages 管静态、Worker 管接口」</h2>
+      <p>站点没有前端构建步骤。Pages 直接把仓库里的 <code>frontend/</code> 目录作为构建输出发布：24 个顶层 HTML、一份 <code>static-pages.css</code>、几份同源 JS，全部是静态文件。访问 <code>/tools/json</code> 时 Pages 把请求映射到 <code>tools/json.html</code>，并把 <code>/tools/json.html</code> 308 重定向到无扩展名的规范地址。静态页不需要服务端渲染，也不需要边缘计算，加载路径只有「浏览器 → CDN → 文件」。</p>
+      <p>需要动态能力的地方全部收敛到一个 Worker：登录注册、论坛帖子、游戏帖、图片上传、后台管理、站点体检、举报、音乐与影视代理。后端用 Hono，<code>backend/src/index.ts</code> 只负责创建应用、挂载 CORS 中间件、挂载 17 个子路由和健康检查；具体业务按领域拆进 <code>modules/</code>，例如 <code>posts.ts</code>、<code>game-posts.ts</code>、<code>media.ts</code>。模块之间约定不互相 import，跨模块只有三处单向只读依赖。CORS 只放行 <code>kuhai.de5.net</code>、<code>www.kuhai.de5.net</code> 和 <code>api.kuhai.de5.net</code> 三个来源。</p>
+      <p>这样分的直接收益是故障面小：<a href="/tools">工具页</a>、<a href="/articles/">文章页</a>、<a href="/cheatsheets/linux">速查表</a>这类纯静态页面，就算 Worker 出问题、接口挂了，也能照常打开；反过来，静态页面的任何改动都不需要重新部署 Worker。数据层放在 D1（SQLite 兼容）和 KV 里，只被 Worker 访问，静态页碰不到数据库。</p>
+      <p>一个容易忽略的细节是域名和 CORS 要对齐：接口由 <code>api.kuhai.de5.net</code> 提供，前端在 <code>kuhai.de5.net</code>，所以每个跨域请求都要带对来源；增加新方法时必须同步修改 CORS 的 <code>allowMethods</code>，否则本地或线上会出现OPTIONS 预检被拒。这类约定写在交接卡里，比记在某个人脑子里可靠。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>部署顺序：先确认本地代码，再分两条链路发布</h2>
+      <p>前端和后端不是一次原子发布，因此顺序很重要。前端推上去之后 Pages 才开始构建，60–120 秒后才生效；后端是你手动 deploy 的那一刻生效。如果后端先上线、前端还在旧缓存里，或者反过来，都可能短暂出现「页面能开、请求 404」的窗口。交接卡给出的顺序是：先看 <code>git status</code> 和 <code>git diff --stat</code>，确认改了什么；有未提交的无关改动就先 <code>git stash</code>，或者先提交；然后 <code>git pull --rebase origin main</code>，确认本地就是要上线的版本；最后才部署。</p>
+      <p>改后端时，部署前还有一步硬检查：用 <code>grep -n &lt;本次新增路由&gt; backend/src/modules/&lt;模块&gt;.ts</code> 确认新路由真的在当前工作树里。这个习惯来自一次真实事故：2026-12-04 有改动没先同步仓库，直接 <code>wrangler deploy</code>，结果线上跑的仍是旧 <code>src/</code>，新接口 <code>/api/music/pic</code> 返回 404、音乐还在走旧数据源、影视请求卡到 20 秒才超时。后来对比发现那次部署的 Version ID 是 <code>f49aa653</code> 开头的旧版本，回查提交记录才定位到本地代码不是最新。</p>
+      <p>后端的完整发布命令只有两步，前面加上同步检查：</p>
+      <pre><code>cd simple_forum_cf
+git status --short
+git pull --rebase origin main
+grep -n "music/pic" backend/src/modules/media.ts
+cd backend &amp;&amp; npx wrangler deploy --minify</code></pre>
+      <p>部署完成后不要只看 wrangler 的返回文本，按交接卡逐条跑下面 6 条命令，把原始响应贴回记录里：</p>
+      <pre><code>curl -s https://api.kuhai.de5.net/
+# 期望：{"ok":true,"service":"forum-api"}
+
+curl -s https://api.kuhai.de5.net/api/settings
+# 期望：只有 cardSize / density / imageMaxWidth / imageQuality / thumbnailSize 五个键
+
+curl -s https://api.kuhai.de5.net/api/game/gate
+# 期望：enabled / hasPassword / hint / ttl 四个字段
+
+curl -s -o /dev/null -w '%{http_code}' https://api.kuhai.de5.net/api/game/posts
+# 门禁开启时 401；先看 /api/game/gate 是否 enabled:false
+
+curl -s -o /dev/null -w '%{http_code}' https://api.kuhai.de5.net/api/admin/gate
+# 期望：403（未登录）
+
+curl -s -o /dev/null -w '%{http_code}' -X POST https://api.kuhai.de5.net/api/game/reset-admin-password
+# 期望：404（历史后门已删除，不能复活）</code></pre>
+      <p>第 4 条特别容易误判：门禁关闭时 <code>/api/game/posts</code> 返回 200 是正常的，必须先用第 3 条确认 <code>enabled</code> 的值，再判断 401/200 是否符合预期。任何一条不符，交接卡的规则是停止并回报现象，不自行改代码去「修」。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>发布延迟与缓存：两个 60–120 秒不是一回事</h2>
+      <p>Pages 的发布延迟是异步的。交接卡写的是 push 后约 60–120 秒自动发布，这个口径比较保守；2026-12-20 这次修改 sitemap 后实测约 30 秒生效：上传提交后我用 15 秒间隔轮询 <code>https://kuhai.de5.net/sitemap.xml</code>，第二轮就看到了新增的 <code>/download/</code> 条目。因此验证时要留等待窗口，而不是 push 完立刻 curl 然后判定失败。一个简单的等待命令如下：</p>
+      <pre><code>for i in $(seq 1 8); do
+  sleep 15
+  curl -s https://kuhai.de5.net/sitemap.xml | grep -q '/download/' &amp;&amp; break
+done
+curl -s https://kuhai.de5.net/sitemap.xml | grep -n "download"</code></pre>
+      <p>但静态 JS 的缓存是另一件事。按项目实测，Pages 会忽略 <code>_headers</code> 里对静态 JS 设置的 <code>Cache-Control</code>，浏览器可能仍按自己的启发式缓存保存数小时。这就是为什么改 <code>common.js</code> 之后，要把所有 HTML 里的 <code>?v=</code> 版本号同时加一；同理改 <code>admin.js</code> 或 <code>admin.css</code> 要改 <code>admin.html</code> 里的两处版本号。2026-12-20 改指纹脚本 <code>fp.js</code> 时，一共把 73 个引用它的 HTML 从 <code>?v=20261219d</code> 换成了 <code>?v=20261220a</code>。改完后 <code>curl -s https://kuhai.de5.net/fp.js | grep botUA</code> 能直接确认线上文件是新版。</p>
+      <p>那 <code>_headers</code> 里的 <code>Cache-Control: max-age=0, must-revalidate</code> 还要不要写？要写，但只能当保险，不能当主力。项目里对 <code>/common.js</code>、<code>/fp.js</code>、<code>/sw.js</code>、<code>/manifest.webmanifest</code> 都单独声明了即时校验；同时也用版本号兜底，因为线上环境对规则的实际执行和文档描述并不总一致。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>踩坑一：workers.dev 的默认域名在国内会 TLS 失败</h2>
+      <p><strong>现象：</strong>用 curl 访问 Workers 的 <code>*.workers.dev</code> 默认域名时，TLS 握手直接失败，连接被重置或超时，浏览器也会报证书/连接错误；但站点页面里调用 <code>api.kuhai.de5.net</code> 一切正常。<strong>原因：</strong>默认的 workers.dev 域名在国内网络环境下经常不可达，这不是应用代码或 CORS 的问题。<strong>怎么定位：</strong>同一时刻对比两个域名的 <code>curl -v</code> 输出，如果 <code>api.kuhai.de5.net</code> 正常、workers.dev 在 TLS 阶段就失败，就可以确定是域名可达性而不是接口逻辑。<strong>怎么解决：</strong>给 Worker 绑定自有自定义域名，所有验证、前端配置、CORS 白名单都只使用 <code>api.kuhai.de5.net</code>，文档里明确写「不要拿裸 workers.dev 域名判失败」。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>踩坑二：公开设置接口曾经整包返回内部字段</h2>
+      <p><strong>现象：</strong>前端读取站点设置本来只需要几个显示参数，但接口一度把整条设置记录返回了，里面包含不该出现在公开响应里的内部字段；这种「多返回」平时不影响页面，却等于把服务端内部结构暴露给了任何访问者。<strong>原因：</strong>保存设置的代码直接把整行/整对象序列化返回，没有区分「后台可见」和「公开可见」。<strong>怎么定位：</strong>对照前端实际用到的字段清单逐项检查 <code>GET /api/settings</code> 的响应，凡是多出来的键都算问题。<strong>怎么解决：</strong>在 <code>modules/site.ts</code> 里保留 <code>pickPublicSettings</code>，只挑 5 个白名单键返回，并把「<code>/api/settings</code> 只有 5 个键」写成固定验证命令。实测命令是 <code>curl -s https://api.kuhai.de5.net/api/settings</code>，响应只剩 <code>cardSize</code>、<code>density</code>、<code>imageMaxWidth</code>、<code>imageQuality</code>、<code>thumbnailSize</code>。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>踩坑三：_headers 的同名响应头是追加，不是覆盖</h2>
+      <p><strong>现象：</strong>站点全局设置了 <code>X-Frame-Options: DENY</code>，后来又想让 <code>/vendor/games/*</code> 前缀下的自托管小游戏可以同源 iframe 嵌入，于是在 <code>_headers</code> 里给该前缀补了一条 <code>X-Frame-Options: SAMEORIGIN</code>。结果该前缀的 iframe 反而全部加载失败。<strong>原因：</strong>Pages 的自定义头规则在遇到同名响应头时是「追加」而不是「覆盖」，响应里同时带上了 <code>DENY</code> 和 <code>SAMEORIGIN</code> 两个值；Chrome 遇到互相冲突的 <code>X-Frame-Options</code> 会回退到 deny。<strong>怎么定位：</strong>用 <code>curl -I https://kuhai.de5.net/vendor/games/xxx.html</code> 看响应头，如果出现两行 <code>X-Frame-Options</code> 就坐实了。<strong>怎么解决：</strong>先移除再设置，规则里必须先写一行 <code>! X-Frame-Options</code> 删除继承来的全局值，再写 <code>X-Frame-Options: SAMEORIGIN</code>，其他前缀仍继承全局的 DENY。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>踩坑四：25 MiB 单文件上限与 34,439,091 字节的 APK</h2>
+      <p><strong>现象：</strong>苦海阅读 10.0-kuhai.1 的正式版 APK（<code>com.kuhai.reader</code>，GPL-3.0）大小是 34,439,091 字节，约 32.8 MiB，直接上传 Pages 会超过单文件 25 MiB（26,214,400 字节）上限，放不进静态托管。<strong>原因：</strong>Pages 是静态文件托管，不是对象存储，单文件有硬上限；34,439,091 字节超出了 26,214,400 字节。<strong>怎么解决：</strong>把 APK 按 20 MiB 切成两片放 <code>/download/parts/</code>：part1 正好 20,971,520 字节，part2 为 13,467,571 字节，两片相加等于原文件 34,439,091 字节。<code>/download/version.json</code> 里同时给出每片的 sizeBytes、sha256 以及合并后整包的 sha256（<code>7badd7d7…</code>）；下载页在浏览器本地重组并校验整体 sha256 后才触发保存。顺便一提，60,728,216 字节的 debug 包同样超过上限，只在本地验收，没有上传公网。</p>
+      <pre><code>curl -s https://kuhai.de5.net/download/version.json | python3 -m json.tool | grep -E 'sizeBytes|sha256'
+# 期望看到 20971520 / 13467571 以及 34439091</code></pre>
+      <p>如果以后改用支持直链的对象存储，只需要把 <code>apkUrl</code> 换成直链并移除分片配置；在 Pages 上，分片加浏览器合并是继续静态托管大文件的可复现方案。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>踩坑五：公共脚本的版本号才是真正的缓存开关</h2>
+      <p><strong>现象：</strong>有一次手机用户反馈门禁功能一直「请求超时」，但电脑上正常。<strong>原因：</strong>手机浏览器缓存了旧版 <code>common.js</code>，旧代码里还指向一个已经不可达的接口域名；按项目记录，这层缓存持续了约 4 小时。<strong>怎么定位：</strong>对比手机与电脑加载的 <code>common.js?v=</code> 版本号就能看出差异。<strong>怎么解决：</strong>把 <code>common.js</code> 中与接口相关的配置改对之后，给所有 HTML 引用统一升级版本号；并在约定里写死：改 <code>common.js</code> 一行，所有 HTML 的 <code>?v=</code> 都要加一。前端结构文档也解释了原因：Pages 忽略静态 JS 的 <code>Cache-Control</code>，所以 <code>_headers</code> 只算保险，版本号才是真正生效的缓存开关。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>踩坑六：第三方源 12 秒超时与多源兜底</h2>
+      <p><strong>现象：</strong>影视搜索或播放线路有时会挂很久才返回，页面看起来像卡死。<strong>原因：</strong>影视和音乐的数据来自第三方站点，源站偶发限流、被拦截或响应慢；其中有的旧源站还被 Cloudflare 的人机挑战拦下。另外浏览器直连第三方会碰到 CORS，前端根本不该直接请求它们。<strong>怎么解决：</strong>所有第三方请求都走后端代理，在 <code>modules/media.ts</code> 里用 <code>AbortController</code> 对三条抓取路径统一设置 12,000 毫秒（12 秒）超时，超时就切下一个源：影视按 <code>subocaiji.com → ffzy5.tv → apibdzy.com</code> 的顺序兜底，自动挑 m3u8 直链占比最高的线路；音乐接口由后端转发，失败时退回 iTunes 的 30 秒试听预览。这样最坏情况也有上界，不会无限等待。</p>
+      <pre><code>curl -s -o /dev/null -w '%{http_code} %{time_total}s\n' \
+  'https://api.kuhai.de5.net/api/video/search?wd=test'</code></pre>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>适用边界：什么时候不该这样分</h2>
+      <p>「静态 Pages + 单 Worker」适合内容型站点、工具型和聚合型页面，以及读多写少的接口。它不适合强实时场景（例如长连接聊天、WebSocket 推送），不适合单次请求要跑很久的任务，也不适合海量写库；这些场景 Workers 的请求模型和平台的执行限制并不合适。静态文件超过 25 MiB 时必须分片或者换对象存储；如果页面数量增长到数百个、模板重复度高，就需要引入构建或生成步骤，否则手工维护成本会超过收益。反过来，在只有 24 个顶层 HTML、20 个工具页、4 篇文章、60 条 sitemap 条目的规模下，这套「无框架、可逐个 diff」的做法更省心。</p>
+    </section>
+
+    <section class="sp-card">
+      <h2>把苦海存进书签：直接访问与收藏方式</h2>
+      <p>部署流程讲完，最后聊一个更日常的话题。读到这里的人，多半是想找一个能反复打开、不需要登录、加载也快的站点。直接访问 <a href="https://kuhai.de5.net/"><strong>https://kuhai.de5.net</strong></a> 就可以，不用去记 <code>/articles/cloudflare-pages-workers-notes</code> 这种长地址；也不建议只收藏本文——它只是 60 条 sitemap URL 中的一条，适合读完，不适合当入口。</p>
+      <p>把主域名存下来比存单篇文章划算得多。首页简约版（<a href="/">/</a>）打开就是实时热搜、天气、日历和倒计时，卡片排开，扫一眼心里就有数；想要信息更密一些的，还有星空壁纸的复杂版工作台（<a href="/workbench">/workbench</a>），把热搜、比分、待办、翻译和习惯打卡放进同一屏。想动手做点事的时候，点进工具箱（<a href="/tools">/tools</a>）：20 个工具页全是纯静态、纯本地计算，不用登录，输入也不会上传，页面加载完断网都能接着算。</p>
+      <p>收藏只要两步。电脑浏览器在地址栏右侧点星标，或者按 <code>Ctrl+D</code>（macOS 按 <code>⌘+D</code>），名称写「苦海」，位置放到书签栏，下次打开浏览器一抬头就能点到。手机浏览器从菜单里选「加入书签」或「添加到主屏幕」；站点带有 <code>manifest.webmanifest</code>，添加到主屏幕后按全屏入口启动，图标和名称都正常显示，用起来接近一个本地小应用。</p>
+      <p>为什么建议直接访问主站，而不是在搜索引擎里反复找？因为主站地址固定、页面全 200、工具页没有登录墙，存一条书签就够了；从主站出发，要用哪个板块都只是再点一下的事：</p>
+      <div class="sp-grid">
+        <a class="sp-link" href="https://kuhai.de5.net/"><b>苦海首页 · 简约版</b><span>热搜、天气、日历与工具入口</span></a>
+        <a class="sp-link" href="/workbench"><b>苦海工作台</b><span>复杂版：热搜、比分、待办与翻译同屏</span></a>
+        <a class="sp-link" href="/tools"><b>苦海工具箱</b><span>20 个纯本地在线工具</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>资源、壁纸、求助与闲聊四个分区</span></a>
+        <a class="sp-link" href="/download/"><b>苦海阅读下载页</b><span>Android 阅读器 10.0-kuhai.1，开源许可</span></a>
+        <a class="sp-link" href="/blog"><b>苦海博客</b><span>建站笔记与更新记录</span></a>
+      </div>
+      <p>把「苦海」放进书签栏以后，用到的其实是一个组合：写东西时从工具箱拿个 JSON 格式化或时间戳转换，查资料时从导航（<a href="/nav">/nav</a>）和智能助手导航（<a href="/ai-nav">/ai-nav</a>）出发，想听歌看片就去音乐（<a href="/music">/music</a>）、影视（<a href="/video">/video</a>）和书院（<a href="/novel">/novel</a>），想放松一下还有小游戏合集（<a href="/games">/games</a>）与 Linux 命令速查表（<a href="/cheatsheets/linux">/cheatsheets/linux</a>）。</p>
+      <p>说回站点本身：工具页打开就是一个干净的输入框，下面配着几条通俗的常见问题；文章页把踩过的坑按「现象、原因、定位、解决」写清楚，遇到问题时翻一眼，比在群里追问快得多。对普通访客来说，这些内容不需要任何背景知识：点进去、看两眼、用一下，就完成了。</p>
     </section>
 
     <section class="sp-card sp-faq">
       <h2>常见问题</h2>
-      <details><summary>发布后新页面为什么短暂 404？</summary><p>静态托管构建和分发需要时间，推送后到完全生效之间有个窗口，等待并重试通常就能访问。</p></details>
-      <details><summary>为什么要先拉取再部署？</summary><p>避免把本地旧代码部署上去。先看状态、确认版本、拉取最新，能保证线上跑的是你验证过的那份代码。</p></details>
-      <details><summary>哪些逻辑适合放浏览器？</summary><p>格式转换、编码解码、文本处理这类纯计算都适合本地做，不上传数据、不消耗服务器资源。</p></details>
+      <details><summary>Pages 和 Workers 在苦海站点里各管什么？</summary><p>Pages 负责发布 frontend/ 下的静态文件：24 个顶层 HTML（其中 1 个站点验证文件）、20 个工具页、4 篇文章、CSS 和同源脚本。Workers 只运行一个 Hono 应用，提供 api.kuhai.de5.net 上的登录、帖子、上传、后台、举报以及音乐影视代理等接口，是唯一访问 D1 与 KV 的入口。</p></details>
+      <details><summary>改完前端代码多久能上线？</summary><p>交接卡写的保守口径是 push 到 main 后 60–120 秒自动发布；2026-12-20 改 sitemap 时实测约 30 秒生效。后端不同步：必须手动执行 cd backend &amp;&amp; npx wrangler deploy --minify，所以前端和后端改动最好分成两步发布，并在等待后用 curl 验证。</p></details>
+      <details><summary>为什么不能直接用 workers.dev 的域名测试接口？</summary><p>默认 workers.dev 域名在国内网络下直连会在 TLS 阶段失败，容易把网络问题误判成接口故障。站点的 Worker 已绑定自定义域名 api.kuhai.de5.net，所有验证命令都走这个域名，CORS 也只放行三个站点域名。</p></details>
+      <details><summary>/api/settings 为什么只返回 5 个键？</summary><p>因为曾经出现过公开接口把整条设置记录返回的情况，包含不该公开的内部字段。修复后在 modules/site.ts 保留 pickPublicSettings，只输出 cardSize、density、imageMaxWidth、imageQuality、thumbnailSize 五个键，并用固定 curl 命令持续验证。</p></details>
+      <details><summary>为什么 _headers 里要先写 ! X-Frame-Options？</summary><p>Pages 的自定义响应头同名时是追加而不是覆盖。全局已经写了 X-Frame-Options: DENY，若在 /vendor/games/* 下直接写 SAMEORIGIN，响应会出现两个冲突值，Chrome 会回退到 deny 导致 iframe 加载失败。先写 ! X-Frame-Options 删除继承值，再设置 SAMEORIGIN 才有效。</p></details>
+      <details><summary>34,439,091 字节的 APK 怎么放进静态站点？</summary><p>Pages 单文件上限是 25 MiB（26,214,400 字节），放不下 34,439,091 字节的正式包。做法是按 20 MiB 切成两片：part1 为 20,971,520 字节，part2 为 13,467,571 字节，version.json 记录两片与整包的 sha256，下载页在浏览器本地合并并校验整体 sha256 后保存。</p></details>
+      <details><summary>改了 common.js 为什么所有页面都要改版本号？</summary><p>因为 Pages 会忽略 _headers 里静态 JS 的 Cache-Control，浏览器可能缓存旧脚本约 4 小时。历史上就因此出现过手机端门禁一直请求超时的问题是旧域名残留。约定是改 common.js 后所有 HTML 的 ?v= 都加一，改 admin.js 或 admin.css 则同步改 admin.html 里的两处版本号。</p></details>
+      <details><summary>第三方接口为什么统一用 12 秒超时？</summary><p>影视和音乐依赖第三方源，源站可能限流、超时或被拦截。modules/media.ts 的三条抓取路径都用 AbortController 设了 12,000 毫秒超时，影视按 subocaiji.com、ffzy5.tv、apibdzy.com 的顺序兜底，音乐回退到 iTunes 30 秒试听预览，避免请求无限挂起。</p></details>
+      <details><summary>怎么收藏苦海，或者直接访问本站？</summary><p>直接打开 https://kuhai.de5.net/ 就能访问本站，不需要登录。收藏时在电脑浏览器按 Ctrl+D（macOS 按 ⌘+D）加入书签栏；手机浏览器从菜单选「加入书签」或「添加到主屏幕」。建议收藏主域名而不是单篇文章链接，本站还有工具箱、论坛、导航、音乐影视、书院和下载页等入口。</p></details>
     </section>
 
     <section class="sp-card">
       <h2>相关页面</h2>
       <div class="sp-grid">
-        <a class="sp-link" href="/articles/static-tools-advantages"><b>纯静态工具的优势</b><span>为什么尽量少依赖后端</span></a>
-        <a class="sp-link" href="/tools"><b>工具箱</b><span>本地计算的工具集合</span></a>
-        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流讨论</span></a>
+        <a class="sp-link" href="/articles/static-tools-advantages"><b>纯静态小工具有哪些优势</b><span>隐私、稳定与成本，以及怎么验证数据没上传</span></a>
+        <a class="sp-link" href="/articles/why-split-tools"><b>为什么把工具箱拆成独立页</b><span>可收藏、可分享、可检索的取舍</span></a>
+        <a class="sp-link" href="/articles/building-a-static-tool-site"><b>为什么把工具箱做成纯静态站点</b><span>建站选型、组织纪律与规模边界</span></a>
+        <a class="sp-link" href="/tools"><b>苦海工具箱</b><span>20 个纯本地在线工具</span></a>
+        <a class="sp-link" href="/download/"><b>苦海阅读下载页</b><span>Android 阅读器 APK：34,439,091 字节的分片下载</span></a>
+        <a class="sp-link" href="/blog"><b>苦海博客</b><span>建站笔记与更新记录</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>资源、壁纸、求助与闲聊</span></a>
       </div>
     </section>
   </main>
@@ -111,27 +271,7 @@
     <a href="/">首页</a>
   </footer>
 </div>
-<script>
-(function () {
-  'use strict';
-
-  var $ = function (id) { return document.getElementById(id); };
-  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
-  function cp(text) {
-    var done = function () { say('已复制到剪贴板'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
-    else fb();
-    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
-  }
-  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
-  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
-  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
-  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
-
-
-})();
-</script>
-  <script type="module" src="/static-pages.js"></script>
+<script type="module" src="/static-pages.js"></script>
 <script src="/fp.js?v=20261220a"></script>
 </body>
 </html>

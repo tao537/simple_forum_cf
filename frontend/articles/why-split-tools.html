@@ -4,18 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<title>为什么把工具箱拆成独立页？动机与取舍 | 苦海工具箱</title>
-<meta name="description" content="把工具从弹窗拆成独立页的动机：可收藏、可分享、可被搜索收录，以及这样做带来的约束与代价。">
+<title>为什么把工具箱拆成独立页？可收藏、可分享、可检索的取舍 | 苦海工具箱</title>
+<meta name="description" content="从单页弹窗工具箱到 20 个独立工具页：为什么拆、拆后收益是什么、共用样式表与生成脚本如何控制维护成本，以及拆页判断标准、真实踩坑和适用边界。">
 <link rel="canonical" href="https://kuhai.de5.net/articles/why-split-tools">
 <link rel="stylesheet" href="/static-pages.css">
-<script type="application/ld+json">
-{
+<script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Article",
-      "headline": "为什么把一个工具箱拆成独立页面",
-      "description": "把工具从弹窗拆成独立页的动机：可收藏、可分享、可被搜索收录，以及这样做带来的约束与代价。",
+      "headline": "为什么把工具箱拆成独立页？可收藏、可分享、可检索的取舍",
+      "description": "从单页弹窗工具箱到 20 个独立工具页：为什么拆、拆后收益是什么、共用样式表与生成脚本如何控制维护成本，以及拆页判断标准、真实踩坑和适用边界。",
       "url": "https://kuhai.de5.net/articles/why-split-tools",
       "inLanguage": "zh-CN",
       "datePublished": "2026-12-20",
@@ -34,71 +33,179 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "拆页会不会很难维护？",
+          "name": "为什么要把工具箱拆成独立页面？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "单个页面变多，但用共用样式表和生成脚本可以统一管理，实际维护成本可控。"
+            "text": "单页弹窗方案有三个硬伤：单个工具没有独立网址、无法收藏和分享；搜索引擎只能看到一个 /tools 入口，20 个工具共用一个标题；页面脚本涨到 929 行且移动端查找不便。拆成独立页后，每个工具有自己的 URL、标题、描述、FAQ 和结构化数据，可以被单独收藏、分享和收录。"
           }
         },
         {
           "@type": "Question",
-          "name": "老工具怎么办？",
+          "name": "拆成 20 个页面后维护会不会很难？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "老工具保持原样继续可用，新页作为补充入口，不替换、不重写，避免把能用的东西改坏。"
+            "text": "页面变多但一致性交给工具维护：所有新页共用一份 202 行的 static-pages.css，变量前缀统一 --sp-*；页面由四个 gen_tools*.py 脚本（合计 914 行）配合 161 行的 pagegen.py 模板生成。改一次样式全站生效，新增工具主要是在声明里补一段再重新生成。"
           }
         },
         {
           "@type": "Question",
-          "name": "每个页面都写说明有必要吗？",
+          "name": "拆页后每页要做到哪些硬要求？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "有必要。说明让陌生人知道这个工具解决什么问题，也让搜索引擎理解页面内容，是独立页价值的一部分。"
+            "text": "每个工具页有且只有一个 title、description、canonical 和 h1；关闭 JavaScript 也能看到至少 300 字说明与 4–6 条常见问题；不调用任何 /api 接口；带 SoftwareApplication 结构化数据；引用独立样式表；站内链接使用无扩展名规范地址；不碰后端与数据库。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么访问 /tools/json.html 会跳转？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Cloudflare Pages 会把带 .html 的路径 308 重定向到无扩展名的规范地址 /tools/json。站内链接、canonical 和 sitemap 都应直接写规范地址；用 curl 验证时要加 -L，否则 308 会被误判为失败。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "工具页里有哪些元素是自动生成的？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "页面骨架由 pagegen.py 负责，包括 head 中的标题、description、canonical、样式表与 JSON-LD 框架，以及面包屑、页头、相关链接和页脚；每个工具的正文 HTML、内联脚本、说明与 FAQ 由对应的 gen_tools*.py 声明。生成后仍是普通静态 HTML 文件，查看源码即可看到全部内容。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "怎么判断一个工具值不值得单独成页？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "看四条：单一任务、有独立搜索意图、会被复访或分享、能写出至少 300 字说明和 4–6 条真实 FAQ。四条都满足就值得拆；高度耦合的多步流程、实验性小功能、没有搜索价值的内容建议留在聚合页里。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "拆页有什么代价？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "代价是文件数量变多、入口要维护、生成脚本需要有人维护，而且每页的说明与 FAQ 要持续更新，否则页面会变薄或过期。对超过一百个工具或工具间强耦合的场景，独立页加静态导航可能反而增加查找负担。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "拆页后工具页怎么收藏、怎么分享给别人？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "每个工具页都是独立地址，例如 https://kuhai.de5.net/tools/json 或 /tools/url-encode，直接复制浏览器地址栏发给对方即可。电脑上按 Ctrl+D（macOS 按 ⌘+D）加入书签，手机上从菜单选「加入书签」或「添加到主屏幕」。也可以只收藏工具箱总入口 https://kuhai.de5.net/tools 和主域名 https://kuhai.de5.net/。"
           }
         }
       ]
     }
   ]
-}
-</script>
+}</script>
 </head>
 <body>
 <div class="sp-wrap">
-  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/articles">文章</a> › 为什么把一个工具箱拆成独…</nav>
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/articles/">文章</a> › 为什么把工具箱拆成独立页…</nav>
   <header class="sp-head">
     <span class="sp-tag">设计取舍</span>
-    <h1>为什么把一个工具箱拆成独立页面</h1>
-    <p>一个工具箱里挤了十几个工具，为什么还要给每个工具单独做一页？</p>
+    <h1>为什么把工具箱拆成独立页？可收藏、可分享、可检索的取舍</h1>
+    <p>一个工具箱里挤了 20 个工具，为什么还要给每个工具单独做一页？拆页带来了什么，又用什么办法把维护成本压住？</p>
   </header>
 
   <main>
     <section class="sp-card">
       <h2>本文要点</h2>
-      <p>一个工具箱里挤了十几个工具，为什么还要给每个工具单独做一页？</p>
-      <p>分类：设计取舍　·　阅读约 2 分钟</p>
+      <p>苦海工具箱最早是单页弹窗结构：访问 <code>/tools</code>，页面加载一份 929 行的 <code>tools.js</code>，里面是一张 <code>TOOLS</code> 注册表加一个弹窗壳，点哪个工具就在当前页弹出对应表单。这种做法的代价是三个硬伤：单个工具没有独立网址，用户无法收藏或分享「某个工具」；搜索引擎只能看到一个 <code>/tools</code> 入口，20 个工具共用一个标题和描述；页面和脚本持续膨胀，移动端找工具并不方便。</p>
+      <p>后来拆成了 20 个独立工具页：<code>/tools/json</code>、<code>/tools/totp</code>、<code>/tools/hash</code> 等，每个工具拥有自己的 <code>title</code>、<code>description</code>、<code>canonical</code>、<code>h1</code>、4–6 条 FAQ 和一条 <code>SoftwareApplication</code> JSON-LD；<code>sitemap.xml</code> 里的 URL 总数达到 60 条，其中工具页 20 条。拆页的收益是「可收藏、可分享、可被检索」，代价是页面数量变多，所以用一份 202 行的共用样式表 <code>static-pages.css</code> 加四个生成脚本（合计 914 行）与一个页面模板模块 <code>pagegen.py</code>（161 行）把一致性交给机器维护。首批 18 个工具页和生成器、入口是在提交 <code>153b538</code> 一次落地的，之后又陆续补到 20 个。</p>
+      <p>判断一个工具该不该拆出独立页，标准不是「代码多少」，而是三条：它是不是一个单一任务、用户会不会单独复访或发链接给朋友、有没有值得写的说明和常见问题。三条都满足就值得拆；高度耦合的多步流程、实验性小功能、没有搜索意图的彩蛋就不必拆。</p>
+      <p>给访客的提示：拆页后每个工具都有独立网址，例如 <a href="https://kuhai.de5.net/tools/json">/tools/json</a>；直接访问主域名 <a href="https://kuhai.de5.net/">https://kuhai.de5.net</a> 并收藏，比只存单篇文章更方便。</p>
     </section>
 
     <section class="sp-card sp-intro">
-      <h2>正文</h2>
-      <p>把多个工具放在一个页面里，用弹窗切换，是最省事的做法：一份代码、一个链接。但它有几个绕不开的问题。首先，用户没法单独收藏某个工具，只能收藏整个工具箱；其次，分享时只能给一个总入口，对方还得自己找；最后，搜索引擎看到的只是一个笼统的页面，每个工具的功能都没法被单独检索到。</p>
-      <p>拆成独立页之后，这些问题都解决了。每个工具有自己的网址、标题和说明，能单独收藏、直接分享，也能被搜索引擎分别收录。更重要的是，每页可以写清楚「这个工具能做什么、常见问题有哪些」，对第一次来的人友好得多——弹窗里塞不下这些说明。</p>
-      <p>代价也很明显：页面数量变多，样式和结构要保持一致，维护时要照顾多个文件。为了控制成本，我给所有新页共用一份样式表和一套生成脚本，页面数据集中管理，改一处就能统一更新。老页面完全不动，新页面只在少数入口加链接，把风险压到最低。</p>
-      <p>拆不拆没有绝对答案。如果工具只是给自己用、数量少，放一起完全没问题；一旦想让别人方便使用、想被搜索到，独立页的优势就很明显。这个取舍的核心不是技术，而是你希望别人怎么找到并使用它。</p>
+      <h2>弹窗式工具箱的三个硬伤</h2>
+      <p><strong>第一，链接无法指向具体工具。</strong>单页方案下，所有工具共用一个地址 <code>/tools</code>。用户想保存「JSON 格式化」到书签，只能收藏整个工具箱；想把「Base64 编码」发给同事，对方打开后还得自己去找、再点开弹窗。工具之间的切换全靠页面内点击，没有任何可以直接引用的 URL。</p>
+      <p><strong>第二，搜索引擎只能索引一个入口。</strong>弹窗里的表单是 JavaScript 动态生成的，页面源码里没有 20 个工具各自的内容，搜索结果里最多出现一个 <code>/tools</code>。<code>title</code>、<code>description</code> 只能概括整个工具箱，无法针对「JSON 格式化」「TOTP 验证码生成」这类具体查询给出对应标题和说明，自然也很难获得长尾流量。</p>
+      <p><strong>第三，维护与体验双重压力。</strong>单页脚本 <code>tools.js</code> 已经涨到 929 行，每加一个工具都要往同一张注册表和同一个弹窗壳里塞逻辑；页面上的卡片越来越多，移动端要滑很久才能找到工具。对只想用某一个工具的人来说，加载整页的全部内容并不划算。这些问题在工具数量只有几个时不明显，到了 20 个就变成了真实负担。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>拆页之后多出了什么</h2>
+      <p>拆成独立页后，每个工具在 <code>frontend/tools/</code> 下有自己的 HTML 文件，线上地址是 <code>/tools/&lt;name&gt;</code>，例如 <code>/tools/json</code>、<code>/tools/regex</code>、<code>/tools/timestamp</code>。每个页面都满足同一个模板：唯一的 <code>title</code>、<code>description</code>、<code>canonical</code> 与 <code>h1</code>；一段说明这个工具做什么的正文，至少 300 字，不依赖 JavaScript 也能读到；4 到 6 条 <code>&lt;details&gt;</code> 形式的常见问题；一个 <code>SoftwareApplication</code> 的 JSON-LD 结构化数据，价格为 0 CNY。</p>
+      <p>这样做的直接结果是「可收藏、可分享、可检索」。用户可以直接把 <a href="/tools/url-encode"><code>/tools/url-encode</code></a> 发给别人，对方点开就是 URL 编解码的输入框；浏览器的收藏夹、历史记录、微信聊天窗口都能显示对应的页面标题。对搜索引擎而言，20 个工具页是 20 个可独立收录的网址，<code>sitemap.xml</code> 里工具页占据了 20 条；每个页面的标题、描述、结构化数据与正文内容互相印证，比一个塞满弹窗脚本的单页更容易被理解。站点没有引入任何框架或构建链，拆页只是多了一些静态 HTML 文件。</p>
+      <p>入口的承接也很直接：<code>/tools</code> 首页保留卡片列表，20 个工具各有一张卡；首页与导航页都有入口；每篇文章末尾的「相关页面」会链到具体工具；<code>/tools/json</code> 的底部还有一行文本链接指向 URL 编解码、Base64、时间戳等同类工具，方便从一个工具走到相邻工具。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>怎么控制拆页后的维护成本</h2>
+      <p>页面从 1 个变 20 个，最容易出的问题是「各写各的样式、各写各的结构，改一处要改 20 个文件」。站点用的是三件工具：<strong>共用样式表</strong>、<strong>生成脚本</strong>、<strong>集中数据与校验</strong>。</p>
+      <p>共用样式表是 <code>frontend/static-pages.css</code>，202 行，所有新页（工具页、文章页、速查页、模板页）都引用这一份，颜色、圆角、间距等变量统一使用 <code>--sp-*</code> 前缀。它不往旧板块的 CSS 里加规则，也不从旧页面继承样式，彼此隔离。改一次按钮样式，全站新页同时生效。</p>
+      <p>生成脚本放在 <code>scripts/</code>：<code>gen_tools.py</code>（319 行）、<code>gen_tools2.py</code>（205 行）、<code>gen_tools3.py</code>（188 行）、<code>gen_tools4.py</code>（202 行）合计 914 行，逐批声明每个工具页的路径、标题、描述、标签、正文 HTML 和内联脚本；公共的页面骨架来自 <code>pagegen.py</code>（161 行）。新增一个工具时，主要是加一段声明并重新生成，不需要复制粘贴整份 HTML。一致性检查和入口维护由 <code>scripts/check-pages.sh</code>（34 行）与 <code>scripts/check_newpages.py</code>（99 行）承担，只做只读巡检，不改文件、不调接口。</p>
+      <p>集中数据的好处是「一处修改、处处一致」：页面头部、面包屑、相关链接、JSON-LD 骨架都从模板出，避免出现单个页面格式跑偏。但它也带来一个小门槛：生成脚本本身需要维护，加工具的人得按约定填参数。对只有 20 个工具的规模来说，这个门槛远小于手工改 20 个 HTML 的成本。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>拆页判断标准：什么该拆，什么不该拆</h2>
+      <p>不是所有工具都值得独立成页。本站实际使用的判断标准有四条。<strong>一是单一任务：</strong>用户打开这个页面只做一件事，比如「格式化 JSON」「生成 TOTP」，而不是一连串需要上下文状态的操作。<strong>二是独立搜索意图：</strong>有人会直接搜这个工具的功能名，比如「URL 编码在线」「时间戳转换」；能对应到一个独立标题和描述。<strong>三是可复访或可分享：</strong>用户可能把它放进收藏夹，或者把链接发给同事。<strong>四是能写出说明：</strong>至少 300 字不注水的使用说明，外加 4–6 条真实的常见问题，否则页面内容太薄，拆出来对用户也没有额外价值。</p>
+      <p>不该拆的情况同样明确：只是大型流程里的一个步骤（拆出来反而打断上下文）、高度依赖共享状态的多步编辑器、实验性的小功能、没有独立说明可写的工具。这类内容留在原页面或聚合页里更合适。拆页不是目的，URL 可引用、内容可理解才是。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>踩坑一：Pages 会 308 去掉 .html，验证和链接都要注意</h2>
+      <p><strong>现象：</strong>用 <code>curl</code> 验证新工具页时，直接请求 <code>/tools/json.html</code> 拿到的是 308 重定向到 <code>/tools/json</code>；如果脚本没加 <code>-L</code>，看到的状态码不是 200，容易误判为页面失败。<strong>原因：</strong>Cloudflare Pages 对带 <code>.html</code> 的路径会自动做无扩展名的规范跳转。<strong>怎么定位：</strong><code>curl -I https://kuhai.de5.net/tools/json.html</code> 会返回 308，<code>Location</code> 指向 <code>/tools/json</code>；加 <code>-L</code> 后是 200。<strong>怎么解决：</strong>站内链接、<code>canonical</code>、<code>sitemap</code> 一律写无扩展名的规范地址；验收脚本的 curl 统一加 <code>-L</code>。同一次检查也确认了 <code>/articles</code> 需要写带斜杠的 <code>/articles/</code>，而文章子页如 <code>/articles/why-split-tools</code> 不需要末尾斜杠。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>踩坑二：禁词校验把普通单词里的 ai 当成违规</h2>
+      <p><strong>现象：</strong>静态页规则里的禁词校验脚本报错，提示某页出现禁止词，但人工看页面并没有问题。<strong>原因：</strong>校验用的是子串匹配，<code>canonical</code> 里的域名或某些英文片段里出现了连续的 <code>ai</code>，被误报。<strong>怎么定位：</strong>把报错行号打出来逐条看，确认命中的是 <code>canonical</code> 地址或英文单词的一部分而不是独立词。<strong>怎么解决：</strong>规则文档写明用词边界复查（把 <code>ai</code> 当独立词匹配，而不是任意子串），并在验收清单里注明这类是误报。校验是防漏，不是替代人工判断；脚本报错时先定位再决定是否放行。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>踩坑三：文档里的工具数量已经过期</h2>
+      <p><strong>现象：</strong>项目早期文档里写着工具箱 12 个工具、<code>tools.js</code> 705 行；但实际核对时 <code>frontend/tools/</code> 下已经有 20 个 HTML 文件，<code>tools.js</code> 也涨到了 929 行。<strong>原因：</strong>功能迭代时改代码顺手，没人同步更新说明文档，数字随时间漂移。<strong>怎么定位：</strong>用 <code>ls frontend/tools | wc -l</code> 和 <code>wc -l frontend/tools.js</code> 现场核对，而不是相信旧文字。<strong>怎么解决：</strong>凡是要写进文章或外部说明的数字，一律现场命令量一遍；文档里会变的事实改为写清口径和取数命令，或注明「以现场为准」。这篇文章里的 20、929、202、914、161、60 都是当天实测的值。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>适用边界：什么时候不值得拆</h2>
+      <p>拆独立页适合数量在二十到几十个、每个都有独立搜索意图与说明可写、且愿意维护生成脚本的工具集合。当工具数量上百，或工具之间需要频繁共享状态、组成工作流时，独立页加静态导航会变成另一种导航负担，这时应该考虑分类页或更强的聚合方式。当团队里没人愿意维护生成脚本时，手工维护几十个独立页会很快出现不一致，不如留在单页注册表里。还要注意：拆分只解决「被发现、被引用、被收藏」的问题，不解决工具本身好不好用的问题——如果工具的功能、输入体验和正确性不过关，独立页也留不住人。</p>
+      <p>本站目前停在 20 个工具页的规模，正好是「人工检查得过来、生成脚本压得住一致性」的范围。再多就重新评估：先看搜索与访问数据，再决定是继续加独立页，还是把相关性强的几个工具合并成一个工作台页。</p>
+    </section>
+
+    <section class="sp-card">
+      <h2>拆页之后，把常用工具存成书签</h2>
+      <p>拆页带来的最直观变化，其实是收藏夹终于有用了。以前只能存一个 /tools，标题是「苦海工具箱」，过两天自己都忘了当初为什么存它；现在每个工具都是一个独立页面，可以按使用频率把最常用的两三个单独存下来，书签名称自动就是页面标题：<a href="/tools/json">JSON 格式化</a>、<a href="/tools/url-encode">URL 编解码</a>、<a href="/tools/timestamp">时间戳转换</a>、<a href="/tools/base64">Base64 编解码</a>……一看就知道是干什么的。</p>
+      <p>分享的体验也一样。以前想告诉同事「你去工具箱里找那个编码的」，现在只要把 <code>https://kuhai.de5.net/tools/url-encode</code> 发过去，对方点开就是输入框，不用登录、不用下载、不用翻菜单。链接发到聊天窗口里也能看到正常标题，浏览器历史记录里也清清楚楚。</p>
+      <p>收藏步骤很简单：电脑浏览器在地址栏右侧点星标，或按 <code>Ctrl+D</code>（macOS 按 <code>⌘+D</code>）；手机浏览器打开菜单，选择「加入书签」或「添加到主屏幕」，站点带了 <code>manifest.webmanifest</code>，加到主屏幕后是干净的全屏入口。建议这样存：工具箱总入口 <a href="/tools">/tools</a> 和主域名 <a href="https://kuhai.de5.net/">https://kuhai.de5.net</a> 各存一条，再从 20 个工具里挑出最常用的两三个单独收藏。直接访问主域名比只收藏本文更省事，因为本站还有下面这些板块：</p>
+      <div class="sp-grid">
+        <a class="sp-link" href="https://kuhai.de5.net/"><b>苦海首页 · 简约版</b><span>热搜、天气、日历与工具入口</span></a>
+        <a class="sp-link" href="/tools"><b>苦海工具箱</b><span>20 个独立工具页的总入口</span></a>
+        <a class="sp-link" href="/cheatsheets/linux"><b>Linux 常用命令速查表</b><span>文件、权限、进程、网络、磁盘一页看完</span></a>
+        <a class="sp-link" href="/templates"><b>模板广场</b><span>学习计划、读书笔记、工作清单，复制即可用</span></a>
+        <a class="sp-link" href="/games"><b>小游戏合集</b><span>数字合成、贪吃蛇、打砖块、扫雷</span></a>
+        <a class="sp-link" href="/articles/"><b>全部文章</b><span>建站笔记、部署踩坑与工具说明</span></a>
+      </div>
+      <p>还有一个细节：每个工具页底部都有一行文字链接指向同类工具，比如 JSON 页能跳到 URL 编解码、Base64、时间戳，想换一个用不着回到总入口重新找。对常客来说，收藏三五个具体页面就够应付九成的临时任务；对偶尔来一次的人，记住 <a href="https://kuhai.de5.net/tools">https://kuhai.de5.net/tools</a> 这一个总入口就够了。</p>
     </section>
 
     <section class="sp-card sp-faq">
       <h2>常见问题</h2>
-      <details><summary>拆页会不会很难维护？</summary><p>单个页面变多，但用共用样式表和生成脚本可以统一管理，实际维护成本可控。</p></details>
-      <details><summary>老工具怎么办？</summary><p>老工具保持原样继续可用，新页作为补充入口，不替换、不重写，避免把能用的东西改坏。</p></details>
-      <details><summary>每个页面都写说明有必要吗？</summary><p>有必要。说明让陌生人知道这个工具解决什么问题，也让搜索引擎理解页面内容，是独立页价值的一部分。</p></details>
+      <details><summary>为什么要把工具箱拆成独立页面？</summary><p>单页弹窗方案有三个硬伤：单个工具没有独立网址、无法收藏和分享；搜索引擎只能看到一个 /tools 入口，20 个工具共用一个标题；页面脚本涨到 929 行且移动端查找不便。拆成独立页后，每个工具有自己的 URL、标题、描述、FAQ 和结构化数据，可以被单独收藏、分享和收录。</p></details>
+      <details><summary>拆成 20 个页面后维护会不会很难？</summary><p>页面变多但一致性交给工具维护：所有新页共用一份 202 行的 static-pages.css，变量前缀统一 --sp-*；页面由四个 gen_tools*.py 脚本（合计 914 行）配合 161 行的 pagegen.py 模板生成。改一次样式全站生效，新增工具主要是在声明里补一段再重新生成。</p></details>
+      <details><summary>拆页后每页要做到哪些硬要求？</summary><p>每个工具页有且只有一个 title、description、canonical 和 h1；关闭 JavaScript 也能看到至少 300 字说明与 4–6 条常见问题；不调用任何 /api 接口；带 SoftwareApplication 结构化数据；引用独立样式表；站内链接使用无扩展名规范地址；不碰后端与数据库。</p></details>
+      <details><summary>为什么访问 /tools/json.html 会跳转？</summary><p>Cloudflare Pages 会把带 .html 的路径 308 重定向到无扩展名的规范地址 /tools/json。站内链接、canonical 和 sitemap 都应直接写规范地址；用 curl 验证时要加 -L，否则 308 会被误判为失败。</p></details>
+      <details><summary>工具页里有哪些元素是自动生成的？</summary><p>页面骨架由 pagegen.py 负责，包括 head 中的标题、description、canonical、样式表与 JSON-LD 框架，以及面包屑、页头、相关链接和页脚；每个工具的正文 HTML、内联脚本、说明与 FAQ 由对应的 gen_tools*.py 声明。生成后仍是普通静态 HTML 文件，查看源码即可看到全部内容。</p></details>
+      <details><summary>怎么判断一个工具值不值得单独成页？</summary><p>看四条：单一任务、有独立搜索意图、会被复访或分享、能写出至少 300 字说明和 4–6 条真实 FAQ。四条都满足就值得拆；高度耦合的多步流程、实验性小功能、没有搜索价值的内容建议留在聚合页里。</p></details>
+      <details><summary>拆页有什么代价？</summary><p>代价是文件数量变多、入口要维护、生成脚本需要有人维护，而且每页的说明与 FAQ 要持续更新，否则页面会变薄或过期。对超过一百个工具或工具间强耦合的场景，独立页加静态导航可能反而增加查找负担。</p></details>
+      <details><summary>拆页后工具页怎么收藏、怎么分享给别人？</summary><p>每个工具页都是独立地址，例如 https://kuhai.de5.net/tools/json 或 /tools/url-encode，直接复制浏览器地址栏发给对方即可。电脑上按 Ctrl+D（macOS 按 ⌘+D）加入书签，手机上从菜单选「加入书签」或「添加到主屏幕」。也可以只收藏工具箱总入口 https://kuhai.de5.net/tools 和主域名 https://kuhai.de5.net/。</p></details>
     </section>
 
     <section class="sp-card">
       <h2>相关页面</h2>
       <div class="sp-grid">
-        <a class="sp-link" href="/articles/building-a-static-tool-site"><b>建站记录</b><span>纯静态站点是怎么搭的</span></a>
-        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
-        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流讨论</span></a>
+        <a class="sp-link" href="/articles/cloudflare-pages-workers-notes"><b>Cloudflare Pages 与 Workers 怎么分工</b><span>部署顺序、6 条验证命令与六个真实踩坑</span></a>
+        <a class="sp-link" href="/articles/static-tools-advantages"><b>纯静态小工具有哪些优势</b><span>隐私、稳定、成本与验证方法</span></a>
+        <a class="sp-link" href="/articles/building-a-static-tool-site"><b>为什么把工具箱做成纯静态站点</b><span>建站选型、组织纪律与规模边界</span></a>
+        <a class="sp-link" href="/tools"><b>苦海工具箱</b><span>20 个独立工具页的总入口</span></a>
+        <a class="sp-link" href="/cheatsheets/linux"><b>Linux 常用命令速查表</b><span>同样按独立页模板生成的速查页</span></a>
+        <a class="sp-link" href="/templates"><b>模板广场</b><span>社区提交的可复用模板，复制即可用</span></a>
+        <a class="sp-link" href="/games"><b>小游戏合集</b><span>数字合成、贪吃蛇、打砖块、扫雷</span></a>
+        <a class="sp-link" href="/articles/"><b>全部文章</b><span>建站、部署与工具相关的全部深度文章</span></a>
       </div>
     </section>
   </main>
@@ -111,27 +218,7 @@
     <a href="/">首页</a>
   </footer>
 </div>
-<script>
-(function () {
-  'use strict';
-
-  var $ = function (id) { return document.getElementById(id); };
-  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
-  function cp(text) {
-    var done = function () { say('已复制到剪贴板'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
-    else fb();
-    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
-  }
-  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
-  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
-  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
-  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
-
-
-})();
-</script>
-  <script type="module" src="/static-pages.js"></script>
+<script type="module" src="/static-pages.js"></script>
 <script src="/fp.js?v=20261220a"></script>
 </body>
 </html>

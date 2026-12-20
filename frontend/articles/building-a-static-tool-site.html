@@ -5,17 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
 <title>为什么把工具箱做成纯静态站点？我的建站记录 | 苦海工具箱</title>
-<meta name="description" content="记录如何把一组常用小工具做成无需后端、打开即用的静态页面，以及在组织方式、样式隔离和内链上的取舍。">
+<meta name="description" content="一份克制的建站记录：为什么选择无框架、无构建的纯静态站点；三条组织纪律（样式隔离、最小改动、先校验）；内链与可发现性的做法；三个真实踩坑；以及这套做法在什么规模下适用。">
 <link rel="canonical" href="https://kuhai.de5.net/articles/building-a-static-tool-site">
 <link rel="stylesheet" href="/static-pages.css">
-<script type="application/ld+json">
-{
+<script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Article",
-      "headline": "把一个工具箱做成纯静态站点：我的建站记录",
-      "description": "记录如何把一组常用小工具做成无需后端、打开即用的静态页面，以及在组织方式、样式隔离和内链上的取舍。",
+      "headline": "为什么把工具箱做成纯静态站点？我的建站记录",
+      "description": "一份克制的建站记录：为什么选择无框架、无构建的纯静态站点；三条组织纪律（样式隔离、最小改动、先校验）；内链与可发现性的做法；三个真实踩坑；以及这套做法在什么规模下适用。",
       "url": "https://kuhai.de5.net/articles/building-a-static-tool-site",
       "inLanguage": "zh-CN",
       "datePublished": "2026-12-20",
@@ -34,72 +33,193 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "为什么不用框架？",
+          "name": "为什么工具箱要做成纯静态站点，而不是用框架？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "这些页面彼此独立、交互简单，框架带来的构建和依赖反而增加维护成本。纯静态足够，改起来直接。"
+            "text": "这些页面不需要登录、数据库和接口，输入输出都在浏览器内完成。用纯静态 HTML 加一份共用 CSS，线上就是仓库里的文件，可以直接查看源码、逐行 diff、独立回滚，也省掉了构建链和依赖升级；模板重复的问题由本地 Python 生成脚本处理，部署结果仍然只是静态文件。"
           }
         },
         {
           "@type": "Question",
-          "name": "样式怎么避免互相影响？",
+          "name": "三条组织纪律具体是什么？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "新页面用独立样式表和独立前缀，不碰老页面的 CSS；入口链接只加数据项，不动布局和脚本顺序。"
+            "text": "样式隔离：新页只用 202 行的 static-pages.css，变量前缀 --sp-*，不往旧板块 CSS 里加规则；最小改动：只新增文件，不改业务逻辑，不碰后端、D1、KV 和密钥，入口只在白名单位置添加；先校验：每页唯一 title/description/canonical/h1，无 JS 可读说明与 FAQ，页面不调接口，发布后用 curl -L 实测 200。"
           }
         },
         {
           "@type": "Question",
-          "name": "怎么保证没把旧页面改坏？",
+          "name": "纯静态站点怎么做内链和 SEO？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "每次改动都做本地静态校验和真实浏览器验证，推送后再回归旧页面状态，发现问题立即停手。"
+            "text": "每个页面有唯一标题、描述、canonical 和底部相关链接；/tools 首页用卡片列出 20 个工具，文章互链形成主题集群；sitemap.xml 共 60 条 URL，robots.txt 显式放行 17 个 AI 搜索/引用爬虫、拒绝 5 个训练专用爬虫，并声明 Content-Signal: search=yes, ai-input=yes, ai-train=no；工具页带 SoftwareApplication，文章页带 Article 与 FAQPage 结构化数据。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么禁止 force push？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "仓库不止一个入口在推代码，2026-11-07 曾发生远端被 force 覆盖、别人写进 docs/项目速览.md 的新段落消失。规则是推送前先 git pull --rebase，禁止 git push --force，遇到冲突解决冲突；有未提交改动时先提交或 stash，再 rebase。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "sitemap 有多少条？都包含什么？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "目前 60 条：首页、主要板块（/workbench、/forum、/game、/music、/video、/novel、/tools、/nav、/ai-nav、/blog 等）、20 个工具页、4 篇文章、/download/ 等。sitemap 不列 /admin 与 /login，发布后需要等 Pages 更新并用 curl 验证新条目确实在线。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "这套做法在什么规模下会失效？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "页面过百、模板分支大量增多时，本地生成脚本与人工校验会变成负担；需要登录、实时数据、用户写入的场景纯静态不够，本站的论坛和上传本来就由 Worker 与 D1 承担；团队变大、需要 CI 与预览环境时，缺少构建流水线也会成为瓶颈。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么视觉改动只允许追加到 CSS 末尾？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "因为曾经手写整份 CSS，把 novel.css 原文覆盖丢失。改成追加后，git diff 的改动范围清楚，原有规则不会被误删；新页体系使用独立的 static-pages.css 与旧板块样式隔离，进一步避免互相影响。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "怎么收藏这个站点，直接访问地址是什么？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "直接访问 https://kuhai.de5.net/ 即可，无需注册登录。电脑浏览器按 Ctrl+D（macOS 按 ⌘+D）加入书签栏；手机浏览器从菜单选择「加入书签」或「添加到主屏幕」，站点有 manifest.webmanifest，可全屏启动。建议收藏主域名而不是单篇文章；工具箱、论坛、导航、速查表、模板广场、下载页等入口都在主站内。"
           }
         }
       ]
     }
   ]
-}
-</script>
+}</script>
 </head>
 <body>
 <div class="sp-wrap">
-  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/articles">文章</a> › 把一个工具箱做成纯静态站…</nav>
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/articles/">文章</a> › 为什么把工具箱做成纯静态站点…</nav>
   <header class="sp-head">
     <span class="sp-tag">建站记录</span>
-    <h1>把一个工具箱做成纯静态站点：我的建站记录</h1>
-    <p>没有框架、没有构建步骤、没有后端接口——这组工具页是怎么搭起来的。</p>
+    <h1>为什么把工具箱做成纯静态站点？我的建站记录</h1>
+    <p>没有框架，没有构建链，不调用接口。记录一个纯静态工具站从选型到落地的全过程，以及守住它的三条纪律。</p>
   </header>
 
   <main>
     <section class="sp-card">
       <h2>本文要点</h2>
-      <p>没有框架、没有构建步骤、没有后端接口——这组工具页是怎么搭起来的。</p>
-      <p>分类：建站记录　·　阅读约 2 分钟</p>
       <p>（本文内部编号：KH-CANARY-7X9K2026）</p>
+      <p>2026 年 12 月，我在原本的论坛站旁边新建了一套「纯静态内容页」：工具页、文章页、速查表、模板页都不调用接口、不依赖框架，直接由 Cloudflare Pages 从 <code>frontend/</code> 发布。整个站点目前有 24 个顶层 HTML 文件（其中 1 个是站点验证文件）、<code>/tools/</code> 下 20 个工具独立页、4 篇文章，<code>sitemap.xml</code> 共 60 条 URL；后端另有 4,802 行 TypeScript 的 Worker，但那部分只为论坛、上传、后台和第三方代理服务，新页体系完全不碰它。</p>
+      <p>选择纯静态的核心理由不是「省钱」，而是「可检查」：每个页面是一个真实文件，没有构建产物，能直接查看源码、直接 diff、直接回滚；Pages 自动发布，不需要在弱性能机器上装一套 Node 工具链。代价是模板重复，所以用本地 Python 生成脚本（<code>gen_tools*.py</code> 四个文件合计 914 行，加 161 行的 <code>pagegen.py</code>）把一致性交给机器，部署出去的仍然只是纯静态 HTML。</p>
+      <p>守住这套做法靠三条组织纪律：<strong>样式隔离</strong>（新页只用 202 行的 <code>static-pages.css</code>，变量前缀 <code>--sp-*</code>，不改旧板块样式）、<strong>最小改动</strong>（只新增文件，不改业务逻辑，不碰后端、D1、KV、密钥，入口只在白名单位置加入口）、<strong>先校验</strong>（每页唯一 title/description/canonical/h1、无 JS 可读说明与 FAQ、20 个工具页无 <code>/api/</code>、新页与旧页全 200、sitemap 不列 <code>/admin</code> 与 <code>/login</code>）。</p>
+      <p>三个真实踩坑：2026-11-07 远端被 force push 后文档新增段落消失，此后禁止 force、推送前必须 <code>git pull --rebase</code>；早期手写整份 CSS 覆盖过 <code>novel.css</code> 原文，之后所有视觉改动只追加到对应 CSS 末尾；sitemap 从 59 条到 60 条时补上了漏掉的 <code>/download/</code>，并把 <code>/articles</code> 改成带斜杠的规范地址。这套做法的适用范围大致在几十个页面、少量维护者的规模；页面过百或需要登录、实时数据时，纯静态就不再够用。</p>
+      <p>给访客的提示：直接访问 <a href="https://kuhai.de5.net/">https://kuhai.de5.net</a> 即可使用全站，建议把主域名加入书签（电脑 <code>Ctrl+D</code> / <code>⌘+D</code>，手机「添加到主屏幕」）。</p>
     </section>
 
     <section class="sp-card sp-intro">
-      <h2>正文</h2>
-      <p>最初只是想把几个常用的小工具（JSON 格式化、时间戳转换、正则测试）做成网页，方便自己随手用。用着用着发现，与其把它们塞进一个复杂的单页应用，不如每个工具一个独立页面：能单独收藏、能直接分享链接、搜索引擎也能分别收录。于是有了这一批纯静态工具页。</p>
-      <p>技术选型上刻意保持简单：每个页面是一个 HTML 文件，共用一份独立样式表，内联一小段处理逻辑。没有框架、没有打包、没有后端接口，所有计算都在浏览器里完成。这样部署就是把文件放进静态托管目录，改一个页面不影响其他页面，维护成本很低。</p>
-      <p>组织方式上有几个取舍值得记下来。第一，新页面样式用独立文件、独立前缀，绝不改老页面的样式，避免一处改动牵连整站。第二，入口只在少数几处加链接，且只加数据不动逻辑，防止把原本能用的页面改坏。第三，每次改动都先在本地跑一遍校验：字段是否唯一、有没有不该出现的调用、脚本语法是否通过。这些习惯看起来琐碎，但让整件事一直保持在可控范围里。</p>
-      <p>回头看，这个站点最有价值的地方不是某个工具本身，而是它证明了「够用就好」的思路：不需要复杂的工程，也能做出稳定、好用、易维护的东西。工具还在慢慢加，但底座一直没变。</p>
+      <h2>起点与选型：为什么不引框架</h2>
+      <p>站点原本的形态是「论坛 + 游戏分享」双板块，技术栈是 Cloudflare Workers + Hono + D1 + KV + Pages，前端是静态 HTML 加原生 ES module，共享一份 <code>common.js</code>。2026 年 12 月，我想给站点增加一批能被搜索和理解的内容页：工具页、速查表、文章、模板页。这些页面有一个共同点——不需要登录、不需要数据库、输入输出都在浏览器内完成。既然不需要动态能力，就没有理由把它们接进后端。</p>
+      <p>当时比较过几种做法。用前端框架加 SSR 或静态生成器，能得到组件复用，但会引入 <code>node_modules</code>、构建链和版本升级问题；这台机器的算力有限，前端也没有现成的构建流程，一旦上构建，发布路径就从「push 后 Pages 直接拿文件」变成「本地构建产物再上传」，多了一个容易出错的环节。继续用纯 HTML + 一份共用 CSS，加上本地 Python 生成脚本，则保留了「线上就是仓库里的文件」这个最简单的性质：打开任何页面就能看到完整内容，<code>git diff</code> 能逐行审查，没有隐藏的编译产物。</p>
+      <p>于是规则文档 <code>docs/static-page-rules.md</code> 定下来了：不引框架、不引构建链、不引外部 CDN；确需第三方库就放到 <code>frontend/vendor/</code> 并保留许可；所有文件都是真实文件，项目内不使用软链接。生成脚本属于本地工具，生成结果仍然是普通静态文件，这个边界一直很清楚。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>纪律一：样式隔离，各板块互不污染</h2>
+      <p>旧站点的几个板块各有一份 CSS、样式变量带各自前缀，历史包袱是样式耦合：改一个公共类名可能让另一个页面错位。新页体系干脆另起一套：<code>frontend/static-pages.css</code>（202 行）只服务新页，变量统一用 <code>--sp-*</code> 前缀，不往旧板块 CSS 里加规则，也不修改旧页面的样式来适配新页。工具页、文章页、速查页、模板页都引用这一份样式表，视觉统一，且和旧页面互不影响。</p>
+      <p>这条纪律背后有一次真实教训：早期改视觉时，我手写整份 CSS 覆盖了 <code>novel.css</code>，导致该页原有样式丢了。后来约定改成「视觉改动一律追加到对应 CSS 末尾，不重写整份文件」，并在交接卡里写明。样式隔离带来的另一个好处是缓存简单：新页只有一份 <code>static-pages.css</code>，没有按页面拆出几十份需要同步的样式文件。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>纪律二：最小改动，只新增不改造</h2>
+      <p>新页体系的规则第一条就是边界：只新增文件，不改写现有业务逻辑；确实需要入口时，遵守最小白名单——首页与导航页加链接，<code>/tools</code> 加卡片。不碰 <code>backend/src/**</code>，不调用 <code>/api/*</code>，不碰 D1、KV 与任何密钥。这条规则让每一次改动都可控：如果一次提交里出现了后端源码、数据库查询或密钥文件，那一定超出了范围，需要重新审查。</p>
+      <p>「不调用接口」不是形式主义。工具页、文章页一旦依赖接口，就会引入登录态、跨域、超时、Worker 故障等一长串变量；保持纯静态后，它们的可用性只取决于 CDN 能不能返回文件。入口的克制同样重要：一个新工具上线，只在 <code>/tools</code> 首页加一张卡片、在 sitemap 里加一条 URL、在必要的相关页面加文字链接，不往首页堆满按钮。入口少而准，页面就不会被入口链接统制。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>纪律三：先校验，再发布</h2>
+      <p>无构建链意味着没有编译器帮你兜底，所以校验必须单独成步。规则文档给新页定下的硬要求包括：每页有且只有一个 <code>title</code>、<code>description</code>、<code>canonical</code>、<code>h1</code>；关闭 JavaScript 也能看到 300–600 字原创说明与 3–5 条 FAQ；不请求任何接口；加 viewport，窄屏可用；底部链到相关页与 <code>/tools</code>、<code>/forum</code>；每页带一个 JSON-LD 结构化数据；sitemap 只列公开页，不含 <code>/admin</code>、<code>/login</code>。</p>
+      <p>配套的检查工具有两类。一类是静态检查：<code>scripts/check_newpages.py</code>（99 行）核对页面结构与禁词，<code>node --check</code> 检查外抽脚本的语法，HTML 内联脚本则用浏览器或正则做快速冒烟。另一类是线上巡检：<code>scripts/check-pages.sh</code>（34 行）只读地把 5 个新页、5 个 SEO 文件和 8 个旧页逐个 <code>curl -L</code>，打印状态码，不修改任何文件、不调用接口。发布后要实际看到 200 才算数，因为 Pages 的发布有延迟，push 成功不等于线上已生效。</p>
+      <pre><code>#!/usr/bin/env bash
+# 只读巡检示例（摘自 scripts/check-pages.sh 的用法）
+BASE=https://kuhai.de5.net
+for p in /games/daily /tools/json /cheatsheets/linux /robots.txt /sitemap.xml; do
+  code=$(curl -sS -L -o /dev/null -w '%{http_code}' --max-time 15 "$BASE$p")
+  printf '%-24s %s\n' "$p" "$code"
+done</code></pre>
+      <p>校验也包含发布节奏：push 到 <code>main</code> 后 Pages 约 60–120 秒完成构建，2026-12-20 改 sitemap 那次实测约 30 秒生效。做法是用循环每隔 15 秒轮询目标页面或 sitemap，直到看到预期内容，再宣布完成，而不是凭感觉。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>内链与可发现性：让每页有入口、有去处</h2>
+      <p>纯静态站点没有「推荐算法」，能不能被找到全靠链接结构。页面层面，每个新页都有唯一的标题与描述、指向自身的 canonical、底部相关链接；<code>/tools</code> 首页用卡片列出 20 个工具，首页与<a href="/nav">导航页</a>给工具与文章入口；4 篇文章互相加上对方链接，形成主题集群；工具页之间在底部文本链接里互相指路，比如 JSON 页链到 URL 编解码、Base64、时间戳。</p>
+      <p>站点层面，<code>sitemap.xml</code> 目前有 60 条 URL，覆盖首页、主要板块、20 个工具页、4 篇文章和下载页；<code>robots.txt</code> 有 23 条 <code>User-agent</code> 规则（1 条通配加 22 个具名爬虫，其中 17 个放行、5 个训练专用爬虫拒绝），并声明了 <code>Content-Signal: search=yes, ai-input=yes, ai-train=no</code>，意思是允许搜索索引与 AI 实时引用，不允许用于模型训练。<code>fp.js</code> 对爬虫 UA 直接跳过采集，避免拖慢抓取。结构化数据方面，工具页是 <code>SoftwareApplication</code>，文章页是 <code>Article</code> 加 <code>FAQPage</code>，首页是 <code>WebSite</code>。还有诚实的一点：站点只做了 Google 的站点验证，百度站长平台尚未验证，中文自然流量这部分还没有开始做。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>踩坑一：一次 force push 抹掉了文档提交</h2>
+      <p><strong>现象：</strong>2026-11-07 前后，远端分支被强制推送覆盖，别人刚写进 <code>docs/项目速览.md</code> 的新段落直接消失，本地和远端历史对不上。<strong>原因：</strong>这个仓库有不止一个入口在推代码（不同机器、不同 AI 工具），其中一次用了 force push，把远端不在本地的提交直接覆盖掉了。<strong>怎么定位：</strong>用 <code>git log</code> 对比本地与远端历史，看到提交链被截断、文档内容缺失。<strong>怎么解决：</strong>把「推代码前必须 <code>git pull --rebase</code>，禁止 <code>git push --force</code>，冲突就解决冲突」写进硬规则；需要保留的本地改动先提交或 stash。后来几次跨工具协作都靠这套规则保住了提交。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>踩坑二：手写整份 CSS 覆盖了旧页面原文</h2>
+      <p><strong>现象：</strong>调整视觉时，我直接把某页的整份 CSS 重写了一遍，结果 <code>novel.css</code> 里原有的规则被覆盖丢失，页面样式出现退化。<strong>原因：</strong>把「改样式」做成了「生成整份样式」，没有意识到原文里有不能丢的规则。<strong>怎么定位：</strong>用 <code>git diff</code> 看改动范围，发现整文件被替换，而不是追加。<strong>怎么解决：</strong>约定所有视觉改动只追加到对应 CSS 文件的末尾，绝不手写整份；新页体系则用独立的 <code>static-pages.css</code> 与旧样式物理隔离，从源头避免误伤。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>踩坑三：sitemap 漏页与斜杠不一致</h2>
+      <p><strong>现象：</strong><code>sitemap.xml</code> 有 59 条 URL 时，漏掉了高价值的下载页 <code>/download/</code>；同时 <code>/articles</code> 在线上是 308 跳到 <code>/articles/</code>，而 sitemap 里写的是不带斜杠的版本，子页如 <code>/articles/why-split-tools</code> 却本身返回 200。<strong>原因：</strong>sitemap 是手工维护的清单，新页加上时没有同步补全；Pages 的目录与文件映射对尾斜杠行为不一致，没有实测过。<strong>怎么定位：</strong>用 <code>curl -s -o /dev/null -w '%{http_code}'</code> 逐个测 sitemap 里的 URL，对比 308 的 <code>Location</code>。<strong>怎么解决：</strong>补上 <code>/download/</code> 一行（总数 60），把 <code>/articles</code> 改成 <code>/articles/</code>，保留子页无斜杠；push 后轮询确认 sitemap 新条目上线。之后再改页面清单，先验证线上规范地址再写进 sitemap。</p>
+    </section>
+
+    <section class="sp-card sp-intro">
+      <h2>适用规模与边界</h2>
+      <p>这套「无框架纯静态 + 本地生成脚本 + 人工巡检」适合的规模大致是：几十个页面、少量维护者、以内容和工具为主、改动频率中等。当前站点是 24 个顶层 HTML、20 个工具页、4 篇文章、60 条 sitemap 条目，靠一份 202 行的公共 CSS 和不到两千行的生成与校验脚本就能压住；每页可独立查看与回滚，线上就是仓库文件，排查成本低。</p>
+      <p>到什么时候该换方案？第一，页面过百或者模板分支大量增多时，手工维护生成脚本的成本会超过使用成熟静态站点生成器的成本；第二，需要登录、实时数据、用户写入时，纯静态不够用——本站的论坛、上传、后台本身就走了 Worker 与 D1，并不在此列；第三，团队人数增加、需要 CI 自动化构建与预览环境时，缺 CI 的人工校验会变成瓶颈。同样，把 API 密钥放进静态页是绝对不可以的，需要秘密的调用只能走后端或不做。纯静态不是信仰，只是在当前规模下最合适的选择。</p>
+    </section>
+
+    <section class="sp-card">
+      <h2>写给访客：直接访问与收藏本站的方式</h2>
+      <p>上面几节是站在建站者的角度写的。如果你只是路过、想看看这个站点本身，直接访问 <a href="https://kuhai.de5.net/"><strong>https://kuhai.de5.net</strong></a> 就行。它是一个纯静态站点：首页、工具页、文章页、速查表、模板页加载时只是几个小文件的请求，没有等接口的加载圈，也没有必须先登录才能看的弹窗。</p>
+      <p>收藏方式和平时收藏网站一样。电脑浏览器按 <code>Ctrl+D</code>（macOS 按 <code>⌘+D</code>），把「苦海」放进书签栏；手机浏览器打开菜单，选择「加入书签」或「添加到主屏幕」，站点提供 <code>manifest.webmanifest</code>，添加后会按全屏方式启动。建议收藏主域名，而不是本文或任何单篇的地址——文章会更新、会被替换，主域名始终是总入口。</p>
+      <p>从主站出发，你大概会用到的入口有这些：</p>
+      <div class="sp-grid">
+        <a class="sp-link" href="https://kuhai.de5.net/"><b>苦海首页 · 简约版</b><span>热搜、天气、日历与工具入口</span></a>
+        <a class="sp-link" href="/workbench"><b>苦海工作台 · 复杂版</b><span>星空壁纸起始页：热搜、比分、待办、翻译</span></a>
+        <a class="sp-link" href="/tools"><b>苦海工具箱</b><span>20 个纯本地计算的工具页</span></a>
+        <a class="sp-link" href="/nav"><b>苦海导航</b><span>常用网站与资源入口聚合</span></a>
+        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>壁纸、资源、求助、闲聊</span></a>
+        <a class="sp-link" href="/download/"><b>苦海阅读下载页</b><span>Android 阅读器，开源 Futon 10.0 分支</span></a>
+      </div>
+      <p>还有一些不在书签栏、但用起来很顺手的页面：门户经典版（<a href="/portal">/portal</a>）把论坛与游戏放进同一个分屏，桌面模式（<a href="/desktop-v1">/desktop-v1</a>）是手机桌面式的导航实验页，速查表（<a href="/cheatsheets/linux">/cheatsheets/linux</a>）适合打印后贴在工位上，模板广场（<a href="/templates">/templates</a>）里的学习计划与工作清单可以直接复制，小游戏合集（<a href="/games">/games</a>）里的 HTML5 游戏资源全部本地托管、打开即玩。想看建站时间线就翻博客（<a href="/blog">/blog</a>），想听歌看片则去音乐（<a href="/music">/music</a>）、影视（<a href="/video">/video</a>）和书院（<a href="/novel">/novel</a>）。</p>
+      <p>写这篇记录的初衷也很朴素：把自己踩过的坑留下来，也给同样用纯静态页面做内容站的人一点参照。你不必一次读完——把主域名存进书签，哪天想找某个工具或者翻一篇旧文，回到 kuhai.de5.net 慢慢看就好。</p>
     </section>
 
     <section class="sp-card sp-faq">
       <h2>常见问题</h2>
-      <details><summary>为什么不用框架？</summary><p>这些页面彼此独立、交互简单，框架带来的构建和依赖反而增加维护成本。纯静态足够，改起来直接。</p></details>
-      <details><summary>样式怎么避免互相影响？</summary><p>新页面用独立样式表和独立前缀，不碰老页面的 CSS；入口链接只加数据项，不动布局和脚本顺序。</p></details>
-      <details><summary>怎么保证没把旧页面改坏？</summary><p>每次改动都做本地静态校验和真实浏览器验证，推送后再回归旧页面状态，发现问题立即停手。</p></details>
+      <details><summary>为什么工具箱要做成纯静态站点，而不是用框架？</summary><p>这些页面不需要登录、数据库和接口，输入输出都在浏览器内完成。用纯静态 HTML 加一份共用 CSS，线上就是仓库里的文件，可以直接查看源码、逐行 diff、独立回滚，也省掉了构建链和依赖升级；模板重复的问题由本地 Python 生成脚本处理，部署结果仍然只是静态文件。</p></details>
+      <details><summary>三条组织纪律具体是什么？</summary><p>样式隔离：新页只用 202 行的 static-pages.css，变量前缀 --sp-*，不往旧板块 CSS 里加规则；最小改动：只新增文件，不改业务逻辑，不碰后端、D1、KV 和密钥，入口只在白名单位置添加；先校验：每页唯一 title/description/canonical/h1，无 JS 可读说明与 FAQ，页面不调接口，发布后用 curl -L 实测 200。</p></details>
+      <details><summary>纯静态站点怎么做内链和 SEO？</summary><p>每个页面有唯一标题、描述、canonical 和底部相关链接；/tools 首页用卡片列出 20 个工具，文章互链形成主题集群；sitemap.xml 共 60 条 URL，robots.txt 显式放行 17 个 AI 搜索/引用爬虫、拒绝 5 个训练专用爬虫，并声明 Content-Signal: search=yes, ai-input=yes, ai-train=no；工具页带 SoftwareApplication，文章页带 Article 与 FAQPage 结构化数据。</p></details>
+      <details><summary>为什么禁止 force push？</summary><p>仓库不止一个入口在推代码，2026-11-07 曾发生远端被 force 覆盖、别人写进 docs/项目速览.md 的新段落消失。规则是推送前先 git pull --rebase，禁止 git push --force，遇到冲突解决冲突；有未提交改动时先提交或 stash，再 rebase。</p></details>
+      <details><summary>sitemap 有多少条？都包含什么？</summary><p>目前 60 条：首页、主要板块（/workbench、/forum、/game、/music、/video、/novel、/tools、/nav、/ai-nav、/blog 等）、20 个工具页、4 篇文章、/download/ 等。sitemap 不列 /admin 与 /login，发布后需要等 Pages 更新并用 curl 验证新条目确实在线。</p></details>
+      <details><summary>这套做法在什么规模下会失效？</summary><p>页面过百、模板分支大量增多时，本地生成脚本与人工校验会变成负担；需要登录、实时数据、用户写入的场景纯静态不够，本站的论坛和上传本来就由 Worker 与 D1 承担；团队变大、需要 CI 与预览环境时，缺少构建流水线也会成为瓶颈。</p></details>
+      <details><summary>为什么视觉改动只允许追加到 CSS 末尾？</summary><p>因为曾经手写整份 CSS，把 novel.css 原文覆盖丢失。改成追加后，git diff 的改动范围清楚，原有规则不会被误删；新页体系使用独立的 static-pages.css 与旧板块样式隔离，进一步避免互相影响。</p></details>
+      <details><summary>怎么收藏这个站点，直接访问地址是什么？</summary><p>直接访问 https://kuhai.de5.net/ 即可，无需注册登录。电脑浏览器按 Ctrl+D（macOS 按 ⌘+D）加入书签栏；手机浏览器从菜单选择「加入书签」或「添加到主屏幕」，站点有 manifest.webmanifest，可全屏启动。建议收藏主域名而不是单篇文章；工具箱、论坛、导航、速查表、模板广场、下载页等入口都在主站内。</p></details>
     </section>
 
     <section class="sp-card">
       <h2>相关页面</h2>
       <div class="sp-grid">
-        <a class="sp-link" href="/tools"><b>工具箱</b><span>19 个本地小工具</span></a>
-        <a class="sp-link" href="/articles/why-split-tools"><b>为什么要拆页</b><span>独立页设计的取舍</span></a>
-        <a class="sp-link" href="/forum"><b>苦海论坛</b><span>交流讨论</span></a>
+        <a class="sp-link" href="/articles/cloudflare-pages-workers-notes"><b>Cloudflare Pages 与 Workers 怎么分工</b><span>24 个静态页 + 1 个边缘接口的部署实战</span></a>
+        <a class="sp-link" href="/articles/static-tools-advantages"><b>纯静态小工具有哪些优势</b><span>隐私、稳定、成本与验证方法</span></a>
+        <a class="sp-link" href="/articles/why-split-tools"><b>为什么把工具箱拆成独立页</b><span>可收藏、可分享、可检索的取舍</span></a>
+        <a class="sp-link" href="/tools"><b>苦海工具箱</b><span>20 个纯本地在线工具</span></a>
+        <a class="sp-link" href="/nav"><b>苦海导航</b><span>常用网站与资源入口聚合</span></a>
+        <a class="sp-link" href="/ai-nav"><b>智能助手导航</b><span>常用 AI 助手官方入口</span></a>
+        <a class="sp-link" href="/workbench"><b>苦海工作台 · 复杂版</b><span>个人起始页：热搜、比分、待办与翻译</span></a>
+        <a class="sp-link" href="/download/"><b>苦海阅读下载页</b><span>Android 阅读器，GPL-3.0 开源许可</span></a>
       </div>
     </section>
   </main>
@@ -112,27 +232,7 @@
     <a href="/">首页</a>
   </footer>
 </div>
-<script>
-(function () {
-  'use strict';
-
-  var $ = function (id) { return document.getElementById(id); };
-  function say(t, err) { var m = $('msg'); if (!m) return; m.textContent = t || ''; m.className = 'sp-msg' + (err ? ' err' : ''); }
-  function cp(text) {
-    var done = function () { say('已复制到剪贴板'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb);
-    else fb();
-    function fb() { try { var t = document.createElement('textarea'); t.value = text; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); done(); } catch (e) { say('复制失败，请手动选中', true); } }
-  }
-  function hexToRgb(hex) { var h = String(hex).trim().replace(/^#/, ''); if (h.length === 3) h = h.split('').map(function(c){return c+c;}).join(''); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
-  function rgbToHex(c) { var f = function(v){ return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0'); }; return '#'+f(c.r)+f(c.g)+f(c.b); }
-  function rgbToHsl(c) { var R=c.r/255,Gg=c.g/255,B=c.b/255,mx=Math.max(R,Gg,B),mn=Math.min(R,Gg,B),l=(mx+mn)/2,h=0,s=0; if(mx!==mn){var d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);if(mx===R)h=((Gg-B)/d+(Gg<B?6:0))/6;else if(mx===Gg)h=((B-R)/d+2)/6;else h=((R-Gg)/d+4)/6;}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)}; }
-  function relLum(c) { var f=function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
-
-
-})();
-</script>
-  <script type="module" src="/static-pages.js"></script>
+<script type="module" src="/static-pages.js"></script>
 <script src="/fp.js?v=20261220a"></script>
 </body>
 </html>
