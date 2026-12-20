@@ -1,0 +1,7 @@
+name = "apk-parts-404"
+main = "worker.js"
+compatibility_date = "2026-12-20"
+
+# 路由在部署后通过 Cloudflare 控制台添加：
+#   kuhai.de5.net/download/parts/*  ->  apk-parts-404
+# 不在这里配置 routes，避免 deploy 时覆盖 zone 上已有的其它路由。
