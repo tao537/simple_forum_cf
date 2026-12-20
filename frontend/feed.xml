@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-CN">
+  <title>苦海文章</title>
+  <subtitle>苦海站点的建站记录、Cloudflare 实战笔记与纯静态工具的实现取舍</subtitle>
+  <link href="https://kuhai.de5.net/feed.xml" rel="self" type="application/atom+xml"/>
+  <link href="https://kuhai.de5.net/articles/" rel="alternate" type="text/html"/>
+  <id>https://kuhai.de5.net/feed.xml</id>
+  <updated>2026-12-20T12:00:00Z</updated>
+  <author><name>苦海</name></author>
+  <rights>Copyright 2026 苦海</rights>
+  <entry>
+    <title>为什么把工具箱做成纯静态站点？我的建站记录</title>
+    <link href="https://kuhai.de5.net/articles/building-a-static-tool-site" rel="alternate" type="text/html"/>
+    <id>https://kuhai.de5.net/articles/building-a-static-tool-site</id>
+    <published>2026-12-20T12:00:00Z</published>
+    <updated>2026-12-20T12:00:00Z</updated>
+    <summary>技术选型、三条组织纪律、内链与适用规模边界</summary>
+    <content type="text">一份克制的建站记录：为什么选择无框架、无构建的纯静态站点；三条组织纪律（样式隔离、最小改动、先校验）；内链与可发现性的做法；三个真实踩坑；以及这套做法在什么规模下适用。</content>
+  </entry>
+  <entry>
+    <title>Cloudflare Pages 与 Workers 怎么分工？24 个静态页 + 1 个边缘接口的实战笔记</title>
+    <link href="https://kuhai.de5.net/articles/cloudflare-pages-workers-notes" rel="alternate" type="text/html"/>
+    <id>https://kuhai.de5.net/articles/cloudflare-pages-workers-notes</id>
+    <published>2026-12-20T12:00:00Z</published>
+    <updated>2026-12-20T12:00:00Z</updated>
+    <summary>部署顺序、6 条验证命令与六个真实踩坑</summary>
+    <content type="text">苦海站点的部署笔记：24 个顶层静态 HTML 交给 Cloudflare Pages，1 个 Workers 接口承接动态请求；部署顺序、6 条验证命令、60–120 秒发布延迟，以及 workers.dev TLS、公开接口泄露内部字段、响应头追加、25MiB 分片、脚本版本号、12 秒超时六个真实踩坑。</content>
+  </entry>
+  <entry>
+    <title>纯静态小工具有哪些优势？隐私、稳定与成本</title>
+    <link href="https://kuhai.de5.net/articles/static-tools-advantages" rel="alternate" type="text/html"/>
+    <id>https://kuhai.de5.net/articles/static-tools-advantages</id>
+    <published>2026-12-20T12:00:00Z</published>
+    <updated>2026-12-20T12:00:00Z</updated>
+    <summary>20 个工具的实现路径与「数据没上传」的验证方法</summary>
+    <content type="text">从苦海工具箱 20 个纯静态工具页的实际实现出发，讲清隐私路径、稳定性来源、成本结构与维护方式，并给出验证「工具输入没有被上传」的可复现方法、真实踩坑与适用边界。</content>
+  </entry>
+  <entry>
+    <title>为什么把工具箱拆成独立页？可收藏、可分享、可检索的取舍</title>
+    <link href="https://kuhai.de5.net/articles/why-split-tools" rel="alternate" type="text/html"/>
+    <id>https://kuhai.de5.net/articles/why-split-tools</id>
+    <published>2026-12-20T12:00:00Z</published>
+    <updated>2026-12-20T12:00:00Z</updated>
+    <summary>单页弹窗的三个硬伤、拆页收益与维护成本</summary>
+    <content type="text">从单页弹窗工具箱到 20 个独立工具页：为什么拆、拆后收益是什么、共用样式表与生成脚本如何控制维护成本，以及拆页判断标准、真实踩坑和适用边界。</content>
+  </entry>
+</feed>

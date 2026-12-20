@@ -12,17 +12,44 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "两步验证码生成器（TOTP / HOTP）",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "Web Browser",
-  "url": "https://kuhai.de5.net/tools/totp",
-  "description": "在浏览器里用 Web Crypto 生成 TOTP / HOTP 两步验证码，支持 otpauth 链接、SHA-1/256/512、6/8 位、倒计时与本机账户保存。密钥不上传，附原理与常见问题。",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "CNY"
-  }
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "两步验证码生成器（TOTP / HOTP）",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web Browser",
+      "url": "https://kuhai.de5.net/tools/totp",
+      "description": "在浏览器里用 Web Crypto 生成 TOTP / HOTP 两步验证码，支持 otpauth 链接、SHA-1/256/512、6/8 位、倒计时与本机账户保存。密钥不上传，附原理与常见问题。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CNY"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://kuhai.de5.net/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "工具箱",
+          "item": "https://kuhai.de5.net/tools"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "两步验证码生成器（TOTP / HOTP）",
+          "item": "https://kuhai.de5.net/tools/totp"
+        }
+      ]
+    }
+  ]
 }
 </script>
 </head>

@@ -8,7 +8,8 @@
 <meta name="description" content="苦海站点的部署笔记：24 个顶层静态 HTML 交给 Cloudflare Pages，1 个 Workers 接口承接动态请求；部署顺序、6 条验证命令、60–120 秒发布延迟，以及 workers.dev TLS、公开接口泄露内部字段、响应头追加、25MiB 分片、脚本版本号、12 秒超时六个真实踩坑。">
 <link rel="canonical" href="https://kuhai.de5.net/articles/cloudflare-pages-workers-notes">
 <link rel="stylesheet" href="/static-pages.css">
-<script type="application/ld+json">{
+<script type="application/ld+json">
+{
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -104,9 +105,33 @@
           }
         }
       ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://kuhai.de5.net/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "文章",
+          "item": "https://kuhai.de5.net/articles/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Cloudflare Pages 与 Workers 怎么分工？24 个静态页 + 1 个边缘接口的实战笔记",
+          "item": "https://kuhai.de5.net/articles/cloudflare-pages-workers-notes"
+        }
+      ]
     }
   ]
-}</script>
+}
+</script>
 </head>
 <body>
 <div class="sp-wrap">

@@ -11,17 +11,44 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "文本统计与清洗",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "Web Browser",
-  "url": "https://kuhai.de5.net/tools/text",
-  "description": "统计文本字符数、行数，一键去重行、删空行、排序、清理首尾空格。纯本地运行，内容不上传，附用法说明与常见问题。",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "CNY"
-  }
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "文本统计与清洗",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web Browser",
+      "url": "https://kuhai.de5.net/tools/text",
+      "description": "统计文本字符数、行数，一键去重行、删空行、排序、清理首尾空格。纯本地运行，内容不上传，附用法说明与常见问题。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CNY"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://kuhai.de5.net/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "工具箱",
+          "item": "https://kuhai.de5.net/tools"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "文本统计与清洗",
+          "item": "https://kuhai.de5.net/tools/text"
+        }
+      ]
+    }
+  ]
 }
 </script>
 </head>

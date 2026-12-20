@@ -11,17 +11,44 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "JSON 格式化与校验",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "Web Browser",
-  "url": "https://kuhai.de5.net/tools/json",
-  "description": "在浏览器里格式化、压缩、校验 JSON，还能转成 TypeScript 类型。纯本地运行，内容不上传，附使用说明与常见问题。",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "CNY"
-  }
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "JSON 格式化与校验",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web Browser",
+      "url": "https://kuhai.de5.net/tools/json",
+      "description": "在浏览器里格式化、压缩、校验 JSON，还能转成 TypeScript 类型。纯本地运行，内容不上传，附使用说明与常见问题。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CNY"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://kuhai.de5.net/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "工具箱",
+          "item": "https://kuhai.de5.net/tools"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "JSON 格式化与校验",
+          "item": "https://kuhai.de5.net/tools/json"
+        }
+      ]
+    }
+  ]
 }
 </script>
 </head>

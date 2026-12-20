@@ -11,17 +11,44 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "CSS 渐变生成器",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "Web Browser",
-  "url": "https://kuhai.de5.net/tools/gradient",
-  "description": "选两个颜色和角度，实时预览线性渐变并生成可直接复制的 CSS background 代码。纯本地运行。",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "CNY"
-  }
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "CSS 渐变生成器",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web Browser",
+      "url": "https://kuhai.de5.net/tools/gradient",
+      "description": "选两个颜色和角度，实时预览线性渐变并生成可直接复制的 CSS background 代码。纯本地运行。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CNY"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://kuhai.de5.net/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "工具箱",
+          "item": "https://kuhai.de5.net/tools"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "CSS 渐变生成器",
+          "item": "https://kuhai.de5.net/tools/gradient"
+        }
+      ]
+    }
+  ]
 }
 </script>
 </head>

@@ -196,3 +196,14 @@ cd backend && npx wrangler deploy --minify
 - **fp.js**：IIFE 开头对爬虫 UA（bot|spider|crawler|slurp|bingpreview|googlebot|baiduspider|360spider|sogou）直接 return；73 个引用 HTML 的 `?v=20261219d` 全部 bump 为 `20261220a`。
 - **未做**：项目内没有独立隐私说明页，未新增页面；P2 百度站长验证与长尾文章待站长。
 - 实测：线上 12 页均 200、OG 齐全、仅首页含 JSON-LD、`fp.js` 含 botUA；`/sitemap.xml` 已含 download 条目。
+
+## 十、2026-12-20 站内结构优化 S1–S4（纯前端，未动后端）
+
+按资料库《站点结构优化与被发现渠道清单》执行：
+
+- **S1 全站板块底栏**：新增 `frontend/site-nav.css?v=20261220a`，13 个页面（index / workbench / forum / game / music / video / novel / tools / blog / nav / ai-nav / templates / games）在 `</body>` 前加 `<footer class="site-nav">`，统一链到 `/` `/workbench` `/forum` `/game` `/music` `/video` `/novel` `/tools` `/download/` `/nav` `/blog` `/articles/`。
+- **规范链接**：上述页面内 `/game.html`、`/forum.html`、`/video.html`、`/post.html?id=` 等 10 类带 `.html` 的站内链接统一改为无扩展名（与线上 200 路径一致，避免 308）。
+- **S2 孤页 `/game`**：首页 `<noscript>` 入口补 `/game` 与 `/video` `/download/` `/blog`；底栏全站可见；`nav.html` 快捷入口与热榜入口统一 `/game`。
+- **S3 Atom**：新建 `frontend/feed.xml`（4 篇文章，`https://kuhai.de5.net/feed.xml`）；`index.html` 与 `articles/index.html` `<head>` 加 `rel="alternate" type="application/atom+xml"`；`_headers` 加 `/feed.xml` 的 `application/atom+xml` 类型。
+- **S4 面包屑**：4 篇文章 `@graph` 由 `[Article, FAQPage]` 扩为 `[Article, FAQPage, BreadcrumbList]`（首页 › 文章 › 标题）；20 个工具页由单个 `SoftwareApplication` 改为 `@graph [SoftwareApplication, BreadcrumbList]`（首页 › 工具箱 › 工具名），FAQ 与正文仍一致，canary 仍 1 次。
+- **未做**：S5 深层页标记、S6 llms.txt（不推荐）；站外渠道（GitHub README 等）需站长本人。

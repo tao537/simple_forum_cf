@@ -15,12 +15,13 @@
 <meta property="og:url" content="https://kuhai.de5.net/forum">
 <meta property="og:site_name" content="苦海">
 <meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/site-nav.css?v=20261220a">
 </head>
 <body>
 
 <nav>
   <div class="inner">
-    <a href="/forum.html" class="brand"><span class="logo">⌬</span><b>苦海</b></a>
+    <a href="/forum" class="brand"><span class="logo">⌬</span><b>苦海</b></a>
     <div class="nav-right" id="navRight"></div>
   </div>
 </nav>
@@ -135,11 +136,11 @@
     <div class="side-card">
       <div class="side-hd"><h3>🧭 去别处逛</h3></div>
       <div class="side-links">
-        <a href="/game.html"><span>◈</span>娱乐游戏<em>封面 / 资源</em></a>
-        <a href="/music.html"><span>🎵</span>音乐电台<em>点播 / 歌单</em></a>
-        <a href="/blog.html"><span>✍️</span>苦海博客<em>随笔 / 技术</em></a>
-        <a href="/novel.html"><span>📚</span>苦海书院<em>公版经典</em></a>
-        <a href="/tools.html"><span>⚡</span>工具箱<em>本地小工具</em></a>
+        <a href="/game"><span>◈</span>娱乐游戏<em>封面 / 资源</em></a>
+        <a href="/music"><span>🎵</span>音乐电台<em>点播 / 歌单</em></a>
+        <a href="/blog"><span>✍️</span>苦海博客<em>随笔 / 技术</em></a>
+        <a href="/novel"><span>📚</span>苦海书院<em>公版经典</em></a>
+        <a href="/tools"><span>⚡</span>工具箱<em>本地小工具</em></a>
       </div>
     </div>
 
@@ -356,7 +357,7 @@
       if (!feats.length) { box.style.display = 'none'; return; }
       box.style.display = '';
       document.getElementById('featuredList').innerHTML = feats.map(p => `
-        <div class="fcard" onclick="location.href='/post.html?id=${p.id}'">
+        <div class="fcard" onclick="location.href='/post?id=${p.id}'">
           <div class="ft"><span class="star-badge">⭐ 精选</span>${escapeHtml(p.title)}</div>
           <div class="fs">${escapeHtml(p.summary || '')}</div>
           <div class="fm">
@@ -488,7 +489,7 @@
       const me = auth.isLoggedIn() && auth.getUser().id === p.author_id;
       const cls = [p.pinned ? 'pinned' : '', p.featured ? 'featured' : ''].filter(Boolean).join(' ');
       return `
-        <div class="post ${cls}" onclick="location.href='/post.html?id=${p.id}'">
+        <div class="post ${cls}" onclick="location.href='/post?id=${p.id}'">
           <div class="post-title">
             ${p.pinned ? '<span class="pin-badge">📌 置顶</span>' : ''}
             ${p.featured ? '<span class="star-badge">⭐ 精选</span>' : ''}
@@ -606,7 +607,7 @@
       const post = await api(API, { method: 'POST', body: JSON.stringify(payload) });
       toast('发布成功');
       closeModal();
-      location.href = `/post.html?id=${post.id}`;
+      location.href = `/post?id=${post.id}`;
     } catch (e) { toast(e.message, true); }
     btn.disabled = false;
   };
@@ -638,7 +639,7 @@
       const d = await api('/api/posts?page=1&size=8&sort=hot');
       const rows = (d.rows || []).filter((p) => !isShare(p)).slice(0, 5);
       hot.innerHTML = rows.length ? rows.map((p, i) => `
-        <a class="sh-row" href="/post.html?id=${encodeURIComponent(p.id)}">
+        <a class="sh-row" href="/post?id=${encodeURIComponent(p.id)}">
           <span class="sh-rank${i < 3 ? ' hot' : ''}">${i + 1}</span>
           <span class="sh-body">
             <span class="sh-title">${escapeHtml(p.title || '无标题')}</span>
@@ -678,6 +679,23 @@
   setTimeout(() => { loadFeatured(); loadSiteContent(); }, 350);
   setTimeout(initSide, 500);
 </script>
+<footer class="site-nav" aria-label="苦海板块导航">
+  <span class="site-nav-title">苦海板块</span>
+  <div class="site-nav-links">
+    <a href="/">首页</a>
+    <a href="/workbench">工作台</a>
+    <a href="/forum">论坛</a>
+    <a href="/game">二次元游戏</a>
+    <a href="/music">音乐</a>
+    <a href="/video">影视</a>
+    <a href="/novel">书院</a>
+    <a href="/tools">工具箱</a>
+    <a href="/download/">阅读下载</a>
+    <a href="/nav">站点导航</a>
+    <a href="/blog">博客</a>
+    <a href="/articles/">文章</a>
+  </div>
+</footer>
 <script src="/fp.js?v=20261220a"></script>
 </body>
 </html>

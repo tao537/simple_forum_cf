@@ -1,0 +1,35 @@
+/* ============================================================
+   site-nav.css — 全站板块互链底栏（2026-12-20 S1）
+   独立小样式，不依赖各板块变量；颜色沿用当前页面文字色（inherit），
+   明暗主题都能看清，不覆盖任何现有样式。
+   ============================================================ */
+.site-nav {
+  max-width: 1120px;
+  margin: 32px auto 0;
+  padding: 16px 18px 22px;
+  border-top: 1px solid rgba(148, 163, 184, .32);
+  font-size: 13px;
+  line-height: 1.9;
+  color: inherit;
+  text-align: left;
+}
+.site-nav-title {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  opacity: .72;
+}
+.site-nav-links { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.site-nav a {
+  color: inherit;
+  text-decoration: none;
+  opacity: .88;
+  white-space: nowrap;
+}
+.site-nav a:hover, .site-nav a:focus-visible { text-decoration: underline; opacity: 1; }
+@media (max-width: 640px) {
+  .site-nav { margin-top: 22px; padding: 14px 14px 18px; }
+  .site-nav-links { gap: 2px 12px; }
+}

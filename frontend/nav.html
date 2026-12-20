@@ -15,12 +15,13 @@
 <meta property="og:url" content="https://kuhai.de5.net/nav">
 <meta property="og:site_name" content="苦海">
 <meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/site-nav.css?v=20261220a">
 </head>
 <body>
 
 <nav>
   <div class="inner">
-    <a href="/index.html" class="brand"><span class="logo">⌬</span><b>苦海</b></a>
+    <a href="/" class="brand"><span class="logo">⌬</span><b>苦海</b></a>
     <div class="nav-right" id="navRight"></div>
   </div>
 </nav>
@@ -89,15 +90,15 @@
     </div>
     <div class="nv-hot-grid">
       <div class="nv-hot-col">
-        <div class="nv-hot-head"><b>🔥 论坛热帖</b><a href="/forum.html">全部 →</a></div>
+        <div class="nv-hot-head"><b>🔥 论坛热帖</b><a href="/forum">全部 →</a></div>
         <div class="nv-hot-list" id="nvHotForum"><div class="nv-empty">加载中…</div></div>
       </div>
       <div class="nv-hot-col">
-        <div class="nv-hot-head"><b>◈ 游戏热门</b><a href="/game.html">全部 →</a></div>
+        <div class="nv-hot-head"><b>◈ 游戏热门</b><a href="/game">全部 →</a></div>
         <div class="nv-hot-list" id="nvHotGame"><div class="nv-empty">加载中…</div></div>
       </div>
       <div class="nv-hot-col">
-        <div class="nv-hot-head"><b>📝 最新博客</b><a href="/blog.html">全部 →</a></div>
+        <div class="nv-hot-head"><b>📝 最新博客</b><a href="/blog">全部 →</a></div>
         <div class="nv-hot-list" id="nvHotBlog"><div class="nv-empty">加载中…</div></div>
       </div>
     </div>
@@ -172,14 +173,14 @@
 
   // ---------------- 站内入口 ----------------
   const SITE = [
-    { icon: '🏠', name: '首页', desc: '公告、最新帖子、最新游戏', href: '/index.html' },
-    { icon: '📋', name: '论坛', desc: '发帖、分类、搜索、置顶', href: '/forum.html' },
-    { icon: '📝', name: '博客', desc: '长文、影评、带目录和进度', href: '/blog.html' },
-    { icon: '◈', name: '游戏站', desc: '二次元游戏分享与检索', href: '/game.html' },
-    { icon: '🎵', name: '音乐', desc: '点播 / 榜单 / 猜歌 / 鉴赏', href: '/music.html' },
-    { icon: '📚', name: '书院', desc: '小说阅读', href: '/novel.html' },
-    { icon: '🎬', name: '影视', desc: '片单与推荐', href: '/video.html' },
-    { icon: '🧰', name: '工具箱', desc: '常用小工具合集', href: '/tools.html' },
+    { icon: '🏠', name: '首页', desc: '公告、最新帖子、最新游戏', href: '/' },
+    { icon: '📋', name: '论坛', desc: '发帖、分类、搜索、置顶', href: '/forum' },
+    { icon: '📝', name: '博客', desc: '长文、影评、带目录和进度', href: '/blog' },
+    { icon: '◈', name: '游戏站', desc: '二次元游戏分享与检索', href: '/game' },
+    { icon: '🎵', name: '音乐', desc: '点播 / 榜单 / 猜歌 / 鉴赏', href: '/music' },
+    { icon: '📚', name: '书院', desc: '小说阅读', href: '/novel' },
+    { icon: '🎬', name: '影视', desc: '片单与推荐', href: '/video' },
+    { icon: '🧰', name: '工具箱', desc: '常用小工具合集', href: '/tools' },
     { icon: '🔐', name: '2FA 验证码', desc: 'TOTP / HOTP 本地生成', href: '/tools/totp' },
     { icon: '🎮', name: '小游戏', desc: '打开即玩的小游戏合集', href: '/games' },
     { icon: '🎯', name: '每日一题', desc: '24点数字游戏', href: '/games/daily.html' },
@@ -393,7 +394,7 @@
     hotPool.forum = ((pf && pf.rows) || [])
       .filter((p) => p.category !== SHARE_CAT && !thinTitle(p.title))
       .map((p) => ({
-        href: `/post.html?id=${p.id}`,
+        href: `/post?id=${p.id}`,
         title: p.title,
         meta: [p.category || '帖子', `🔥 ${p.views || 0}`, `💬 ${p.comment_count || 0}`].join(' · '),
         thumb: '',
@@ -401,7 +402,7 @@
 
     // 游戏热门：带封面缩略图
     hotPool.game = ((pg && pg.rows) || []).filter((p) => !thinTitle(p.title)).map((p) => ({
-      href: `/game-post.html?id=${p.id}`,
+      href: `/game-post?id=${p.id}`,
       title: p.title,
       meta: [`🔥 ${p.views || 0}`, `💬 ${p.comment_count || 0}`].join(' · '),
       thumb: parseImages(p.images)[0] || '',
@@ -409,7 +410,7 @@
 
     // 最新博客
     hotPool.blog = ((pb && pb.rows) || []).filter((b) => !thinTitle(b.title)).map((b) => ({
-      href: `/blog.html?id=${b.id}`,
+      href: `/blog?id=${b.id}`,
       title: b.title,
       meta: [b.category || '随笔', `👁 ${b.views || 0}`, timeAgo(b.created_at)].filter(Boolean).join(' · '),
       thumb: b.cover || '',
@@ -423,13 +424,13 @@
     const ts = (s) => Date.parse(String(s || '').replace(' ', 'T')) || 0;
     const feed = [];
     ((nf && nf.rows) || []).filter((p) => p.category !== SHARE_CAT && !thinTitle(p.title)).forEach((p) => feed.push({
-      t: ts(p.created_at), at: p.created_at, href: `/post.html?id=${p.id}`, title: p.title, tag: '论坛', cls: 'f',
+      t: ts(p.created_at), at: p.created_at, href: `/post?id=${p.id}`, title: p.title, tag: '论坛', cls: 'f',
     }));
     ((ng && ng.rows) || []).filter((p) => !thinTitle(p.title)).forEach((p) => feed.push({
-      t: ts(p.created_at), at: p.created_at, href: `/game-post.html?id=${p.id}`, title: p.title, tag: '游戏', cls: 'g',
+      t: ts(p.created_at), at: p.created_at, href: `/game-post?id=${p.id}`, title: p.title, tag: '游戏', cls: 'g',
     }));
     ((nb && nb.rows) || []).filter((b) => !thinTitle(b.title)).forEach((b) => feed.push({
-      t: ts(b.created_at), at: b.created_at, href: `/blog.html?id=${b.id}`, title: b.title, tag: '博客', cls: 'b',
+      t: ts(b.created_at), at: b.created_at, href: `/blog?id=${b.id}`, title: b.title, tag: '博客', cls: 'b',
     }));
     feedPool = feed.filter((x) => x.t).sort((a, b) => b.t - a.t).slice(0, FEED_MAX);
     renderFeed();
@@ -862,6 +863,23 @@
   loadShare();
   loadHot();
 </script>
+<footer class="site-nav" aria-label="苦海板块导航">
+  <span class="site-nav-title">苦海板块</span>
+  <div class="site-nav-links">
+    <a href="/">首页</a>
+    <a href="/workbench">工作台</a>
+    <a href="/forum">论坛</a>
+    <a href="/game">二次元游戏</a>
+    <a href="/music">音乐</a>
+    <a href="/video">影视</a>
+    <a href="/novel">书院</a>
+    <a href="/tools">工具箱</a>
+    <a href="/download/">阅读下载</a>
+    <a href="/nav">站点导航</a>
+    <a href="/blog">博客</a>
+    <a href="/articles/">文章</a>
+  </div>
+</footer>
 <script src="/fp.js?v=20261220a"></script>
 </body>
 </html>

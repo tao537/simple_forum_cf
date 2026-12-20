@@ -8,7 +8,8 @@
 <meta name="description" content="一份克制的建站记录：为什么选择无框架、无构建的纯静态站点；三条组织纪律（样式隔离、最小改动、先校验）；内链与可发现性的做法；三个真实踩坑；以及这套做法在什么规模下适用。">
 <link rel="canonical" href="https://kuhai.de5.net/articles/building-a-static-tool-site">
 <link rel="stylesheet" href="/static-pages.css">
-<script type="application/ld+json">{
+<script type="application/ld+json">
+{
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -96,9 +97,33 @@
           }
         }
       ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://kuhai.de5.net/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "文章",
+          "item": "https://kuhai.de5.net/articles/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "为什么把工具箱做成纯静态站点？我的建站记录",
+          "item": "https://kuhai.de5.net/articles/building-a-static-tool-site"
+        }
+      ]
     }
   ]
-}</script>
+}
+</script>
 </head>
 <body>
 <div class="sp-wrap">

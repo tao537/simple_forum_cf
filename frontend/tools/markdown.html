@@ -11,17 +11,44 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Markdown 预览工具",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "Web Browser",
-  "url": "https://kuhai.de5.net/tools/markdown",
-  "description": "把 Markdown 文本实时渲染成可读预览，支持标题、加粗、行内代码和列表。纯本地运行，内容不上传。",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "CNY"
-  }
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Markdown 预览工具",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web Browser",
+      "url": "https://kuhai.de5.net/tools/markdown",
+      "description": "把 Markdown 文本实时渲染成可读预览，支持标题、加粗、行内代码和列表。纯本地运行，内容不上传。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CNY"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://kuhai.de5.net/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "工具箱",
+          "item": "https://kuhai.de5.net/tools"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Markdown 预览工具",
+          "item": "https://kuhai.de5.net/tools/markdown"
+        }
+      ]
+    }
+  ]
 }
 </script>
 </head>

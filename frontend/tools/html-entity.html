@@ -11,17 +11,44 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "HTML 实体转义工具",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "Web Browser",
-  "url": "https://kuhai.de5.net/tools/html-entity",
-  "description": "把特殊字符转成 HTML 实体，或把实体还原成字符，防止尖括号和引号被当成标签解析。纯本地运行。",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "CNY"
-  }
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "HTML 实体转义工具",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web Browser",
+      "url": "https://kuhai.de5.net/tools/html-entity",
+      "description": "把特殊字符转成 HTML 实体，或把实体还原成字符，防止尖括号和引号被当成标签解析。纯本地运行。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CNY"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://kuhai.de5.net/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "工具箱",
+          "item": "https://kuhai.de5.net/tools"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "HTML 实体转义工具",
+          "item": "https://kuhai.de5.net/tools/html-entity"
+        }
+      ]
+    }
+  ]
 }
 </script>
 </head>

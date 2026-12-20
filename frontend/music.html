@@ -21,10 +21,11 @@
 <meta property="og:url" content="https://kuhai.de5.net/music">
 <meta property="og:site_name" content="苦海">
 <meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/site-nav.css?v=20261220a">
 </head>
 <body>
 <div class="container">
-  <a href="/game.html" class="back-link">← 返回游戏站</a>
+  <a href="/game" class="back-link">← 返回游戏站</a>
 
   <header class="mz-hero">
     <div class="mz-kicker">KŪHǍI · SOUND</div>
@@ -195,31 +196,31 @@
     <div class="rk-grid">
 
       <section class="rk-block">
-        <div class="rk-head"><h2>🔥 论坛热议</h2><a class="rk-more" href="/forum.html">更多 →</a></div>
+        <div class="rk-head"><h2>🔥 论坛热议</h2><a class="rk-more" href="/forum">更多 →</a></div>
         <ol class="rk-list" id="rankForumList"><li class="rk-loading">加载中…</li></ol>
       </section>
 
       <section class="rk-block">
-        <div class="rk-head"><h2>🎮 游戏热门</h2><a class="rk-more" href="/game.html">更多 →</a></div>
+        <div class="rk-head"><h2>🎮 游戏热门</h2><a class="rk-more" href="/game">更多 →</a></div>
         <ol class="rk-list" id="rankGameList"><li class="rk-loading">加载中…</li></ol>
       </section>
 
       <section class="rk-block">
-        <div class="rk-head"><h2>🎵 音乐热门</h2><a class="rk-more" href="/music.html">更多 →</a></div>
+        <div class="rk-head"><h2>🎵 音乐热门</h2><a class="rk-more" href="/music">更多 →</a></div>
         <div class="rk-music" id="rankMusicList"><div class="rk-loading">加载中…</div></div>
       </section>
 
       <section class="rk-block">
-        <div class="rk-head"><h2>🎬 影视热门</h2><a class="rk-more" href="/video.html">更多 →</a></div>
+        <div class="rk-head"><h2>🎬 影视热门</h2><a class="rk-more" href="/video">更多 →</a></div>
         <div class="rk-video" id="rankVideoList"><div class="rk-loading">加载中…</div></div>
       </section>
 
       <section class="rk-block rk-wide">
-        <div class="rk-head"><h2>📚 小说推荐</h2><a class="rk-more" href="/novel.html">去阅读 →</a></div>
+        <div class="rk-head"><h2>📚 小说推荐</h2><a class="rk-more" href="/novel">去阅读 →</a></div>
         <div class="rk-novel">
           <p>公版经典与自由许可作品，可搜《红楼梦》《三国演义》《西游记》《水浒传》《聊斋志异》等。</p>
           <div class="rk-novel-links">
-            <a href="/novel.html">📖 进入书院</a>
+            <a href="/novel">📖 进入书院</a>
             <a href="javascript:void(0)" onclick="goNovel('红楼梦')">红楼梦</a>
             <a href="javascript:void(0)" onclick="goNovel('三国演义')">三国演义</a>
             <a href="javascript:void(0)" onclick="goNovel('西游记')">西游记</a>
@@ -607,14 +608,14 @@ async function loadRankForum() {
     box.innerHTML = rows.map((p, i) => `
       <li class="rk-item">
         <span class="rk-no ${i < 3 ? 'top' : ''}">${i + 1}</span>
-        <a class="rk-main" href="/post.html?id=${p.id}">
+        <a class="rk-main" href="/post?id=${p.id}">
           <span class="rk-title">${escapeHtml(p.title)}</span>
           <span class="rk-meta">👤 ${escapeHtml(p.author_name || '佚名')} · 👁 ${p.views || 0} · 💬 ${p.comment_count || 0}</span>
         </a>
       </li>`).join('');
   } catch (e) {
     console.error('[榜单] 论坛热议失败:', e);
-    box.innerHTML = '<li class="rk-empty">暂时加载失败，<a href="/forum.html">进入论坛查看</a></li>';
+    box.innerHTML = '<li class="rk-empty">暂时加载失败，<a href="/forum">进入论坛查看</a></li>';
   }
 }
 
@@ -628,14 +629,14 @@ async function loadRankGame() {
     box.innerHTML = rows.map((p, i) => `
       <li class="rk-item">
         <span class="rk-no ${i < 3 ? 'top' : ''}">${i + 1}</span>
-        <a class="rk-main" href="/game-post.html?id=${p.id}">
+        <a class="rk-main" href="/game-post?id=${p.id}">
           <span class="rk-title">${escapeHtml(p.title)}</span>
           <span class="rk-meta">👤 ${escapeHtml(p.author_name || '佚名')} · 👁 ${p.views || 0} · 💬 ${p.comment_count || 0}</span>
         </a>
       </li>`).join('');
   } catch (e) {
     console.warn('[榜单] 游戏热门失败（可能未进门禁）:', e);
-    box.innerHTML = '<li class="rk-empty"><a href="/game.html">进入游戏站查看</a></li>';
+    box.innerHTML = '<li class="rk-empty"><a href="/game">进入游戏站查看</a></li>';
   }
 }
 
@@ -679,9 +680,9 @@ async function loadRankMusic() {
     }
     await rankSleep(150);
   }
-  if (!out.length) { box.innerHTML = '<div class="rk-empty">暂时加载失败，<a href="/music.html">进入音乐站</a></div>'; return; }
+  if (!out.length) { box.innerHTML = '<div class="rk-empty">暂时加载失败，<a href="/music">进入音乐站</a></div>'; return; }
   box.innerHTML = out.map((s) => `
-    <a class="rk-media" href="/music.html">
+    <a class="rk-media" href="/music">
       <span class="rk-cover">${s.artwork ? `<img src="${escapeHtml(s.artwork)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '🎵'}</span>
       <span class="rk-media-info">
         <span class="rk-title">${escapeHtml(s.name)}</span>
@@ -696,9 +697,9 @@ async function loadRankVideo() {
   try {
     const d = await api('/api/video/search?keyword=' + encodeURIComponent('热门'));
     const list = (d?.list || []).slice(0, 8);
-    if (!list.length) { box.innerHTML = '<div class="rk-empty">暂时加载失败，<a href="/video.html">进入影视站</a></div>'; return; }
+    if (!list.length) { box.innerHTML = '<div class="rk-empty">暂时加载失败，<a href="/video">进入影视站</a></div>'; return; }
     box.innerHTML = list.map((v) => `
-      <a class="rk-media" href="/video.html">
+      <a class="rk-media" href="/video">
         <span class="rk-cover rk-video-cover">${v.pic ? `<img src="${escapeHtml(v.pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '🎬'}</span>
         <span class="rk-media-info">
           <span class="rk-title">${escapeHtml(v.name)}</span>
@@ -707,12 +708,12 @@ async function loadRankVideo() {
       </a>`).join('');
   } catch (e) {
     console.error('[榜单] 影视热门失败:', e);
-    box.innerHTML = '<div class="rk-empty">暂时加载失败，<a href="/video.html">进入影视站</a></div>';
+    box.innerHTML = '<div class="rk-empty">暂时加载失败，<a href="/video">进入影视站</a></div>';
   }
 }
 
 window.goNovel = function(kw) {
-  location.href = `/novel.html?keyword=${encodeURIComponent(kw)}`;
+  location.href = `/novel?keyword=${encodeURIComponent(kw)}`;
 };
 
 // ?tab= 直达在脚本末尾处理，避免猜歌名的 DOM 常量还没初始化就被调用
@@ -2187,6 +2188,23 @@ const tabParam = new URLSearchParams(location.search).get('tab');
 if (tabParam === 'rank' || tabParam === 'guess' || tabParam === 'spotify' || tabParam === 'curate') switchTab(tabParam);
 </script>
 <script type="module" src="/music-save.js"></script>
+<footer class="site-nav" aria-label="苦海板块导航">
+  <span class="site-nav-title">苦海板块</span>
+  <div class="site-nav-links">
+    <a href="/">首页</a>
+    <a href="/workbench">工作台</a>
+    <a href="/forum">论坛</a>
+    <a href="/game">二次元游戏</a>
+    <a href="/music">音乐</a>
+    <a href="/video">影视</a>
+    <a href="/novel">书院</a>
+    <a href="/tools">工具箱</a>
+    <a href="/download/">阅读下载</a>
+    <a href="/nav">站点导航</a>
+    <a href="/blog">博客</a>
+    <a href="/articles/">文章</a>
+  </div>
+</footer>
 <script src="/fp.js?v=20261220a"></script>
 </body>
 </html>
