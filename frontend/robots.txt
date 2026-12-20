@@ -23,11 +23,75 @@
 # RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790 ON COPYRIGHT
 # AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.
 
-# ---- kuhai.de5.net 自有规则（2026-12-16 追加，保留上方 Cloudflare content signals 声明）----
+# ---- kuhai.de5.net 自有规则 ----
 # GEO 声明（2026-12-20）：允许搜索索引、允许 AI 实时引用(RAG)，拒绝用于模型训练。
-# 这是偏好声明、非技术封锁；对遵守 content signals 的引擎有效。
+# Content-Signal 是偏好声明（非技术封锁）；下方 User-agent 规则才是真正的放行/拦截。
+
+# 默认：所有爬虫放行
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
+
+# ---- AI 搜索 / 引用爬虫：显式放行（这些负责"回答时引用你"）----
+# 字节系（豆包/头条索引；Bytespider 是训练+索引混合，放行保住豆包入口）
+User-agent: Bytespider
+Allow: /
+User-agent: DoubaoBot
+Allow: /
+User-agent: imageSpider
+Allow: /
+
+# 百度系（文心一言走百度索引，Baiduspider-render 是 AI 搜索的渲染版）
+User-agent: Baiduspider
+Allow: /
+User-agent: Baiduspider-render
+Allow: /
+
+# Kimi（官方三个爬虫，政策透明；SearchBot 负责搜索索引，屏蔽会搜不到）
+User-agent: KimiBot
+Allow: /
+User-agent: Kimi-SearchBot
+Allow: /
+User-agent: Kimi-User
+Allow: /
+
+# DeepSeek（外采搜索为主，放行其自有 bot 兜底）
+User-agent: DeepSeekBot
+Allow: /
+
+# 通义千问 / 夸克（阿里系，走夸克索引）
+User-agent: QwenBot
+Allow: /
+User-agent: QuarkSpider
+Allow: /
+
+# 搜狗（为腾讯元宝补生态外长尾）
+User-agent: Sogou web spider
+Allow: /
+
+# 国外（ChatGPT/Claude/Perplexity 的搜索引用爬虫）
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Perplexity-User
+Allow: /
+
+# ---- 训练专用爬虫：拒绝（与 ai-train=no 一致，不影响搜索引用）----
+# 注意：这些只用于模型训练，不负责实时引用；封它们不影响被 AI 搜到。
+User-agent: GPTBot
+Disallow: /
+User-agent: Google-Extended
+Disallow: /
+User-agent: CCBot
+Disallow: /
+User-agent: anthropic-ai
+Disallow: /
+User-agent: Applebot-Extended
+Disallow: /
 
 Sitemap: https://kuhai.de5.net/sitemap.xml
