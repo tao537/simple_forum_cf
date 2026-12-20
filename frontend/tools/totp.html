@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<title>两步验证码生成器（TOTP / HOTP）· 在线工具 | 苦海工具箱</title>
-<meta name="description" content="在浏览器里用 Web Crypto 生成 TOTP / HOTP 两步验证码，支持 otpauth 链接、SHA-1/256/512、6/8 位、倒计时与本机账户保存。密钥不上传，附原理与常见问题。">
+<title>2FA 验证码生成器（TOTP / 双因素 / HOTP）· 在线工具 | 苦海工具箱</title>
+<meta name="description" content="在线 2FA 验证码生成器：用 Web Crypto 生成 TOTP / HOTP 双因素验证码，支持谷歌验证器 otpauth 链接、SHA-1/256/512、6/8 位、倒计时与本机账户保存。密钥不上传，附原理与常见问题。">
 <link rel="canonical" href="https://kuhai.de5.net/tools/totp">
 <link rel="stylesheet" href="/static-pages.css">
 <link rel="stylesheet" href="/2fa.css">
@@ -15,11 +15,11 @@
   "@graph": [
     {
       "@type": "SoftwareApplication",
-      "name": "两步验证码生成器（TOTP / HOTP）",
+      "name": "2FA 验证码生成器（TOTP / 双因素 / HOTP）",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Web Browser",
       "url": "https://kuhai.de5.net/tools/totp",
-      "description": "在浏览器里用 Web Crypto 生成 TOTP / HOTP 两步验证码，支持 otpauth 链接、SHA-1/256/512、6/8 位、倒计时与本机账户保存。密钥不上传，附原理与常见问题。",
+      "description": "在线 2FA 验证码生成器：用 Web Crypto 生成 TOTP / HOTP 双因素验证码，支持谷歌验证器 otpauth 链接、SHA-1/256/512、6/8 位、倒计时与本机账户保存。密钥不上传，附原理与常见问题。",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -44,7 +44,7 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "两步验证码生成器（TOTP / HOTP）",
+          "name": "2FA 验证码生成器（TOTP / 双因素 / HOTP）",
           "item": "https://kuhai.de5.net/tools/totp"
         }
       ]
@@ -55,10 +55,10 @@
 </head>
 <body>
 <div class="sp-wrap">
-  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/tools">工具箱</a> › 两步验证码生成器</nav>
+  <nav class="sp-crumb"><a href="/">首页</a> › <a href="/tools">工具箱</a> › 2FA 验证码生成器</nav>
   <header class="sp-head">
     <span class="sp-tag">安全工具 · 本地运行</span>
-    <h1>两步验证码生成器</h1>
+    <h1>2FA 验证码生成器（TOTP / 双因素验证）</h1>
     <p>把密钥粘进来，就能看到当前动态验证码和剩余秒数。全程只在你这台浏览器里算。</p>
   </header>
 
