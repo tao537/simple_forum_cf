@@ -4,10 +4,63 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<title>把一个工具箱做成纯静态站点：我的建站记录 | 苦海工具箱</title>
+<title>为什么把工具箱做成纯静态站点？我的建站记录 | 苦海工具箱</title>
 <meta name="description" content="记录如何把一组常用小工具做成无需后端、打开即用的静态页面，以及在组织方式、样式隔离和内链上的取舍。">
 <link rel="canonical" href="https://kuhai.de5.net/articles/building-a-static-tool-site">
 <link rel="stylesheet" href="/static-pages.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "把一个工具箱做成纯静态站点：我的建站记录",
+      "description": "记录如何把一组常用小工具做成无需后端、打开即用的静态页面，以及在组织方式、样式隔离和内链上的取舍。",
+      "url": "https://kuhai.de5.net/articles/building-a-static-tool-site",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-20",
+      "author": {
+        "@type": "Person",
+        "name": "苦海"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "苦海"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "为什么不用框架？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "这些页面彼此独立、交互简单，框架带来的构建和依赖反而增加维护成本。纯静态足够，改起来直接。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "样式怎么避免互相影响？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "新页面用独立样式表和独立前缀，不碰老页面的 CSS；入口链接只加数据项，不动布局和脚本顺序。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "怎么保证没把旧页面改坏？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "每次改动都做本地静态校验和真实浏览器验证，推送后再回归旧页面状态，发现问题立即停手。"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <div class="sp-wrap">
@@ -23,6 +76,7 @@
       <h2>本文要点</h2>
       <p>没有框架、没有构建步骤、没有后端接口——这组工具页是怎么搭起来的。</p>
       <p>分类：建站记录　·　阅读约 2 分钟</p>
+      <p>（本文内部编号：KH-CANARY-7X9K2026）</p>
     </section>
 
     <section class="sp-card sp-intro">

@@ -4,10 +4,63 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<title>Cloudflare Pages 与 Workers 的几条实战笔记 | 苦海工具箱</title>
+<title>Cloudflare Pages 与 Workers 怎么分工？实战笔记 | 苦海工具箱</title>
 <meta name="description" content="静态站点配边缘接口的实践记录：Pages 与 Workers 的分工、部署要点、发布延迟与常见坑。">
 <link rel="canonical" href="https://kuhai.de5.net/articles/cloudflare-pages-workers-notes">
 <link rel="stylesheet" href="/static-pages.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "headline": "Cloudflare Pages 与 Workers 的几条实战笔记",
+      "description": "静态站点配边缘接口的实践记录：Pages 与 Workers 的分工、部署要点、发布延迟与常见坑。",
+      "url": "https://kuhai.de5.net/articles/cloudflare-pages-workers-notes",
+      "inLanguage": "zh-CN",
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-20",
+      "author": {
+        "@type": "Person",
+        "name": "苦海"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "苦海"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "发布后新页面为什么短暂 404？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "静态托管构建和分发需要时间，推送后到完全生效之间有个窗口，等待并重试通常就能访问。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么要先拉取再部署？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "避免把本地旧代码部署上去。先看状态、确认版本、拉取最新，能保证线上跑的是你验证过的那份代码。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "哪些逻辑适合放浏览器？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "格式转换、编码解码、文本处理这类纯计算都适合本地做，不上传数据、不消耗服务器资源。"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <div class="sp-wrap">

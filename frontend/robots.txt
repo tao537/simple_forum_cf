@@ -24,7 +24,10 @@
 # AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.
 
 # ---- kuhai.de5.net 自有规则（2026-12-16 追加，保留上方 Cloudflare content signals 声明）----
+# GEO 声明（2026-12-20）：允许搜索索引、允许 AI 实时引用(RAG)，拒绝用于模型训练。
+# 这是偏好声明、非技术封锁；对遵守 content signals 的引擎有效。
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 
 Sitemap: https://kuhai.de5.net/sitemap.xml
