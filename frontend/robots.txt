@@ -29,7 +29,12 @@
 
 # 默认：所有爬虫放行
 User-agent: *
-Content-Signal: search=yes, ai-input=yes, ai-train=no
+# Content-Signal: search=yes, ai-input=yes, ai-train=no
+# ↑ 2026-12-21 注释：Google Search Console 的 robots.txt 测试工具会把这行报为
+#   "Googlebot 忽略的规则"——Content-Signal 是 Cloudflare 的非标准扩展，Googlebot 不解析。
+#   政策立场完整保留在文件顶部的 content signals 声明；AI 训练拒绝由下方
+#   GPTBot / Google-Extended / CCBot / anthropic-ai / Applebot-Extended 的 Disallow: / 技术封锁。
+#   如需恢复机器可读信号，去掉本行行首的 # 即可。
 Allow: /
 
 # ---- AI 搜索 / 引用爬虫：显式放行（这些负责"回答时引用你"）----
