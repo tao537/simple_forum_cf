@@ -104,6 +104,18 @@
     </div>
   </section>
 
+  <!-- 站内搜索结果：输入顶部搜索框时，实时查帖子 / 游戏 / 博客三源（防抖） -->
+  <section class="nv-block nv-search-block" id="nvSearchBlock" hidden>
+    <div class="nv-block-head">
+      <h2>站内搜索 <i class="nv-live">实时</i></h2>
+      <span id="nvSearchStat">—</span>
+      <div class="nv-hot-tools">
+        <span class="nv-hot-stamp" id="nvSearchStamp"></span>
+      </div>
+    </div>
+    <div class="nv-feed" id="nvSearchResult"><div class="nv-empty">输入关键词开始搜索…</div></div>
+  </section>
+
   <!-- 全站动态：三个接口的最新内容按发布时间合并，不写死 -->
   <section class="nv-block nv-feed-block" id="nvFeedBlock" hidden>
     <div class="nv-block-head">
@@ -266,6 +278,62 @@
       ? `“${kw}” 命中 ${list.length} 个站外站点`
       : statText();
     renderShare();          // 顶部搜索框也顺带过滤共享资源
+  }
+
+  // ---------------- 站内搜索：帖子 / 游戏 / 博客三源（防抖） ----------------
+  const SEARCH_MAX = 15;          // 每源最多取 5 条，合计上限 15
+  let searchSeq = 0;              // 竞态序号：只渲染最后一次输入的结果
+  let searchTimer = null;
+
+  function searchRow(it) {
+    return `<a class="nv-feed-row" href="${esc(it.href)}" data-name="${esc(it.title)}" data-url="${esc(it.href)}">
+      <span class="nv-feed-tag ${it.cls}">${esc(it.tag)}</span>
+      <b>${esc(it.title)}</b>
+      <em>${esc(it.meta)}</em>
+    </a>`;
+  }
+
+  async function runSiteSearch(q) {
+    const seq = ++searchSeq;
+    const block = $('nvSearchBlock');
+    const result = $('nvSearchResult');
+    const stat = $('nvSearchStat');
+    if (!q) { block.hidden = true; result.innerHTML = ''; return; }
+    block.hidden = false;
+    result.innerHTML = '<div class="nv-empty">搜索中…</div>';
+    stat.textContent = `“${q}”`;
+    const safe = (p) => p.catch(() => null);
+    const enc = encodeURIComponent(q);
+    const [pf, pg, pb] = await Promise.all([
+      safe(api(`/api/posts?keyword=${enc}&size=5&sort=new`)),
+      safe(api(`/api/game/posts?keyword=${enc}&size=5&sort=new`)),
+      safe(api(`/api/blogs?keyword=${enc}&size=5&sort=new`)),
+    ]);
+    if (seq !== searchSeq) return;   // 已有更新的输入，丢弃这次结果
+    const rows = [];
+    ((pf && pf.rows) || []).forEach((p) => rows.push({
+      href: `/post?id=${p.id}`, title: p.title, tag: '论坛', cls: 'f',
+      meta: p.category || '帖子',
+    }));
+    ((pg && pg.rows) || []).forEach((p) => rows.push({
+      href: `/game-post?id=${p.id}`, title: p.title, tag: '游戏', cls: 'g',
+      meta: '游戏分享',
+    }));
+    ((pb && pb.rows) || []).forEach((b) => rows.push({
+      href: `/blog?id=${b.id}`, title: b.title, tag: '博客', cls: 'b',
+      meta: b.category || '随笔',
+    }));
+    const shown = rows.slice(0, SEARCH_MAX);
+    result.innerHTML = shown.length
+      ? shown.map(searchRow).join('')
+      : '<div class="nv-empty">站内没有匹配的内容，换个词试试。</div>';
+    stat.textContent = `“${q}” 命中 ${rows.length} 条${rows.length > SEARCH_MAX ? `（显示前 ${SEARCH_MAX} 条）` : ''}`;
+    $('nvSearchStamp').textContent = '';
+  }
+
+  function scheduleSiteSearch(q) {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => runSiteSearch(q), 320);
   }
 
   function forumCount() {
@@ -467,13 +535,16 @@
   // ---------------- 事件 ----------------
   $('nvKw').addEventListener('input', (e) => {
     kw = e.target.value.trim().toLowerCase();
-    renderOut();
+    renderOut();                    // 站外站点过滤（保持原行为）
+    scheduleSiteSearch(kw);         // 站内三源搜索（新增）
   });
   $('nvClear').addEventListener('click', () => {
     kw = '';
     $('nvKw').value = '';
     $('nvKw').focus();
     renderOut();
+    if (searchTimer) clearTimeout(searchTimer);
+    runSiteSearch('');              // 收起站内搜索结果
   });
 
   // 内容广场：手动「换一批」+ 空闲自动轮播（页面隐藏或鼠标停在广场上时暂停）
