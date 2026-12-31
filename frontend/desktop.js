@@ -671,7 +671,12 @@ function allFolders() {
   }
   if (!saved.includes('myfav')) {
     const i = ordered.findIndex((f) => f.id === 'myfav');
-    if (i >= 0 && i !== ordered.length - 1) ordered.push(ordered.splice(i, 1)[0]);
+    if (i >= 0) {
+      const fav = ordered.splice(i, 1)[0];
+      const ri = ordered.findIndex((f) => f.id === 'restored');
+      if (ri >= 0) ordered.splice(ri, 0, fav); // 放在后页顶部
+      else ordered.push(fav);
+    }
   }
   return ordered;
 }
@@ -1053,7 +1058,7 @@ function openDrawer(f) {
       hd.textContent = sg.name + ' · ' + sg.items.length;
       const grid = document.createElement('div');
       grid.className = 'dk-drawer-grid dk-restore-grid';
-      for (const item of sg.items) grid.appendChild(drawerCell(item, f));
+      for (const item of sg.items) grid.appendChild(appLink(item));
       box.append(hd, grid);
       g.appendChild(box);
     }
@@ -1163,11 +1168,18 @@ function weatherEmoji(w) {
   for (const [k, e] of WEATHER_EMOJI) if (String(w || '').includes(k)) return e;
   return '🌤️';
 }
+function normalizeCity(raw) {
+  let city = String(raw || '').replace(/市$/, '');
+  if (city === 'Hong Kong') city = '香港';
+  else if (city === 'Macau' || city === 'Macao') city = '澳门';
+  else if (city === 'Taipei') city = '台北';
+  return city;
+}
 async function resolveCity() {
   const pref = LS.get('dk_city_v2', '__auto');
   if (pref && pref !== '__auto') return pref;
   const cache = LS.get('dk_geo_v1', null);
-  if (cache && cache.city && Date.now() - Number(cache.ts || 0) < 12 * 3600000) return cache.city;
+  if (cache && cache.city && Date.now() - Number(cache.ts || 0) < 12 * 3600000) return normalizeCity(cache.city);
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 5000);
@@ -1175,10 +1187,7 @@ async function resolveCity() {
     clearTimeout(timer);
     const d = await r.json();
     if (!d || d.success === false || !d.city) throw new Error('no city');
-    let city = String(d.city).replace(/市$/, '');
-    if (city === 'Hong Kong') city = '香港';
-    else if (city === 'Macau' || city === 'Macao') city = '澳门';
-    else if (city === 'Taipei') city = '台北';
+    const city = normalizeCity(String(d.city));
     LS.set('dk_geo_v1', { city, ts: Date.now() });
     return city;
   } catch { return '北京'; }
