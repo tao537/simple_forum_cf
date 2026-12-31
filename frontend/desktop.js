@@ -5,7 +5,7 @@
    重做于 2026-12-17（desktop-os-v2）。
    ============================================================ */
 
-import { L, X, RESTORED_GROUPS, AI, FOLDERS, RECOMMEND, FOLDER_GROUPS } from './desktop-data.js';
+import { L, X, RESTORED_GROUPS, AI, FOLDERS, RECOMMEND, FOLDER_GROUPS } from './desktop-data.js?v=20270101a';
 
 const PROXY = 'https://api.kuhai.de5.net/api/proxy';
 const proxyUrl = (u) => PROXY + '?target=' + encodeURIComponent(u);
