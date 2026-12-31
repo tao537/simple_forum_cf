@@ -210,14 +210,14 @@ const AI = [
 
 const FOLDERS = [
   { id: 'ai', name: 'AI工具', tint: ['#8f7ae6', '#5d4bb0'], items: AI },
-  { id: 'core', name: '苦海核心', tint: ['#6f87d8', '#33478f'], items: [
+  { id: 'core', name: '口嗨核心', tint: ['#6f87d8', '#33478f'], items: [
     L('口嗨音乐', '/music', '🎵', '#2f5fa8', '#152a5c'),
     L('公版书库', '/novel', '📚', '#a9763f', '#6b3f22'),
     L('口嗨论坛', '/forum', '💬', '#3f5f9e', '#1e2f5e'),
     L('工具箱', '/tools', '🧰', '#7c91a8', '#40536b'),
     L('站点导航', '/nav', '🧭', '#4d9c93', '#225b55'),
     L('模板广场', '/templates', '📋', '#e08a45', '#a85426'),
-    X('苦海阅读源码', 'https://github.com/tao537/kuhai_reader_apk', 'github.com', '🐙'),
+    X('口嗨阅读器源码', 'https://github.com/tao537/kuhai_reader_apk', 'github.com', '🐙'),
   ] },
   { id: 'arcade', name: '街机游戏', tint: ['#9b6ce0', '#5b3a9e'], items: [
     L('游戏门户', '/games', '🕹️', '#7b4fd0', '#3d2385'),
@@ -567,7 +567,7 @@ function dockIcon(item) {
    每页 16 格（4 列 × 4 行）一页正好排满 16 组；「添加图标」放在网格下方。 */
 const FOLDER_GROUPS = [
   { id: 'ai',      name: 'AI工具',     ids: ['ai'] },
-  { id: 'core',    name: '苦海核心',   ids: ['core'] },
+  { id: 'core',    name: '口嗨核心',   ids: ['core'] },
   { id: 'arcade',  name: '街机游戏',   ids: ['arcade'] },
   { id: 'read',    name: '阅读速查',   ids: ['read'] },
   { id: 'comic',   name: '漫画小说',   ids: ['comic'] },
@@ -662,7 +662,18 @@ function allFolders() {
   }
   /* 用户自定义排列：文件夹组顺序（dk_folder_order_v2）与抽屉内图标顺序（dk_item_order_v2） */
   for (const f of list) { if (!f.subgroups) f.items = applyItemOrder(f.items, f.id); }
-  return applyFolderOrder(list);
+  const ordered = applyFolderOrder(list);
+  /* 新增的「默认软件」固定靠前、「我喜欢的」固定后页顶部（用户没手动排过它们时） */
+  const saved = savedFolderIds();
+  if (!saved.includes('defaults')) {
+    const i = ordered.findIndex((f) => f.id === 'defaults');
+    if (i > 0) ordered.unshift(ordered.splice(i, 1)[0]);
+  }
+  if (!saved.includes('myfav')) {
+    const i = ordered.findIndex((f) => f.id === 'myfav');
+    if (i >= 0 && i !== ordered.length - 1) ordered.push(ordered.splice(i, 1)[0]);
+  }
+  return ordered;
 }
 
 /* ---------- 自定义排列：像手机桌面一样按住拖动换位，数据只存本机 ---------- */
@@ -1164,7 +1175,10 @@ async function resolveCity() {
     clearTimeout(timer);
     const d = await r.json();
     if (!d || d.success === false || !d.city) throw new Error('no city');
-    const city = String(d.city).replace(/市$/, '');
+    let city = String(d.city).replace(/市$/, '');
+    if (city === 'Hong Kong') city = '香港';
+    else if (city === 'Macau' || city === 'Macao') city = '澳门';
+    else if (city === 'Taipei') city = '台北';
     LS.set('dk_geo_v1', { city, ts: Date.now() });
     return city;
   } catch { return '北京'; }
