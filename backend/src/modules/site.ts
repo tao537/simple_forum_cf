@@ -245,5 +245,62 @@ routes.put('/api/admin/game-layout', async (c) => {
   return c.json({ ok: true, layout });
 });
 
+
+// ==================== 口嗨桌面运营配置（公开只读 + 管理员可改） ====================
+// 存 site_settings.data.desktop，前端首页读取：引导开关、使用时长阈值、推荐形式配比、
+// 口嗨加速器/外网重新出现策略。仅非敏感运营字段，公开接口只回这一份。
+const DEFAULT_DESKTOP_CONFIG = {
+  guideEnabled: true,        // 新用户三步引导
+  usageThresholdMin: 30,     // 累计使用时长阈值（分钟）
+  recommendBanner: 1,        // 推荐形式配比：横幅
+  recommendModal: 1,         // 推荐形式配比：弹窗
+  recommendGuide: 1,         // 推荐形式配比：引导页
+  reinjectEnabled: false,    // 用户删除「口嗨加速器 / 外网」后是否重新出现
+  reinjectDays: 7,           // 删除后多少天重新出现在首页
+};
+
+function normalizeDesktopConfig(raw: any): typeof DEFAULT_DESKTOP_CONFIG {
+  const src = (raw && typeof raw === 'object') ? raw : {};
+  const int = (v: any, min: number, max: number, fallback: number) => {
+    const n = Math.floor(Number(v));
+    return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+  };
+  return {
+    guideEnabled: src.guideEnabled !== false,
+    usageThresholdMin: int(src.usageThresholdMin, 1, 1440, DEFAULT_DESKTOP_CONFIG.usageThresholdMin),
+    recommendBanner: int(src.recommendBanner, 0, 100, DEFAULT_DESKTOP_CONFIG.recommendBanner),
+    recommendModal: int(src.recommendModal, 0, 100, DEFAULT_DESKTOP_CONFIG.recommendModal),
+    recommendGuide: int(src.recommendGuide, 0, 100, DEFAULT_DESKTOP_CONFIG.recommendGuide),
+    reinjectEnabled: src.reinjectEnabled === true,
+    reinjectDays: int(src.reinjectDays, 1, 365, DEFAULT_DESKTOP_CONFIG.reinjectDays),
+  };
+}
+
+routes.get('/api/desktop-config', async (c) => {
+  const stored = await readSettings(c.env.DB);
+  return c.json({ config: normalizeDesktopConfig(stored.desktop) });
+});
+
+routes.get('/api/admin/desktop-config', async (c) => {
+  const payload = await getAuth(c);
+  if (!payload) return c.json({ message: '请先登录' }, 401);
+  if (!(await isAdmin(c, payload.id))) return c.json({ message: '需要管理员权限' }, 403);
+  const stored = await readSettings(c.env.DB);
+  return c.json({ config: normalizeDesktopConfig(stored.desktop) });
+});
+
+routes.put('/api/admin/desktop-config', async (c) => {
+  const payload = await getAuth(c);
+  if (!payload) return c.json({ message: '请先登录' }, 401);
+  if (!(await isAdmin(c, payload.id))) return c.json({ message: '需要管理员权限' }, 403);
+  let body: any = {};
+  try { body = await c.req.json(); } catch { return c.json({ message: '请求体必须是 JSON' }, 400); }
+  const config = normalizeDesktopConfig(body.config ?? body);
+  const cur = await readSettings(c.env.DB);
+  cur.desktop = config;
+  await writeSettings(c.env.DB, cur);
+  return c.json({ ok: true, config });
+});
+
 export { DEFAULT_SETTINGS, DEFAULT_CATEGORIES, DEFAULT_SITE_CONTENT, DEFAULT_GAME_LAYOUT, getSiteSettings };
 export default routes;

@@ -1152,6 +1152,7 @@
     syncSeg('seg-width', String(settingsForm.imageMaxWidth));
     document.getElementById('q-range').value = settingsForm.imageQuality;
     document.getElementById('q-val').textContent = Number(settingsForm.imageQuality).toFixed(2);
+    loadDesktopConfig();
   }
   function syncSeg(boxId, val) {
     document.querySelectorAll(`#${boxId} button`).forEach(b =>
@@ -1184,6 +1185,39 @@
     document.getElementById('q-range').value = settingsForm.imageQuality;
     document.getElementById('q-val').textContent = settingsForm.imageQuality.toFixed(2);
     toast('已恢复默认，点击「保存设置」生效');
+  };
+
+  // ===== 口嗨桌面运营配置 =====
+  async function loadDesktopConfig() {
+    try {
+      const r = await api('/api/admin/desktop-config');
+      const c = (r && r.config) || {};
+      const set = (id, v) => { const el = document.getElementById(id); if (el) { if (el.type === 'checkbox') el.checked = !!v; else el.value = v; } };
+      set('dk-cfg-guide', c.guideEnabled !== false);
+      set('dk-cfg-usage', c.usageThresholdMin ?? 30);
+      set('dk-cfg-banner', c.recommendBanner ?? 1);
+      set('dk-cfg-modal', c.recommendModal ?? 1);
+      set('dk-cfg-guide-rec', c.recommendGuide ?? 1);
+      set('dk-cfg-reinject', !!c.reinjectEnabled);
+      set('dk-cfg-reinject-days', c.reinjectDays ?? 7);
+    } catch (e) { /* 配置读取失败不阻塞其它设置 */ }
+  }
+  window.saveDesktopConfig = async function () {
+    const val = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
+    const chk = (id) => { const el = document.getElementById(id); return !!(el && el.checked); };
+    const config = {
+      guideEnabled: chk('dk-cfg-guide'),
+      usageThresholdMin: Number(val('dk-cfg-usage')) || 30,
+      recommendBanner: Number(val('dk-cfg-banner')) || 0,
+      recommendModal: Number(val('dk-cfg-modal')) || 0,
+      recommendGuide: Number(val('dk-cfg-guide-rec')) || 0,
+      reinjectEnabled: chk('dk-cfg-reinject'),
+      reinjectDays: Number(val('dk-cfg-reinject-days')) || 7,
+    };
+    try {
+      await api('/api/admin/desktop-config', { method: 'PUT', body: JSON.stringify({ config }) });
+      toast('桌面配置已保存');
+    } catch (e) { toast(e.message, true); }
   };
 
   // ===== 启动 =====

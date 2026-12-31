@@ -540,6 +540,33 @@
         <button class="btn btn-ghost" onclick="resetSettings()">恢复默认</button>
       </div>
     </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3 style="margin:0 0 12px">口嗨桌面 · 运营配置</h3>
+      <p style="font-size:12.5px;opacity:.75;margin:0 0 12px">控制首页新用户引导、累计使用时长阈值、推荐安装口嗨桌面的形式配比，以及「口嗨加速器 / 外网」被删除后的重新出现策略。</p>
+      <div class="opt-group">
+        <label><input id="dk-cfg-guide" type="checkbox" /> 开启新用户三步引导</label>
+      </div>
+      <div class="opt-group">
+        <label>累计使用时长阈值（分钟）</label>
+        <input id="dk-cfg-usage" type="number" min="1" max="1440" value="30" style="max-width:120px" />
+      </div>
+      <div class="opt-group">
+        <label>推荐形式配比：横幅 / 弹窗 / 引导页（0 为关闭，按权重随机）</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="dk-cfg-banner" type="number" min="0" max="100" value="1" style="max-width:90px" title="横幅权重" />
+          <input id="dk-cfg-modal" type="number" min="0" max="100" value="1" style="max-width:90px" title="弹窗权重" />
+          <input id="dk-cfg-guide-rec" type="number" min="0" max="100" value="1" style="max-width:90px" title="引导页权重" />
+        </div>
+      </div>
+      <div class="opt-group">
+        <label><input id="dk-cfg-reinject" type="checkbox" /> 允许被删除的「口嗨加速器 / 外网」重新出现</label>
+        <label style="margin-top:8px">重新出现间隔（天） <input id="dk-cfg-reinject-days" type="number" min="1" max="365" value="7" style="max-width:90px" /></label>
+      </div>
+      <div class="settings-actions">
+        <button class="btn btn-primary" onclick="saveDesktopConfig()">💾 保存桌面配置</button>
+      </div>
+    </div>
   </div>
 
   <!-- ============ 数据导出 ============ -->

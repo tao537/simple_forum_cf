@@ -1,5 +1,5 @@
 /* ============================================================
-   desktop.js — 苦海桌面（个人起始页 / 个人 OS），仅 /desktop 引用。
+   desktop.js — 口嗨桌面（个人起始页 / 个人 OS），仅 /desktop 引用。
    原生 ES module，无框架、无外部字体图片 CDN、不改 common.js。
    真实数据：热搜 / 天气 / 站点图标一律经后端白名单代理 /api/proxy。
    重做于 2026-12-17（desktop-os-v2）。
@@ -211,9 +211,9 @@ const AI = [
 const FOLDERS = [
   { id: 'ai', name: 'AI工具', tint: ['#8f7ae6', '#5d4bb0'], items: AI },
   { id: 'core', name: '苦海核心', tint: ['#6f87d8', '#33478f'], items: [
-    L('苦海音乐', '/music', '🎵', '#2f5fa8', '#152a5c'),
+    L('口嗨音乐', '/music', '🎵', '#2f5fa8', '#152a5c'),
     L('公版书库', '/novel', '📚', '#a9763f', '#6b3f22'),
-    L('苦海论坛', '/forum', '💬', '#3f5f9e', '#1e2f5e'),
+    L('口嗨论坛', '/forum', '💬', '#3f5f9e', '#1e2f5e'),
     L('工具箱', '/tools', '🧰', '#7c91a8', '#40536b'),
     L('站点导航', '/nav', '🧭', '#4d9c93', '#225b55'),
     L('模板广场', '/templates', '📋', '#e08a45', '#a85426'),
@@ -228,7 +228,7 @@ const FOLDERS = [
     L('每日一题', '/games/daily', '🎯', '#d76a9c', '#8c3563'),
   ] },
   { id: 'media', name: '音乐影音', tint: ['#e58a9a', '#a84d68'], items: [
-    L('苦海音乐', '/music', '🎵', '#2f5fa8', '#152a5c'),
+    L('口嗨音乐', '/music', '🎵', '#2f5fa8', '#152a5c'),
     X('Spotify', 'https://open.spotify.com', 'open.spotify.com', '🎧'),
     X('网易云音乐', 'https://music.163.com', 'music.163.com', '🎶'),
     X('QQ音乐', 'https://y.qq.com', 'y.qq.com', '♫'),
@@ -584,20 +584,81 @@ const FOLDER_GROUPS = [
   { id: 'office',  name: '办公管理',   ids: ['office', 'work', 'finance'] },
   { id: 'restored', name: '恢复资源',  ids: ['restored'], items: RESTORED_GROUPS.flatMap((g) => g.items) },
 ];
+/* ---------- 口嗨桌面：默认软件 / 我喜欢的 / 可删除 / 合并文件夹 ---------- */
+const HIDDEN_FOLDER_KEY = 'dk_hidden_v1';   // { 文件夹id: 删除时间戳 }
+const MERGED_KEY = 'dk_merged_v1';          // { 被合并文件夹id: 目标文件夹id }
+const HIDDEN_ITEM_KEY = 'dk_hidden_items_v1'; // { 入口url: 删除时间戳 }（默认注入软件可移除）
+const FAV_KEY = 'dk_fav_v1';
+const DEFAULT_APPS = [
+  { n: '口嗨阅读器', u: '/download/', e: '📖', c1: '#8f7be8', c2: '#5b4ea8' },
+  { n: '口嗨加速器', u: '/accelerator', e: '⚡', c1: '#f2a65a', c2: '#d9782d', injected: true },
+  { n: '外网', u: '/external', e: '🌐', c1: '#5fb3d1', c2: '#2d7f9e', injected: true },
+  { n: '口嗨论坛', u: '/forum', e: '💬', c1: '#8d9bb8', c2: '#515f80' },
+  { n: '口嗨音乐', u: '/music', e: '🎵', c1: '#e58bb5', c2: '#b8507e' },
+  { n: '口嗨工具箱', u: '/tools', e: '🧰', c1: '#6fa9a0', c2: '#2e6b62' },
+];
+const FAV_DEFAULTS = [
+  { n: '口嗨论坛', u: '/forum', e: '💬', c1: '#8d9bb8', c2: '#515f80', ext: undefined },
+  { n: '口嗨音乐', u: '/music', e: '🎵', c1: '#e58bb5', c2: '#b8507e' },
+  { n: '口嗨工具箱', u: '/tools', e: '🧰', c1: '#6fa9a0', c2: '#2e6b62' },
+];
+let DK_DESKTOP_CFG = { guideEnabled: true, usageThresholdMin: 30, recommendBanner: 1, recommendModal: 1, recommendGuide: 1, reinjectEnabled: false, reinjectDays: 7 };
+function injectedHiddenMap() {
+  const m = LS.get(HIDDEN_ITEM_KEY, {});
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return {};
+  /* 运营开启「重新出现」且超过天数：到期自动清除隐藏记录 */
+  const due = DK_DESKTOP_CFG.reinjectEnabled ? DK_DESKTOP_CFG.reinjectDays * 86400000 : 0;
+  let changed = false;
+  if (due > 0) for (const k of Object.keys(m)) { if (Date.now() - Number(m[k] || 0) > due) { delete m[k]; changed = true; } }
+  if (changed) LS.set(HIDDEN_ITEM_KEY, m);
+  return m;
+}
+function hiddenFolders() {
+  const m = LS.get(HIDDEN_FOLDER_KEY, {});
+  const out = (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+  /* 运营开启「重新出现」后，被删除的默认软件文件夹到期恢复，位置回到首页 */
+  if (DK_DESKTOP_CFG.reinjectEnabled && out.defaults && Date.now() - Number(out.defaults || 0) > DK_DESKTOP_CFG.reinjectDays * 86400000) {
+    delete out.defaults;
+    LS.set(HIDDEN_FOLDER_KEY, out);
+  }
+  return out;
+}
+function defaultApps() { const hid = injectedHiddenMap(); return DEFAULT_APPS.filter((it) => !(it.injected && hid[it.u])); }
+function favItems() {
+  const v = LS.get(FAV_KEY, null);
+  return Array.isArray(v) ? v : FAV_DEFAULTS.slice();
+}
 function allFolders() {
   const map = new Map(FOLDERS.map((f) => [f.id, f]));
+  const hidden = hiddenFolders();
   const list = FOLDER_GROUPS.map((g) => ({
     id: g.id, name: g.name,
     tint: (map.get(g.ids[0]) && map.get(g.ids[0]).tint) || ['#7b8fd0', '#3f528f'],
     items: g.ids.flatMap((id) => (map.get(id) && map.get(id).items) || []),
   }));
+  /* 默认软件（靠前位置）与「我喜欢的」（后页顶部）：都可移除，可由后台配置重新出现 */
+  if (!hidden.defaults) list.unshift({ id: 'defaults', name: '默认软件', special: true, tint: ['#7f6ee0', '#4f41a8'], items: defaultApps() });
   const custom = LS.get('dk_custom_v2', []);
-  if (custom.length) list.push({ id: 'custom', name: '我的添加', tint: ['#6fa9a0', '#2e6b62'], items: custom });
+  if (custom.length) list.push({ id: 'custom', name: '我的添加', special: true, tint: ['#6fa9a0', '#2e6b62'], items: custom });
+  if (!hidden.myfav) list.push({ id: 'myfav', name: '我喜欢的', special: true, tint: ['#f0a5b8', '#c95f86'], items: favItems() });
   /* 恢复资源：抽屉内按原栏目分组展示（150 条），不占额外文件夹格 */
   const restored = list.find((x) => x.id === 'restored');
   if (restored) {
     restored.items = RESTORED_GROUPS.flatMap((g) => g.items);
     restored.subgroups = RESTORED_GROUPS.map((g) => ({ name: g.name.replace(' · 恢复', ''), items: g.items }));
+  }
+  /* 合并文件夹：被拖到一起的文件夹，入口并入目标文件夹 */
+  const merged = LS.get(MERGED_KEY, {});
+  if (merged && typeof merged === 'object' && !Array.isArray(merged)) {
+    for (const src of Object.keys(merged)) {
+      const tgt = list.find((x) => x.id === merged[src]);
+      const from = list.find((x) => x.id === src);
+      if (!tgt || !from) continue;
+      const seen = new Set(tgt.items.map((it) => it.u));
+      tgt.items = tgt.items.concat(from.items.filter((it) => !seen.has(it.u)));
+      const idx = list.indexOf(from);
+      if (idx >= 0) list.splice(idx, 1);
+    }
   }
   /* 用户自定义排列：文件夹组顺序（dk_folder_order_v2）与抽屉内图标顺序（dk_item_order_v2） */
   for (const f of list) { if (!f.subgroups) f.items = applyItemOrder(f.items, f.id); }
@@ -734,6 +795,15 @@ function makeSortable(container, opts) {
     if (!target || target === d.item || !container.contains(target)) return;
     const list = items();
     const from = list.indexOf(d.item), to = list.indexOf(target);
+    if (opts.onMerge && from >= 0 && to >= 0 && from !== to) {
+      if (d.hoverTarget !== target) { d.hoverTarget = target; d.hoverAt = performance.now(); }
+      else if (performance.now() - d.hoverAt > 650 && !d.merging) {
+        d.merging = true;
+        opts.onMerge(keyOf(d.item), keyOf(target));
+        endDrag();
+        return;
+      }
+    } else { d.hoverTarget = null; }
     if (from < 0 || to < 0 || from === to) return;
     const before = new Map(list.map((n) => [n, n.getBoundingClientRect()]));
     if (from < to) container.insertBefore(d.item, target.nextSibling);
@@ -887,12 +957,73 @@ function renderFolders() {
     name.textContent = f.name;
     wrap.appendChild(box);
     wrap.appendChild(name);
+    if (f.special) {
+      const del = document.createElement('button');
+      del.className = 'dk-folder-del';
+      del.type = 'button';
+      del.setAttribute('aria-label', '移除文件夹 ' + f.name);
+      del.title = '从桌面移除「' + f.name + '」';
+      del.textContent = '×';
+      del.addEventListener('click', (ev) => {
+        ev.preventDefault(); ev.stopPropagation();
+        if (!window.confirm('从桌面移除「' + f.name + '」？')) return;
+        const m = hiddenFolders(); m[f.id] = Date.now(); LS.set(HIDDEN_FOLDER_KEY, m);
+        FOLDER_PAGE.idx = 0; renderFolders();
+        toast('已移除「' + f.name + '」');
+      });
+      wrap.appendChild(del);
+    }
     grid.appendChild(wrap);
   }
   renderPager();
   updateOrderUi();
 }
 
+function drawerCell(item, folder) {
+  const wrap = document.createElement('div');
+  wrap.className = 'dk-app-wrap';
+  wrap.appendChild(appLink(item));
+  const favs = favItems();
+  const inFav = favs.some((x) => x.u === item.u);
+  const star = document.createElement('button');
+  star.type = 'button';
+  star.className = 'dk-favbtn' + (inFav ? ' dk-favbtn-on' : '');
+  star.title = inFav ? '从「我喜欢的」移除' : '加入「我喜欢的」';
+  star.setAttribute('aria-label', star.title);
+  star.textContent = inFav ? '★' : '☆';
+  star.addEventListener('click', (ev) => {
+    ev.preventDefault(); ev.stopPropagation();
+    let list = favItems();
+    if (list.some((x) => x.u === item.u)) list = list.filter((x) => x.u !== item.u);
+    else list = list.concat([{ n: item.n, u: item.u, e: item.e, domain: item.domain, c1: item.c1, c2: item.c2, ext: item.ext }]);
+    LS.set(FAV_KEY, list);
+    star.classList.toggle('dk-favbtn-on', inFav ? false : true);
+    star.textContent = star.classList.contains('dk-favbtn-on') ? '★' : '☆';
+    star.title = star.classList.contains('dk-favbtn-on') ? '从「我喜欢的」移除' : '加入「我喜欢的」';
+    toast(star.classList.contains('dk-favbtn-on') ? '已加入「我喜欢的」' : '已从「我喜欢的」移除');
+    if (folder && folder.id === 'myfav') { const cur = allFolders().find((x) => x.id === 'myfav'); if (cur) openDrawer(cur); }
+  });
+  wrap.appendChild(star);
+  if (item.injected) {
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'dk-app-del';
+    del.title = '从桌面移除';
+    del.setAttribute('aria-label', '从桌面移除 ' + item.n);
+    del.textContent = '×';
+    del.addEventListener('click', (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      if (!window.confirm('从桌面移除「' + item.n + '」？')) return;
+      const m = injectedHiddenMap(); m[item.u] = Date.now(); LS.set(HIDDEN_ITEM_KEY, m);
+      const cur = allFolders().find((x) => x.id === 'defaults');
+      if (cur) openDrawer(cur); else closeDrawer();
+      renderFolders();
+      toast('已移除「' + item.n + '」');
+    });
+    wrap.appendChild(del);
+  }
+  return wrap;
+}
 function openDrawer(f) {
   CURRENT_DRAWER = f;
   $('dkDrawerTitle').textContent = f.name + ' · ' + f.items.length + ' 个入口';
@@ -911,13 +1042,13 @@ function openDrawer(f) {
       hd.textContent = sg.name + ' · ' + sg.items.length;
       const grid = document.createElement('div');
       grid.className = 'dk-drawer-grid dk-restore-grid';
-      for (const item of sg.items) grid.appendChild(appLink(item));
+      for (const item of sg.items) grid.appendChild(drawerCell(item, f));
       box.append(hd, grid);
       g.appendChild(box);
     }
   } else {
     g.style.gridTemplateColumns = '';
-    for (const item of f.items) g.appendChild(appLink(item));
+    for (const item of f.items) g.appendChild(drawerCell(item, f));
   }
   $('dkMask').hidden = false;
   $('dkDrawer').hidden = false;
@@ -1021,9 +1152,30 @@ function weatherEmoji(w) {
   for (const [k, e] of WEATHER_EMOJI) if (String(w || '').includes(k)) return e;
   return '🌤️';
 }
+async function resolveCity() {
+  const pref = LS.get('dk_city_v2', '__auto');
+  if (pref && pref !== '__auto') return pref;
+  const cache = LS.get('dk_geo_v1', null);
+  if (cache && cache.city && Date.now() - Number(cache.ts || 0) < 12 * 3600000) return cache.city;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    const r = await fetch('https://ipwho.is/', { signal: ctrl.signal });
+    clearTimeout(timer);
+    const d = await r.json();
+    if (!d || d.success === false || !d.city) throw new Error('no city');
+    const city = String(d.city).replace(/市$/, '');
+    LS.set('dk_geo_v1', { city, ts: Date.now() });
+    return city;
+  } catch { return '北京'; }
+}
 async function loadWeather() {
-  const city = LS.get('dk_city_v2', '北京');
-  $('dkCity').value = city;
+  const city = await resolveCity();
+  const sel = $('dkCity');
+  if (![...sel.options].some((o) => o.value === city)) {
+    const opt = document.createElement('option'); opt.value = city; opt.textContent = city; sel.appendChild(opt);
+  }
+  sel.value = city;
   try {
     const d = await getJson('https://uapis.cn/api/v1/misc/weather?city=' + encodeURIComponent(city) + '&extended=true&forecast=true');
     if (typeof d.temperature !== 'number') throw new Error('bad weather');
@@ -1098,6 +1250,38 @@ function renderCount() {
   const pay = new Date(now.getFullYear(), now.getMonth(), 15) > now ? new Date(now.getFullYear(), now.getMonth(), 15) : new Date(now.getFullYear(), now.getMonth() + 1, 15);
   $('dkMiniPay').textContent = Math.ceil((pay - now) / 86400000) + '天';
   $('dkMiniDay').textContent = dayOfYear(now);
+}
+let FISH_AUDIO_CTX = null;
+function playFishSound() {
+  if (LS.get('dk_fish_mute_v1', false)) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!FISH_AUDIO_CTX) FISH_AUDIO_CTX = new AC();
+    const ctx = FISH_AUDIO_CTX;
+    if (ctx.state === 'suspended') ctx.resume();
+    const now = ctx.currentTime;
+    // 木鱼音：短促木质敲击（三角波 + 正弦泛音，快速衰减）
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.09);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.35, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.2);
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(1760, now);
+    gain2.gain.setValueAtTime(0.0001, now);
+    gain2.gain.exponentialRampToValueAtTime(0.12, now + 0.004);
+    gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+    osc2.connect(gain2).connect(ctx.destination);
+    osc2.start(now); osc2.stop(now + 0.09);
+  } catch { /* 浏览器不支持音频时静默降级 */ }
 }
 function renderFish() {
   const n = LS.get('dk_fish_v2', 0);
@@ -1376,6 +1560,16 @@ function bind() {
   folderSort = makeSortable($('dkFolderGrid'), {
     itemSelector: '.dk-folder',
     onReorder: saveFolderOrderDom,
+    onMerge: (srcId, tgtId) => {
+      if (srcId === tgtId) return;
+      const merged = LS.get(MERGED_KEY, {});
+      const map = (merged && typeof merged === 'object' && !Array.isArray(merged)) ? merged : {};
+      map[srcId] = tgtId;
+      LS.set(MERGED_KEY, map);
+      FOLDER_PAGE.idx = 0;
+      renderFolders();
+      toast('已合并文件夹，入口并入目标文件夹');
+    },
   });
   makeSortable($('dkDrawerGrid'), {
     itemSelector: '.dk-app',
@@ -1383,7 +1577,10 @@ function bind() {
     onReorder: () => { if (CURRENT_DRAWER) saveDrawerOrderDom(CURRENT_DRAWER.id); },
   });
   $('dkResetOrder').addEventListener('click', () => {
-    try { localStorage.removeItem(FOLDER_ORDER_KEY); localStorage.removeItem(ITEM_ORDER_KEY); } catch { /* 隐私模式忽略 */ }
+    try {
+      localStorage.removeItem(FOLDER_ORDER_KEY); localStorage.removeItem(ITEM_ORDER_KEY);
+      localStorage.removeItem(HIDDEN_FOLDER_KEY); localStorage.removeItem(MERGED_KEY); localStorage.removeItem(HIDDEN_ITEM_KEY);
+    } catch { /* 隐私模式忽略 */ }
     FOLDER_PAGE.idx = 0;
     renderFolders();
     toast('已恢复默认排列');
@@ -1407,16 +1604,38 @@ function bind() {
     if (Math.abs(dx) < 48) return;
     setFolderPage(FOLDER_PAGE.idx + (dx < 0 ? 1 : -1));
   }, { passive: true });
-  $('dkCity').addEventListener('change', (e) => { LS.set('dk_city_v2', e.target.value); loadWeather(); });
+  $('dkCity').addEventListener('change', (e) => {
+    const v = e.target.value;
+    if (v === '__auto') { LS.set('dk_city_v2', '__auto'); try { localStorage.removeItem('dk_geo_v1'); } catch {} }
+    else LS.set('dk_city_v2', v);
+    loadWeather();
+  });
   $('dkCountTarget').addEventListener('change', (e) => { LS.set('dk_count_v2', e.target.value); renderCount(); });
   $('dkFishBtn').addEventListener('click', () => {
     const n = LS.get('dk_fish_v2', 0) + 1;
     LS.set('dk_fish_v2', n);
     renderFish();
+    playFishSound();
     const b = $('dkFishBtn');
     b.classList.add('dk-hit');
     setTimeout(() => b.classList.remove('dk-hit'), 160);
   });
+  const muteBtn = $('dkFishMute');
+  if (muteBtn) {
+    const syncMute = () => {
+      const muted = LS.get('dk_fish_mute_v1', false);
+      muteBtn.textContent = muted ? '🔇' : '🔊';
+      muteBtn.setAttribute('aria-pressed', String(!muted));
+      muteBtn.title = muted ? '点击开启木鱼音效' : '点击静音';
+    };
+    syncMute();
+    muteBtn.addEventListener('click', () => {
+      const muted = !LS.get('dk_fish_mute_v1', false);
+      LS.set('dk_fish_mute_v1', muted);
+      syncMute();
+      if (!muted) playFishSound();
+    });
+  }
   $('dkSinceInput').addEventListener('change', (e) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) return;
     LS.set('dk_since_v2', e.target.value);
@@ -1459,7 +1678,21 @@ function bind() {
 }
 
 /* ---------- 启动 ---------- */
+async function loadDesktopConfig() {
+  try {
+    const r = await fetch('https://api.kuhai.de5.net/api/desktop-config', { cache: 'no-store' });
+    const d = await r.json();
+    if (d && d.config) {
+      DK_DESKTOP_CFG = { ...DK_DESKTOP_CFG, ...d.config };
+      window.DK_DESKTOP_CFG = DK_DESKTOP_CFG;
+      window.dispatchEvent(new CustomEvent('dk-config', { detail: DK_DESKTOP_CFG }));
+      renderFolders();
+    }
+  } catch { /* 接口不可用时沿用默认值 */ }
+}
 function boot() {
+  window.DK_DESKTOP_CFG = DK_DESKTOP_CFG;
+  loadDesktopConfig();
   applyWallpaper();
   document.body.dataset.live = LS.get('dk_live_v2', true) ? '1' : '0';
   renderLiveBtn();
@@ -1480,7 +1713,7 @@ function boot() {
   setInterval(() => { if ($('dkHotTime').textContent === '暂时无法获取') loadHot(); }, 120000);
 }
 
-boot();
+window.DK = { openItem, remember, toast, LS }; boot();
 
 /* ============================================================
    macOS 高仿层：菜单栏 / 下拉菜单 / 控制中心 / 轻音乐
@@ -1594,7 +1827,7 @@ const MENUS = {
   apple: [
     { t: '关于这台桌面', act: 'about' }, { sep: 1 },
     { t: '系统设置…', k: '⌘,', act: 'control' }, { sep: 1 },
-    { t: '苦海论坛', act: 'open:/forum' }, { t: '站点导航', act: 'open:/nav' },
+    { t: '口嗨论坛', act: 'open:/forum' }, { t: '站点导航', act: 'open:/nav' },
   ],
   file: [
     { t: '新建自定义图标', k: '⌘N', act: 'custom' }, { t: '打开工具箱', act: 'open:/tools' },
@@ -1610,7 +1843,7 @@ const MENUS = {
     { sep: 1 }, { t: '显示/隐藏 Dock', act: 'dock' },
   ],
   go: [
-    { t: '苦海音乐', act: 'open:/music' }, { t: '公版书库', act: 'open:/novel' },
+    { t: '口嗨音乐', act: 'open:/music' }, { t: '公版书库', act: 'open:/novel' },
     { t: '街机游戏', act: 'open:/games' }, { sep: 1 }, { t: '智能助手导航', act: 'open:/ai-nav' },
   ],
   window: [
@@ -1672,7 +1905,7 @@ function showAbout() {
   const pop = $('dkMenuPop');
   pop.innerHTML = '<div class="dk-menu-title">关于这台桌面</div>'
     + '<div class="dk-menu-sep" role="separator"></div>'
-    + '<div class="dk-menu-title" style="font-weight:500;line-height:1.7;color:#5b5278">苦海桌面 2026.12<br>浅色磨砂 · macOS 风格<br>热搜 / 天气来自公开接口<br>轻音乐为本机合成</div>';
+    + '<div class="dk-menu-title" style="font-weight:500;line-height:1.7;color:#5b5278">口嗨桌面 2026.12<br>浅色磨砂 · macOS 风格<br>热搜 / 天气来自公开接口<br>轻音乐为本机合成</div>';
   pop.style.left = '10px';
   pop.hidden = false;
 }
@@ -1785,12 +2018,12 @@ function installCopy() {
     ok: '', hint: 'iOS 用分享菜单添加', btn: '查看方法', disabled: false,
   };
   if (INSTALL.canInstall) return {
-    title: '把苦海桌面装到本机',
+    title: '把口嗨桌面装到本机',
     text: '点「安装到本机」即可像应用一样打开：独立窗口、不占标签页，离线也能看到桌面。',
     ok: '安装到本机', hint: '可安装 · 独立窗口', btn: '安装', disabled: false,
   };
   return {
-    title: '把苦海桌面装到本机',
+    title: '把口嗨桌面装到本机',
     text: '当前浏览器没有弹出安装提示时，可在浏览器菜单里选「安装应用 / 添加到主屏幕」；安装只在本机生效。',
     ok: '', hint: '用浏览器菜单安装', btn: '查看方法', disabled: false,
   };
