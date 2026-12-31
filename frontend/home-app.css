@@ -362,7 +362,7 @@ body.hm-editing .hm-del { display: flex; }
 @media (min-width: 900px) {
   .hm-screen { max-width: 520px; margin: 0 auto; box-shadow: 0 0 0 1px rgba(91,78,168,.08), 0 30px 80px rgba(60,48,120,.18); }
   body.hm-body { background: #ded8f2; }
-  .hm-below { max-width: 760px; margin: 0 auto; }
+  .hm-below { max-width: 520px; margin: 0 auto; }
 }
 /* 减少动效 */
 @media (prefers-reduced-motion: reduce) {
