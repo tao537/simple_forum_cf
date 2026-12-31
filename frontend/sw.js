@@ -21,7 +21,7 @@
    2026-12-18 11:30 两版改版：右侧模式栏（主页/学习/二次元/娱乐/办公/生活/AI/工具，原地切换）+ 紧凑排版 + 壁纸随机/自定义（v12）。
    ============================================================ */
 
-const VERSION = 'v13';
+const VERSION = 'v14';
 const CACHE_PREFIX = 'kuhai-music-';
 const CACHE = CACHE_PREFIX + VERSION;
 
@@ -44,6 +44,9 @@ const DESKTOP_SHELL_PATHS = [
   '/desktop',
   '/desktop.css',
   '/desktop.js',
+  '/desktop-data.js',
+  '/home-app.js',
+  '/home-app.css',
   '/home-extra.js',
   '/home-extra.css',
   '/manifest-desktop.webmanifest',

@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>口嗨桌面 · 简约版 — 热搜、天气、日历与工具入口一站直达 | 口嗨</title>
+<title>口嗨桌面 — 手机上的软件桌面，翻页图标、文件夹与工具入口一站直达 | 口嗨</title>
 <style>.dk-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
-<meta name="description" content="口嗨桌面（简约版）：浅色柔和的个人起始页。实时热搜、城市天气、倒计时、日历、电子木鱼、纪念日，以及 AI 工具、口嗨音乐、公版书库、街机游戏、工具箱、速查模板等合规入口，一屏直达。">
+<meta name="description" content="口嗨桌面：面向手机用户的软件桌面。翻页图标、拖拽整理、文件夹、我喜欢的、口嗨阅读器、口嗨加速器、外网教程，还有天气定位、电子木鱼、日历、倒计时与实时热搜。">
 <link rel="canonical" href="https://kuhai.de5.net/">
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#e9e4f7">
@@ -13,407 +13,253 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="口嗨桌面">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="/desktop.css?v=20270101a">
 <!-- 社交分享卡片 -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="口嗨桌面 · 简约版 — 热搜、天气、日历与工具入口一站直达 | 口嗨">
-<meta property="og:description" content="口嗨桌面（简约版）：浅色柔和的个人起始页。实时热搜、城市天气、倒计时、日历、电子木鱼、纪念日，以及 AI 工具、口嗨音乐、公版书库、街机游戏、工具箱、速查模板等合规入口，一屏直达。">
+<meta property="og:title" content="口嗨桌面 — 手机上的软件桌面，翻页图标、文件夹与工具入口一站直达 | 口嗨">
+<meta property="og:description" content="口嗨桌面：面向手机用户的软件桌面。翻页图标、拖拽整理、文件夹、我喜欢的、口嗨阅读器、口嗨加速器、外网教程，还有天气定位、电子木鱼、日历、倒计时与实时热搜。">
 <meta property="og:url" content="https://kuhai.de5.net/">
 <meta property="og:site_name" content="口嗨">
 <meta name="twitter:card" content="summary">
 <!-- 站点结构化数据 -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"口嗨","url":"https://kuhai.de5.net/","inLanguage":"zh-CN"}
+{"@context":"https://schema.org","@type":"WebSite","name":"口嗨","alternateName":["口嗨桌面","口嗨论坛"],"url":"https://kuhai.de5.net/","inLanguage":"zh-CN"}
 </script>
 <link rel="stylesheet" href="/site-nav.css?v=20261220a">
-<link rel="stylesheet" href="/home-extra.css?v=20270101a">
 <link rel="alternate" type="application/atom+xml" title="口嗨文章" href="/feed.xml">
+<link rel="stylesheet" href="/home-extra.css?v=20270101a">
+<link rel="stylesheet" href="/home-app.css?v=20270101a">
 </head>
-<body data-wall="0" data-live="1">
+<body class="hm-body">
 
-<h1 class="dk-sr-only">口嗨桌面 · 简约版：个人起始页，热搜、天气、倒计时与常用工具一站直达</h1>
+<h1 class="dk-sr-only">口嗨桌面：面向手机用户的软件桌面，翻页图标、文件夹与常用工具入口一站直达</h1>
 
-<!-- 壁纸：纯 CSS 渐变 + 柔光波纹，无任何外链图片 -->
-<div class="dk-wall" aria-hidden="true">
-  <span class="dk-wall-photo" id="dkWallPhoto"></span>
-  <span class="dk-wave dk-wave-a"></span>
-  <span class="dk-wave dk-wave-b"></span>
-  <span class="dk-wave dk-wave-c"></span>
-  <span class="dk-glow dk-glow-a"></span>
-  <span class="dk-glow dk-glow-b"></span>
-</div>
-
-
-<!-- macOS 风格菜单栏：固定在屏幕顶端，磨砂半透明 -->
-<header class="dk-menubar" aria-label="桌面菜单栏">
-  <div class="dk-menu-left">
-    <button class="dk-status dk-apple" id="dkAppleBtn" type="button" title="关于这台桌面" aria-label="关于这台桌面">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-        <path d="M16.2 12.8c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.3-.1-2.6.8-3.3.8-.7 0-1.8-.8-2.9-.8-1.5 0-2.9.9-3.6 2.2-1.6 2.7-.4 6.7 1.1 8.9.8 1.1 1.6 2.3 2.8 2.2 1.1 0 1.5-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.1 2.7-2.2.8-1.2 1.2-2.4 1.2-2.5 0 0-2.3-.9-2.5-3.6z"/>
-        <path d="M14 5.9c.6-.7 1-1.7.9-2.7-.9 0-2 .6-2.6 1.3-.6.7-1.1 1.7-.9 2.7 1 0 2-.5 2.6-1.3z"/>
-      </svg>
-    </button>
-    <span class="dk-app-name">口嗨桌面</span>
-    <nav class="dk-menus" aria-label="应用菜单">
-      <button class="dk-menu-item" data-menu="file" type="button">文件</button>
-      <button class="dk-menu-item" data-menu="edit" type="button">编辑</button>
-      <button class="dk-menu-item" data-menu="view" type="button">显示</button>
-      <button class="dk-menu-item" data-menu="go" type="button">前往</button>
-      <button class="dk-menu-item" data-menu="window" type="button">窗口</button>
-      <button class="dk-menu-item" data-menu="help" type="button">帮助</button>
-    </nav>
+<!-- 首屏：仿手机桌面（一屏高度） -->
+<div class="hm-screen" id="hmScreen">
+  <div class="hm-wall" aria-hidden="true">
+    <span class="hm-wall-blob hm-wall-a"></span>
+    <span class="hm-wall-blob hm-wall-b"></span>
+    <span class="hm-wall-blob hm-wall-c"></span>
   </div>
-  <div class="dk-menu-right">
-    <button class="dk-status dk-music-status" id="dkMusicBtn" type="button" title="播放轻音乐" aria-label="播放轻音乐" aria-pressed="false">
-      <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M15.5 2.2v9.3a3 3 0 1 1-1.6-2.65V5.1l-6.2 1.4v7.1a3 3 0 1 1-1.6-2.65V5.25z"/></svg>
-    </button>
-    <button class="dk-status dk-inst-status" id="dkInstallBtn" type="button" title="安装到本机" aria-label="安装到本机" aria-pressed="false">
-      <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5v9"/><path d="M6.5 8.5 10 12l3.5-3.5"/><path d="M3.5 14.5v2h13v-2"/></svg>
-    </button>
-    <span class="dk-status dk-wifi" title="已连接" aria-hidden="true">
-      <svg viewBox="0 0 20 16" width="15" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1.5 5.2a13 13 0 0 1 17 0"/><path d="M4.3 8.4a9 9 0 0 1 11.4 0"/><path d="M7.1 11.4a5 5 0 0 1 5.8 0"/><circle cx="10" cy="14" r="1.1" fill="currentColor" stroke="none"/></svg>
-    </span>
-    <button class="dk-status" id="dkControlBtn" type="button" title="控制中心" aria-label="控制中心" aria-expanded="false">
-      <svg viewBox="0 0 20 16" width="15" height="12" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="7" height="12" rx="3.5" opacity=".55"/><rect x="12" y="2" width="7" height="12" rx="3.5" opacity=".55"/><rect x="8.2" y="2.8" width="3.6" height="3.6" rx="1.8"/><rect x="8.2" y="9.6" width="3.6" height="3.6" rx="1.8"/></svg>
-    </button>
-    <span class="dk-menu-date" id="dkMenuDate">--</span>
-    <span class="dk-menu-clock" id="dkMenuClock">--:--</span>
-  </div>
-</header>
 
-<!-- 菜单栏下拉 -->
-<div class="dk-pop dk-menu-pop" id="dkMenuPop" hidden role="menu" aria-label="下拉菜单"></div>
-
-<!-- 控制中心 -->
-<section class="dk-pop dk-control" id="dkControl" hidden aria-label="控制中心">
-  <div class="dk-ctl-hd"><strong>控制中心</strong><button class="dk-ctl-x" id="dkControlClose" type="button" aria-label="关闭控制中心">✕</button></div>
-  <div class="dk-ctl-card">
-    <div class="dk-ctl-row">
-      <button class="dk-ctl-toggle" id="dkControlMusic" type="button" aria-pressed="false"><span>♫</span></button>
-      <div class="dk-ctl-info"><b>轻音乐</b><small>环境舒缓 · 本机合成</small></div>
+  <header class="hm-status">
+    <div class="hm-status-time" id="hmStatusTime">--:--</div>
+    <div class="hm-brand" aria-label="口嗨桌面">
+      <span class="hm-logo" aria-hidden="true">嗨</span>
+      <span class="hm-brand-tx">口嗨桌面</span>
     </div>
-    <label class="dk-ctl-vol">音量 <input id="dkMusicVol" type="range" min="0" max="100" value="35" aria-label="轻音乐音量"></label>
-  </div>
-  <div class="dk-ctl-card">
-    <div class="dk-ctl-row"><span class="dk-ctl-ico">◉</span><div class="dk-ctl-info"><b>动态壁纸</b><small>柔光缓慢流动</small></div><button class="dk-ctl-switch" id="dkControlLive" type="button" aria-pressed="true">开</button></div>
-    <div class="dk-ctl-row"><span class="dk-ctl-ico">🎨</span><div class="dk-ctl-info"><b>桌面外观</b><small>4 套浅色渐变</small></div><button class="dk-ctl-switch" id="dkControlWall" type="button">切换</button></div>
-  </div>
-  <div class="dk-ctl-card dk-inst-ctl">
-    <div class="dk-ctl-row"><span class="dk-ctl-ico">⬇</span><div class="dk-ctl-info"><b>安装到本机</b><small id="dkInstCtlHint">独立窗口 · 离线可用</small></div><button class="dk-ctl-switch" id="dkControlInstall" type="button">安装</button></div>
-  </div>
-  <div class="dk-ctl-foot">⌘ 口嗨桌面 · 数据来自公开接口</div>
-</section>
-
-<main class="dk-stage">
-
-  <!-- 右侧模式栏：点分类整页原地切换内容；壁纸按钮打开预设/随机/自定义 -->
-  <aside class="dk-modes" id="dkModes" aria-label="桌面模式与壁纸">
-    <button class="dk-mode-btn dk-on" type="button" data-mode="home" aria-pressed="true" title="主页"><span class="dk-mode-ico" aria-hidden="true">⌂</span><span class="dk-mode-tx">主页</span></button>
-    <button class="dk-mode-btn" type="button" data-mode="study" aria-pressed="false" title="学习"><span class="dk-mode-ico" aria-hidden="true">✎</span><span class="dk-mode-tx">学习</span></button>
-    <button class="dk-mode-btn" type="button" data-mode="anime" aria-pressed="false" title="二次元"><span class="dk-mode-ico" aria-hidden="true">✦</span><span class="dk-mode-tx">二次元</span></button>
-    <button class="dk-mode-btn" type="button" data-mode="fun" aria-pressed="false" title="娱乐"><span class="dk-mode-ico" aria-hidden="true">♪</span><span class="dk-mode-tx">娱乐</span></button>
-    <button class="dk-mode-btn" type="button" data-mode="office" aria-pressed="false" title="办公"><span class="dk-mode-ico" aria-hidden="true">▤</span><span class="dk-mode-tx">办公</span></button>
-    <button class="dk-mode-btn" type="button" data-mode="life" aria-pressed="false" title="生活"><span class="dk-mode-ico" aria-hidden="true">☕</span><span class="dk-mode-tx">生活</span></button>
-    <button class="dk-mode-btn" type="button" data-mode="ai" aria-pressed="false" title="AI"><span class="dk-mode-ico" aria-hidden="true">✧</span><span class="dk-mode-tx">AI</span></button>
-    <button class="dk-mode-btn" type="button" data-mode="tools" aria-pressed="false" title="工具"><span class="dk-mode-ico" aria-hidden="true">⚙</span><span class="dk-mode-tx">工具</span></button>
-    <div class="dk-mode-sep" role="separator"></div>
-    <button class="dk-mode-btn dk-mode-wallbtn" type="button" id="dkWallOpen" aria-haspopup="dialog" aria-expanded="false" title="壁纸：预设 / 随机 / 自定义"><span class="dk-mode-ico" aria-hidden="true">◐</span><span class="dk-mode-tx">壁纸</span></button>
-  </aside>
-
-  <!-- 壁纸面板：4 套预设 + 随机 + 本地自定义图片 -->
-  <div class="dk-wallpop" id="dkWallPop" hidden role="dialog" aria-label="壁纸设置">
-    <div class="dk-wallpop-hd"><strong>壁纸</strong><button class="dk-wallpop-x" id="dkWallPopClose" type="button" aria-label="关闭">✕</button></div>
-    <div class="dk-wallpop-sw" id="dkWallSw" role="group" aria-label="预设壁纸">
-      <button type="button" data-wall-i="0">浅紫</button>
-      <button type="button" data-wall-i="1">暖橘</button>
-      <button type="button" data-wall-i="2">薄荷</button>
-      <button type="button" data-wall-i="3">樱粉</button>
+    <div class="hm-status-actions">
+      <button class="hm-topbtn" id="hmInstallBtn" type="button" title="安装到主屏" aria-label="安装到主屏">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5v9"/><path d="M6.5 8.5 10 12l3.5-3.5"/><path d="M3.5 14.5v2h13v-2"/></svg>
+      </button>
+      <button class="hm-topbtn" id="hmEditBtn" type="button" aria-pressed="false">整理</button>
+      <button class="hm-topbtn" id="hmMenuBtn" type="button" aria-label="更多" title="更多">⋯</button>
     </div>
-    <div class="dk-wallpop-row">
-      <button type="button" id="dkWallRandom">🎲 随机</button>
-      <label class="dk-wall-up">🖼 自定义<input id="dkWallFile" type="file" accept="image/*" hidden></label>
-      <button type="button" id="dkWallClear" hidden>清除自定义</button>
-    </div>
-    <p class="dk-wallpop-tip" id="dkWallTip">点色块换预设，或随机换一张；自定义图片压缩后只存本机浏览器。</p>
-  </div>
-
-  <!-- 右上胶囊 -->
-  <div class="dk-topright">
-    <a class="dk-pill" href="/forum" target="_blank" rel="noopener" title="到口嗨论坛反馈问题" aria-label="反馈问题">✎ <span class="dk-fb-text">反馈问题</span></a>
-    <div class="dk-topright-col">
-      <button class="dk-pill dk-live" id="dkLiveBtn" type="button" title="关闭动态壁纸（回到静态柔光）" aria-pressed="true"><span class="dk-live-dot"></span><span class="dk-live-text">动态 · 开</span></button>
-      <button class="dk-pill dk-music-pill" id="dkMusicPill" type="button" title="播放轻音乐（本机合成，无网络请求）" aria-pressed="false"><span class="dk-music-note" aria-hidden="true">♫</span><span class="dk-music-text">轻音乐 · 关</span></button>
-    </div>
-    <button class="dk-pill" id="dkWallBtn" type="button" title="切换浅色壁纸">⟳ 换个背景</button>
-  </div>
-
-  <!-- 左上大时钟 -->
-  <header class="dk-clockbox">
-    <div class="dk-clock" id="dkClock">--:--</div>
-    <div class="dk-date" id="dkDate">加载中…</div>
   </header>
 
-  <!-- 中上搜索卡 + AI 胶囊 -->
-  <section class="dk-searchcard" aria-label="搜索与 AI 快捷入口">
-    <form class="dk-searchrow" id="dkSearchForm" role="search">
-      <span class="dk-search-ico" aria-hidden="true">🔍</span>
-      <input id="dkSearchInput" class="dk-searchinput" type="search" placeholder="搜你想搜 看你想看" autocomplete="off" aria-label="搜索">
-      <button class="dk-searchgo" type="submit" aria-label="搜索">搜索</button>
-    </form>
-    <div class="dk-airow" id="dkAiRow">
-      <button class="dk-ai dk-ai-ask" data-ai="ask" type="button"><span class="dk-ai-dot">✦</span>问AI</button>
-      <a class="dk-ai" href="https://www.doubao.com/chat/" target="_blank" rel="noopener" data-name="豆包"><span class="dk-ai-dot">🫘</span>豆包</a>
-      <a class="dk-ai" href="https://yuanbao.tencent.com" target="_blank" rel="noopener" data-name="元宝"><span class="dk-ai-dot">💠</span>元宝</a>
-      <a class="dk-ai" href="https://chat.qwen.ai" target="_blank" rel="noopener" data-name="通义千问"><span class="dk-ai-dot">🌀</span>通义千问</a>
-      <a class="dk-ai" href="https://chat.deepseek.com" target="_blank" rel="noopener" data-name="DeepSeek"><span class="dk-ai-dot">🐳</span>DeepSeek</a>
+  <!-- 桌面分页：第 1 页默认软件，往右页面为「我喜欢的」与分类文件夹 -->
+  <div class="hm-pager" id="hmPager" aria-label="软件桌面分页"></div>
+
+  <!-- 页码点 -->
+  <nav class="hm-dots" id="hmDots" aria-label="桌面页码"></nav>
+
+  <!-- 搜索条（iOS 桌面底部搜索样式） -->
+  <form class="hm-search" id="hmSearchForm" role="search" aria-label="搜索">
+    <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.4"/><path d="m12.8 12.8 4 4"/></svg>
+    <input id="hmSearchInput" type="search" placeholder="搜索或输入网址" autocomplete="off" aria-label="搜索">
+    <button id="hmAiAskBtn" type="button" aria-label="问 AI">✦ AI</button>
+  </form>
+
+  <!-- 底部 Dock：常用软件 -->
+  <nav class="hm-dock" id="hmDock" aria-label="常用软件"></nav>
+
+  <!-- 首屏向下提示（home-extra.js 接管显隐） -->
+  <button class="dk-scroll-hint hm-hint" id="dkScrollHint" type="button" aria-label="向下滚动" hidden>
+    <span aria-hidden="true">⌄</span>
+  </button>
+</div>
+
+<!-- 首屏下方：新人引导 + 小组件 + 页脚 -->
+<main class="hm-below">
+
+  <!-- 三步新人引导挂载点（home-extra.js） -->
+  <section id="dkGuide" class="dk-guide" hidden aria-label="新用户引导"></section>
+
+  <!-- 小组件：天气（IP 定位）、电子木鱼（音效）、日历、纪念日、倒计时、热搜 -->
+  <section class="hm-widgets" aria-label="小组件">
+    <div class="hm-sec-hd">
+      <h2>小组件</h2>
+      <span>向下滑动查看 · 与桌面一起用</span>
+    </div>
+
+    <div class="hm-wgrid">
+      <article class="hm-card hm-w-weather">
+        <div class="hm-w-head">
+          <select id="hmCity" class="hm-w-sel" aria-label="切换城市">
+            <option value="__auto">自动定位</option>
+            <option value="北京">北京</option><option value="上海">上海</option>
+            <option value="广州">广州</option><option value="深圳">深圳</option>
+            <option value="成都">成都</option><option value="杭州">杭州</option>
+            <option value="武汉">武汉</option><option value="西安">西安</option>
+          </select>
+          <span class="hm-w-emoji" id="hmWeatherIcon" aria-hidden="true">☀️</span>
+        </div>
+        <div class="hm-temp" id="hmTemp">--<small>℃</small></div>
+        <div class="hm-w-line" id="hmTempRange">晴 最低-- 最高--</div>
+        <div class="hm-w-line" id="hmAqi">AQI 加载中…</div>
+        <div class="hm-w-foot">天气 <span id="hmWeatherTime"></span></div>
+      </article>
+
+      <article class="hm-card hm-w-fish">
+        <button class="hm-fishbtn" id="hmFishBtn" type="button" aria-label="敲击电子木鱼，功德加一">
+          <svg viewBox="0 0 88 66" width="80" height="60" aria-hidden="true">
+            <ellipse cx="44" cy="38" rx="36" ry="23" fill="#8b5a34"/>
+            <ellipse cx="44" cy="34" rx="34" ry="21" fill="#b67b47"/>
+            <path d="M18 32 q26 -18 52 0" stroke="#d9a873" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+            <path d="M30 45 q14 8 28 0" stroke="#6f4527" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <rect x="62" y="6" width="7" height="30" rx="3.5" fill="#7b5636" transform="rotate(28 62 6)"/>
+            <circle cx="70" cy="33" r="6" fill="#8b5a34"/>
+          </svg>
+        </button>
+        <button class="hm-fish-mute" id="hmFishMute" type="button" title="木鱼音效开关" aria-label="木鱼音效开关" aria-pressed="true">🔊</button>
+        <div class="hm-fish-count" id="hmFishCount">已敲 0 次</div>
+        <div class="hm-w-foot">电子木鱼</div>
+      </article>
+
+      <article class="hm-card hm-w-cal">
+        <div class="hm-cal-top" id="hmCalMonth">----年-月</div>
+        <div class="hm-cal-day" id="hmCalDay">--</div>
+        <div class="hm-w-line" id="hmCalWeek">第--天 第--周</div>
+        <div class="hm-w-line" id="hmCalLunar">农历加载中</div>
+        <div class="hm-w-foot">日历</div>
+      </article>
+
+      <article class="hm-card hm-w-since">
+        <div class="hm-since-label">你在世界已经</div>
+        <div class="hm-since-days" id="hmSinceDays">----<small>天</small></div>
+        <input class="hm-since-input" id="hmSinceInput" type="date" aria-label="设置起始日期">
+        <div class="hm-w-foot">纪念日</div>
+      </article>
+
+      <article class="hm-card hm-w-count">
+        <div class="hm-w-head">
+          <span id="hmCountLabel">距离下班还有</span>
+          <select id="hmCountTarget" class="hm-w-sel" aria-label="切换倒计时目标">
+            <option value="offwork">下班</option><option value="weekend">周末</option>
+            <option value="payday">发薪日</option><option value="newyear">元旦</option>
+            <option value="gaokao">高考</option>
+          </select>
+        </div>
+        <div class="hm-count-digits" id="hmCountDigits">-- : -- : --</div>
+        <div class="hm-w-foot">倒计时</div>
+      </article>
+
+      <article class="hm-card hm-w-hot">
+        <div class="hm-w-head">
+          <strong>实时热搜</strong>
+          <select id="hmHotPlatform" class="hm-w-sel" aria-label="切换热搜平台">
+            <option value="weibo">微博</option><option value="zhihu">知乎</option>
+            <option value="douyin">抖音</option><option value="baidu">百度</option>
+            <option value="bilibili">B站</option><option value="toutiao">头条</option>
+          </select>
+        </div>
+        <ol class="hm-hotlist" id="hmHotList"><li class="hm-hot-wait">正在获取真实热榜…</li></ol>
+        <div class="hm-w-foot">实时热搜 <span id="hmHotTime"></span></div>
+      </article>
     </div>
   </section>
 
-  <div class="dk-mweather" id="dkMWeather">天气获取中…</div>
-
-  <!-- 第一行 6 张小组件 -->
-  <section class="dk-widgets" aria-label="小组件">
-
-    <!-- 1 天气 -->
-    <article class="dk-card dk-w-weather">
-      <div class="dk-w-head">
-        <select id="dkCity" class="dk-city" aria-label="切换城市">
-          <option value="__auto">自动定位</option>
-          <option value="北京">北京</option><option value="上海">上海</option>
-          <option value="广州">广州</option><option value="深圳">深圳</option>
-          <option value="成都">成都</option><option value="杭州">杭州</option>
-          <option value="武汉">武汉</option><option value="西安">西安</option>
-        </select>
-        <span class="dk-w-emoji" id="dkWeatherIcon" aria-hidden="true">☀️</span>
-      </div>
-      <div class="dk-temp" id="dkTemp">--<small>℃</small></div>
-      <div class="dk-w-line" id="dkAqi">AQI 加载中…</div>
-      <div class="dk-w-line" id="dkTempRange">晴 最低-- 最高--</div>
-      <div class="dk-w-foot">天气 <span id="dkWeatherTime"></span></div>
-    </article>
-
-    <!-- 2 实时热搜 -->
-    <article class="dk-card dk-w-hot">
-      <div class="dk-hot-head">
-        <strong>实时热搜</strong>
-        <span class="dk-hot-time" id="dkHotTime">更新时间：获取中</span>
-        <select id="dkHotPlatform" class="dk-hot-sel" aria-label="切换热搜平台">
-          <option value="weibo">微博</option><option value="zhihu">知乎</option>
-          <option value="douyin">抖音</option><option value="baidu">百度</option>
-          <option value="bilibili">B站</option><option value="toutiao">头条</option>
-        </select>
-      </div>
-      <ol class="dk-hotlist" id="dkHotList"><li class="dk-hot-wait">正在获取真实热榜…</li></ol>
-      <div class="dk-w-foot">大家都在看 <span id="dkHotSource"></span></div>
-    </article>
-
-    <!-- 3 倒计时 -->
-    <article class="dk-card dk-w-count">
-      <div class="dk-count-head">
-        <span id="dkCountLabel">距离下班还有</span>
-        <select id="dkCountTarget" class="dk-count-sel" aria-label="切换倒计时目标">
-          <option value="offwork">下班</option><option value="weekend">周末</option>
-          <option value="payday">发薪日</option><option value="newyear">元旦</option>
-          <option value="gaokao">高考</option>
-        </select>
-      </div>
-      <div class="dk-count-digits" id="dkCountDigits">-- : -- : --</div>
-      <div class="dk-cat" aria-hidden="true">
-        <svg viewBox="0 0 96 84" width="96" height="84" role="img" aria-label="简笔橘猫插画">
-          <rect x="12" y="58" width="74" height="20" rx="9" fill="#d9c8b4"/>
-          <rect x="8" y="44" width="14" height="34" rx="7" fill="#c9b59f"/>
-          <rect x="76" y="44" width="14" height="34" rx="7" fill="#c9b59f"/>
-          <ellipse cx="50" cy="54" rx="26" ry="21" fill="#e9a56a"/>
-          <path d="M30 40 L28 22 L44 32 Z" fill="#e9a56a"/><path d="M70 40 L72 22 L56 32 Z" fill="#e9a56a"/>
-          <ellipse cx="50" cy="36" rx="19" ry="16" fill="#f2b880"/>
-          <path d="M41 36 q3 -3 6 0" stroke="#6b4a32" stroke-width="2" fill="none" stroke-linecap="round"/>
-          <path d="M53 36 q3 -3 6 0" stroke="#6b4a32" stroke-width="2" fill="none" stroke-linecap="round"/>
-          <path d="M47 42 q3 3 6 0" stroke="#6b4a32" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-          <ellipse cx="50" cy="40" rx="2.4" ry="1.6" fill="#b9704d"/>
-          <path d="M72 60 q14 -6 12 -18" stroke="#e9a56a" stroke-width="7" fill="none" stroke-linecap="round"/>
-          <rect x="30" y="62" width="42" height="9" rx="4" fill="#f6ede0" opacity=".85"/>
-        </svg>
-      </div>
-      <div class="dk-minirow">
-        <span><b id="dkMiniFri">--</b><small>周五</small></span>
-        <span><b id="dkMiniPay">--</b><small>发薪</small></span>
-        <span><b id="dkMiniDay">--</b><small>今日</small></span>
-      </div>
-      <div class="dk-w-foot">倒计时</div>
-    </article>
-
-    <!-- 4 日历 -->
-    <article class="dk-card dk-w-cal">
-      <div class="dk-cal-top" id="dkCalMonth">----年-月</div>
-      <div class="dk-cal-day" id="dkCalDay">--</div>
-      <div class="dk-w-line" id="dkCalWeek">第--天 第--周</div>
-      <div class="dk-w-line" id="dkCalLunar">农历加载中</div>
-      <div class="dk-w-foot">日历</div>
-    </article>
-
-    <!-- 5 电子木鱼 -->
-    <article class="dk-card dk-w-fish">
-      <button class="dk-fishbtn" id="dkFishBtn" type="button" aria-label="敲击电子木鱼，功德加一">
-        <svg viewBox="0 0 88 66" width="88" height="66" aria-hidden="true">
-          <ellipse cx="44" cy="38" rx="36" ry="23" fill="#8b5a34"/>
-          <ellipse cx="44" cy="34" rx="34" ry="21" fill="#b67b47"/>
-          <path d="M18 32 q26 -18 52 0" stroke="#d9a873" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
-          <path d="M30 45 q14 8 28 0" stroke="#6f4527" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <rect x="62" y="6" width="7" height="30" rx="3.5" fill="#7b5636" transform="rotate(28 62 6)"/>
-          <circle cx="70" cy="33" r="6" fill="#8b5a34"/>
-        </svg>
-      </button>
-      <button class="dk-fish-mute" id="dkFishMute" type="button" title="木鱼音效开关" aria-label="木鱼音效开关" aria-pressed="true">🔊</button>
-      <div class="dk-fish-count" id="dkFishCount">已敲 0 次</div>
-      <div class="dk-w-foot">电子木鱼</div>
-    </article>
-
-    <!-- 6 纪念日 -->
-    <article class="dk-card dk-w-since">
-      <div class="dk-since-label">你在世界已经</div>
-      <div class="dk-since-days" id="dkSinceDays">----<small>天</small></div>
-      <input class="dk-since-input" id="dkSinceInput" type="date" aria-label="设置起始日期">
-      <div class="dk-w-foot">纪念日</div>
-    </article>
-  </section>
-
-  <!-- 文件夹网格 -->
-  <section class="dk-folders" aria-label="应用文件夹">
-    <div class="dk-foldergrid" id="dkFolderGrid"></div>
-    <div class="dk-foldernav">
-      <nav class="dk-pager" id="dkPager" aria-label="文件夹翻页" hidden>
-        <button class="dk-page-btn" id="dkPagePrev" type="button" aria-label="上一页">‹</button>
-        <div class="dk-page-dots" id="dkPageDots"></div>
-        <button class="dk-page-btn" id="dkPageNext" type="button" aria-label="下一页">›</button>
-        <span class="dk-page-hint" id="dkPageHint"></span>
-      </nav>
-      <span class="dk-sorthint">按住拖动可调整位置</span>
-      <button class="dk-addbtn dk-resetbtn" id="dkResetOrder" type="button" title="恢复文件夹与抽屉图标的默认排列" hidden>⟲ 恢复默认</button>
-      <button class="dk-addbtn" id="dkAddBtn" type="button" title="添加自定义图标">＋ 添加图标</button>
-    </div>
-  </section>
-
-  <!-- 分类模式面板（学习 / 二次元 / 娱乐 / 办公 / 生活 / AI / 工具；主页时隐藏） -->
-  <section class="dk-modepanel" id="dkModePanel" aria-label="分类入口" hidden>
-    <div class="dk-modepanel-hd">
-      <strong id="dkModeTitle">学习</strong>
-      <span class="dk-modepanel-count" id="dkModeCount"></span>
-      <span class="dk-modepanel-tip">点击图标打开 · 上下滚动查看更多</span>
-    </div>
-    <div class="dk-modegrid" id="dkModeGrid"></div>
-  </section>
-
-  <footer class="dk-footer">
-    <span>口嗨桌面（简约版）· 数据来自公开接口，失败时自动降级</span>
-    <span><a class="dk-foot-switch" href="/workbench">◈ 复杂版</a> · <a href="/portal">经典首页</a> · <a href="/nav">站点导航</a> · <a href="https://github.com/tao537/kuhai_reader_apk" target="_blank" rel="noopener">🐙 开源仓库</a> · <a href="/desktop-v1">旧版桌面</a> · <button class="dk-inst-foot" id="dkFootInstall" type="button">⬇ 安装到本机</button></span>
+  <footer class="hm-footer">
+    <span>口嗨桌面 · 数据来自公开接口，失败自动降级</span>
+    <span><a href="/workbench">复杂版</a> · <a href="/portal">经典首页</a> · <a href="/nav">站点导航</a> · <a href="/desktop">旧版桌面</a> · <a href="https://github.com/tao537/kuhai_reader_apk" target="_blank" rel="noopener">🐙 开源仓库</a></span>
   </footer>
 
-  <!-- 底部 Dock：紧随内容，不再与上方拉开大空隙 -->
-  <nav class="dk-dock" aria-label="最近点击与推荐网站">
-    <div class="dk-dock-label">最近点击</div>
-    <div class="dk-dock-icons" id="dkRecent"></div>
-    <div class="dk-dock-sep"></div>
-    <div class="dk-dock-label">推荐网站</div>
-    <div class="dk-dock-icons" id="dkRecommend"></div>
-    <button class="dk-dock-hide" id="dkDockHide" type="button" title="收起/展开 Dock">隐藏 ⌄</button>
-  </nav>
-
-  <!-- 新用户引导 & PWA 个性化挂载点（由 home-extra.js 接管） -->
-  <div id="dkScrollHint" class="dk-scroll-hint" hidden aria-hidden="true"><span>↓</span></div>
-  <section id="dkGuide" class="dk-guide" hidden aria-label="新用户引导"></section>
-  <div id="dkHomeExtra" class="dk-home-extra"></div>
+  <footer class="site-nav" aria-label="站点板块导航">
+    <span class="site-nav-title">口嗨板块</span>
+    <div class="site-nav-links">
+      <a href="/">首页</a>
+      <a href="/workbench">工作台</a>
+      <a href="/forum">论坛</a>
+      <a href="/game">二次元游戏</a>
+      <a href="/music">音乐</a>
+      <a href="/video">影视</a>
+      <a href="/novel">书院</a>
+      <a href="/tools">工具箱</a>
+      <a href="/download/">阅读下载</a>
+      <a href="/external">外网教程</a>
+      <a href="/nav">站点导航</a>
+      <a href="/blog">博客</a>
+      <a href="/articles/">文章</a>
+    </div>
+  </footer>
 </main>
 
-<!-- 安装到本机：3 分钟后自动询问一次，也可由按钮主动打开 -->
-<section class="dk-inst-ask" id="dkInstAsk" hidden role="dialog" aria-labelledby="dkInstAskTitle" aria-label="安装到本机">
-  <button class="dk-inst-x" id="dkInstAskClose" type="button" aria-label="关闭">✕</button>
-  <div class="dk-inst-ask-hd">
-    <span class="dk-inst-ask-ico" aria-hidden="true">⬇</span>
-    <div><strong id="dkInstAskTitle">把口嗨桌面装到本机</strong><small>独立窗口打开，离线也能看到桌面</small></div>
-  </div>
-  <p class="dk-inst-ask-text" id="dkInstAskText">点「安装到本机」即可像应用一样打开，不占浏览器标签页。</p>
-  <div class="dk-inst-ask-btns">
-    <button class="dk-inst-later" id="dkInstAskLater" type="button">以后再说</button>
-    <button class="dk-inst-ok" id="dkInstAskOk" type="button">安装到本机</button>
-  </div>
-  <div class="dk-inst-ask-foot">不上传任何数据 · 安装只在本机生效</div>
+<!-- 应用文件夹（iOS 风格全屏抽屉） -->
+<div class="hm-folder-mask" id="hmFolderMask" hidden></div>
+<section class="hm-folder-view" id="hmFolderView" hidden aria-label="文件夹">
+  <header class="hm-folder-hd">
+    <button class="hm-folder-back" id="hmFolderBack" type="button">‹ 返回桌面</button>
+    <strong id="hmFolderTitle">文件夹</strong>
+    <span class="hm-folder-tip" id="hmFolderTip">按住图标可整理</span>
+  </header>
+  <div class="hm-folder-grid" id="hmFolderGrid"></div>
 </section>
 
-<!-- 文件夹抽屉 / 子屏 -->
-<div class="dk-drawer-mask" id="dkMask" hidden></div>
-<section class="dk-drawer" id="dkDrawer" hidden aria-label="文件夹内容">
-  <header class="dk-drawer-hd">
-    <button class="dk-back" id="dkBack" type="button">‹ 返回主屏</button>
-    <strong id="dkDrawerTitle">文件夹</strong>
-    <span class="dk-drawer-tip" id="dkDrawerTip">点击图标打开（外链新窗口）</span>
-  </header>
-  <div class="dk-drawer-grid" id="dkDrawerGrid"></div>
-</section>
+<!-- 编辑模式操作条 -->
+<div class="hm-editbar" id="hmEditBar" hidden>
+  <button type="button" id="hmAddBtn">＋ 添加图标</button>
+  <button type="button" id="hmResetBtn">恢复默认</button>
+  <button type="button" id="hmEditDone" class="hm-primary">完成</button>
+</div>
 
 <!-- 添加自定义图标弹窗 -->
-<div class="dk-modal-mask" id="dkModalMask" hidden></div>
-<div class="dk-modal" id="dkModal" hidden aria-label="添加自定义图标">
-  <strong>添加自定义图标</strong>
-  <p>只保存在本机浏览器，支持 http/https 外链。</p>
-  <label>名称 <input id="dkCustomName" type="text" maxlength="16" placeholder="例如：我的博客"></label>
-  <label>网址 <input id="dkCustomUrl" type="url" placeholder="https://example.com"></label>
-  <div class="dk-modal-btns">
-    <button id="dkCustomCancel" type="button">取消</button>
-    <button id="dkCustomSave" type="button" class="dk-primary">添加</button>
+<div class="hm-modal-mask" id="hmAddMask" hidden></div>
+<div class="hm-modal" id="hmAddModal" hidden role="dialog" aria-label="添加自定义图标">
+  <strong>添加图标</strong>
+  <p>只保存在本机浏览器，支持 http/https 外链或站内路径。</p>
+  <label>名称 <input id="hmAddName" type="text" maxlength="12" placeholder="例如：我的博客"></label>
+  <label>网址 <input id="hmAddUrl" type="url" placeholder="https://example.com"></label>
+  <p class="hm-modal-msg" id="hmAddMsg"></p>
+  <div class="hm-modal-btns">
+    <button id="hmAddCancel" type="button">取消</button>
+    <button id="hmAddSave" type="button" class="hm-primary">添加</button>
   </div>
-  <p class="dk-modal-msg" id="dkModalMsg"></p>
 </div>
 
-<!-- AI 助手集合弹层（问AI 胶囊） -->
-<div class="dk-modal-mask" id="dkAiMask" hidden></div>
-<div class="dk-modal dk-aimodal" id="dkAiModal" hidden aria-label="选择 AI 助手">
-  <strong>选择一个 AI 助手</strong>
-  <p>均为官方入口，新窗口打开。</p>
-  <div class="dk-ai-list">
-    <a href="https://www.doubao.com/chat/" target="_blank" rel="noopener">🫘 豆包</a>
-    <a href="https://yuanbao.tencent.com" target="_blank" rel="noopener">💠 元宝</a>
-    <a href="https://chat.qwen.ai" target="_blank" rel="noopener">🌀 通义千问</a>
-    <a href="https://chat.deepseek.com" target="_blank" rel="noopener">🐳 DeepSeek</a>
-    <a href="https://kimi.moonshot.cn" target="_blank" rel="noopener">🌙 Kimi</a>
-  </div>
-  <div class="dk-modal-btns"><button id="dkAiClose" type="button">关闭</button></div>
-</div>
+<!-- 操作菜单（⋯ / 长按文件夹图标） -->
+<div class="hm-modal-mask" id="hmSheetMask" hidden></div>
+<div class="hm-sheet" id="hmSheet" hidden role="dialog" aria-label="操作菜单"></div>
 
-<div class="dk-toast" id="dkToast" role="status" aria-live="polite"></div>
+<!-- 安装提示 -->
+<section class="hm-inst-ask" id="hmInstAsk" hidden role="dialog" aria-label="安装到主屏">
+  <button class="hm-inst-x" id="hmInstClose" type="button" aria-label="关闭">✕</button>
+  <strong>把口嗨桌面装到手机主屏</strong>
+  <p id="hmInstText">点浏览器菜单「添加到主屏幕」，或安装为独立应用，开屏就是你的软件桌面。</p>
+  <div class="hm-modal-btns">
+    <button id="hmInstLater" type="button">以后再说</button>
+    <button id="hmInstOk" type="button" class="hm-primary">立即安装</button>
+  </div>
+</section>
+
+<div class="hm-toast" id="hmToast" role="status" aria-live="polite"></div>
+<div id="dkHomeExtra"></div>
 
 <noscript>
-  <div class="dk-noscript">
+  <div class="dk-noscript" style="max-width:680px;margin:24px auto;padding:16px 20px;background:#fff;border-radius:16px">
     <h1>口嗨桌面（无脚本基础入口）</h1>
-    <p>开启 JavaScript 可看到实时热搜、天气与完整桌面；以下入口始终可用：</p>
+    <p>开启 JavaScript 可看到手机桌面、实时热搜、天气与完整小组件；以下入口始终可用：</p>
     <p>
       <a href="/forum">论坛</a> · <a href="/game">二次元游戏</a> · <a href="/music">口嗨音乐</a> · <a href="/novel">公版书库</a> ·
-      <a href="/video">口嗨影视</a> · <a href="/tools">工具箱</a> · <a href="/games">街机游戏</a> · <a href="/download/">阅读下载</a> · <a href="/blog">博客</a> · <a href="/cheatsheets/linux">速查表</a> ·
+      <a href="/video">口嗨影视</a> · <a href="/tools">工具箱</a> · <a href="/games">街机游戏</a> · <a href="/download/">阅读下载</a> · <a href="/external">外网教程</a> · <a href="/blog">博客</a> · <a href="/cheatsheets/linux">速查表</a> ·
       <a href="/templates">模板广场</a> · <a href="/articles/why-split-tools">文章</a> · <a href="/nav">站点导航</a> ·
       <a href="/portal">经典首页</a>
     </p>
   </div>
 </noscript>
 
-<script type="module" src="/desktop.js?v=20270101c"></script>
+<script type="module" src="/home-app.js?v=20270101a"></script>
 <script type="module" src="/home-extra.js?v=20270101b"></script>
-<footer class="site-nav" aria-label="口嗨板块导航">
-  <span class="site-nav-title">口嗨板块</span>
-  <div class="site-nav-links">
-    <a href="/">首页</a>
-    <a href="/workbench">工作台</a>
-    <a href="/forum">论坛</a>
-    <a href="/game">二次元游戏</a>
-    <a href="/music">音乐</a>
-    <a href="/video">影视</a>
-    <a href="/novel">书院</a>
-    <a href="/tools">工具箱</a>
-    <a href="/download/">阅读下载</a>
-    <a href="/nav">站点导航</a>
-    <a href="/blog">博客</a>
-    <a href="/articles/">文章</a>
-  </div>
-</footer>
 <script src="/fp.js?v=20261220a"></script>
 </body>
 </html>
