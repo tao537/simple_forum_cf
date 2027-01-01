@@ -123,6 +123,47 @@ function findFolderInState(id) {
   return null;
 }
 
+/* ============ 自家应用统一线性图标（内联 SVG，无外链；按站内路径取，兼容已存进 hm_state_v1 的旧数据） ============ */
+const APP_ICON_PATHS = {
+  '/download/': '<path d="M12 6.5C10.4 5.2 8.4 4.6 5.5 4.6 4.7 4.6 4 5.2 4 6v11.6c0 .8.7 1.4 1.5 1.4 2.9 0 4.9.6 6.5 1.9 1.6-1.3 3.6-1.9 6.5-1.9.8 0 1.5-.6 1.5-1.4V6c0-.8-.7-1.4-1.5-1.4-2.9 0-4.9.6-6.5 1.9Z"/><path d="M12 6.5v14.4"/>',
+  '/accelerator': '<path d="M13.4 2.6 5.4 13.4h5.7l-1.2 8 8.1-10.8h-5.8Z"/>',
+  '/external': '<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.6 2.4 3.9 5.3 3.9 8.6s-1.3 6.2-3.9 8.6c-2.6-2.4-3.9-5.3-3.9-8.6S9.4 5.8 12 3.4Z"/>',
+  '/forum': '<path d="M4 5h16a1.6 1.6 0 0 1 1.6 1.6v8.8A1.6 1.6 0 0 1 20 17h-7.2L7 21v-4H4a1.6 1.6 0 0 1-1.6-1.6V6.6A1.6 1.6 0 0 1 4 5Z"/><circle cx="8.3" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="15.7" cy="11" r="1" fill="currentColor" stroke="none"/>',
+  '/music': '<path d="M9 17.5V6.2l10-2v11.3"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>',
+  '/tools': '<rect x="3" y="7.5" width="18" height="12" rx="2.2"/><path d="M8.5 7.5V5.8A1.8 1.8 0 0 1 10.3 4h3.4a1.8 1.8 0 0 1 1.8 1.8v1.7"/><path d="M3 12.6h18"/><path d="M10.4 12.6v2.2h3.2v-2.2"/>',
+  '/video': '<rect x="2.8" y="4.6" width="18.4" height="14.8" rx="2.6"/><path d="M10 8.6 15.4 12 10 15.4Z"/>',
+  '/novel': '<path d="M5 4.5h11.5A2.5 2.5 0 0 1 19 7v13H7.5A2.5 2.5 0 0 1 5 17.5Z"/><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H19"/><path d="M9.5 4.5v6l2-1.4 2 1.4v-6"/>',
+  '/nav': '<circle cx="12" cy="12" r="8.6"/><path d="m15.4 8.6-2 5-5 2 2-5Z"/>',
+  '/templates': '<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="2.6"/><path d="M3.2 9.4h17.6M9.4 9.4v11.4"/>',
+  '/games': '<path d="M7.2 7.5h9.6a4.6 4.6 0 0 1 4.5 3.7l.6 4.1a2.8 2.8 0 0 1-4.9 2.3l-1.6-1.9H8.6l-1.6 1.9a2.8 2.8 0 0 1-4.9-2.3l.6-4.1a4.6 4.6 0 0 1 4.5-3.7Z"/><path d="M8.2 10.6v3.4M6.5 12.3h3.4"/><circle cx="15.6" cy="11" r=".9" fill="currentColor" stroke="none"/><circle cx="17.5" cy="13" r=".9" fill="currentColor" stroke="none"/>',
+  '/game': '<path d="M7.2 7.5h9.6a4.6 4.6 0 0 1 4.5 3.7l.6 4.1a2.8 2.8 0 0 1-4.9 2.3l-1.6-1.9H8.6l-1.6 1.9a2.8 2.8 0 0 1-4.9-2.3l.6-4.1a4.6 4.6 0 0 1 4.5-3.7Z"/><path d="M8.2 10.6v3.4M6.5 12.3h3.4"/><circle cx="15.6" cy="11" r=".9" fill="currentColor" stroke="none"/><circle cx="17.5" cy="13" r=".9" fill="currentColor" stroke="none"/>',
+  '/blog': '<path d="M4 20l1-4.2L16.4 4.4a2.1 2.1 0 0 1 3 3L8.2 19 4 20Z"/><path d="M14.4 6.6l3 3"/>',
+};
+function iconPathsFor(u) {
+  if (!u) return '';
+  let p = String(u).trim();
+  const cut = p.search(/[?#]/);
+  if (cut >= 0) p = p.slice(0, cut);
+  if (!p.startsWith('/')) return '';
+  if (APP_ICON_PATHS[p]) return APP_ICON_PATHS[p];
+  const alt = p.endsWith('/') ? p.slice(0, -1) : p + '/';
+  return APP_ICON_PATHS[alt] || '';
+}
+function makeSvgIcon(paths, cls) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24');
+  s.setAttribute('fill', 'none');
+  s.setAttribute('stroke', 'currentColor');
+  s.setAttribute('stroke-width', '1.8');
+  s.setAttribute('stroke-linecap', 'round');
+  s.setAttribute('stroke-linejoin', 'round');
+  s.setAttribute('aria-hidden', 'true');
+  s.setAttribute('focusable', 'false');
+  if (cls) s.setAttribute('class', cls);
+  s.innerHTML = paths;
+  return s;
+}
+
 /* ============ 图标元素 ============ */
 function makeIconInner(ic, big) {
   const ico = document.createElement('span');
@@ -136,14 +177,21 @@ function makeIconInner(ic, big) {
       if (it) {
         m.style.setProperty('--i1', it.c1 || '#8b7be0');
         m.style.setProperty('--i2', it.c2 || '#5b4ea8');
-        m.textContent = it.e || (it.n || '•').slice(0, 1);
+        const svgPaths = iconPathsFor(it.u);
         if (it.domain) {
+          // 外站入口：优先真实 favicon，加载失败就保留底下的首字 / 自家 SVG
           const img = document.createElement('img');
           img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
           img.addEventListener('load', () => { img.classList.add('on'); }, { once: true });
           img.addEventListener('error', () => img.remove(), { once: true });
           img.src = proxyUrl('https://favicon.im/' + it.domain);
+          if (svgPaths) m.appendChild(makeSvgIcon(svgPaths, 'hm-mini-svg'));
+          else m.textContent = it.e || (it.n || '•').slice(0, 1);
           m.appendChild(img);
+        } else if (svgPaths) {
+          m.appendChild(makeSvgIcon(svgPaths, 'hm-mini-svg'));
+        } else {
+          m.textContent = it.e || (it.n || '•').slice(0, 1);
         }
       }
       ico.appendChild(m);
@@ -151,7 +199,9 @@ function makeIconInner(ic, big) {
   } else {
     ico.style.setProperty('--i1', ic.c1 || '#8b7be0');
     ico.style.setProperty('--i2', ic.c2 || '#5b4ea8');
-    ico.textContent = ic.e || (ic.n || '•').slice(0, 1);
+    const svgPaths = ic.domain ? '' : iconPathsFor(ic.u);
+    if (svgPaths) ico.appendChild(makeSvgIcon(svgPaths, 'hm-svg'));
+    else ico.textContent = ic.e || (ic.n || '•').slice(0, 1);
     if (ic.domain) {
       const img = document.createElement('img');
       img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
@@ -941,6 +991,7 @@ function bind() {
 
   $('hmMenuBtn').addEventListener('click', () => {
     showSheet('口嗨桌面', [
+      { label: '🎨 桌面设置（壁纸 / 深浅色 / 小组件）', fn: () => { if (window.DK && window.DK.openSettings) window.DK.openSettings(); } },
       { label: '＋ 添加图标', fn: () => openAddModal() },
       { label: '恢复默认桌面', fn: () => { LS.del(STATE_KEY); LS.del('dk_hidden_items_v1'); desktop = buildDefaultState(); saveState(); currentPage = 0; renderPager(); toast('已恢复默认桌面'); } },
       { label: '整理桌面（排序 / 合并 / 删除）', fn: () => toggleEdit(true) },

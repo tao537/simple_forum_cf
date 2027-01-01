@@ -32,12 +32,31 @@ a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 
-/* ---------- 壁纸：4 套浅色柔光渐变，localStorage 记住 ---------- */
+/* ---------- 壁纸：6 套气质预设（与首页共用 desktop-wall.js 的索引与 key），localStorage 记住 ---------- */
 .dk-wall { position: fixed; inset: 0; z-index: -1; overflow: hidden; transition: background 320ms ease; }
-body[data-wall="0"] .dk-wall { background: linear-gradient(165deg, #f4effb 0%, #e9e5f8 30%, #dfe6fa 62%, #e8dff2 100%); }
-body[data-wall="1"] .dk-wall { background: linear-gradient(165deg, #fff2e9 0%, #fbe8ef 34%, #efe9fb 66%, #e5f0fb 100%); }
-body[data-wall="2"] .dk-wall { background: linear-gradient(165deg, #eaf8f3 0%, #e7f1fb 34%, #eeeffb 66%, #f6eaf6 100%); }
-body[data-wall="3"] .dk-wall { background: linear-gradient(165deg, #fdeef4 0%, #f2e8fb 34%, #e6ecfb 66%, #e8f6f4 100%); }
+body[data-wall="0"] .dk-wall { background: linear-gradient(158deg, #fff3e4 0%, #ffdcc2 26%, #f6d4e6 56%, #c9d9ff 100%); }
+body[data-wall="1"] .dk-wall { background: linear-gradient(162deg, #e9fdf6 0%, #c6f5e6 26%, #bfe3ff 58%, #e4d9ff 100%); }
+body[data-wall="2"] .dk-wall { background: linear-gradient(168deg, #efe6ff 0%, #d9c6fb 32%, #c3b3f5 60%, #e7d3ff 100%); }
+body[data-wall="3"] .dk-wall { background: linear-gradient(160deg, #fffaf2 0%, #fdf0dd 34%, #f6e7d3 64%, #efe6f5 100%); }
+body[data-wall="4"] .dk-wall { background: linear-gradient(156deg, #fff0fb 0%, #ffd3f2 26%, #cdefff 58%, #d8f7e8 100%); }
+body[data-wall="5"] .dk-wall { background: linear-gradient(165deg, #fbfbfd 0%, #eef0f5 38%, #e3e6ee 68%, #f4f4f7 100%); }
+/* 星点纹理层：夜紫星空 / 赛博霓虹更明显，其余克制 */
+.dk-wall-tex {
+  position: absolute; inset: 0; pointer-events: none; opacity: var(--dk-tex-op, .3);
+  background-image:
+    radial-gradient(circle at 22% 28%, var(--dk-tex-c, #fff) 0 1.3px, transparent 2px),
+    radial-gradient(circle at 72% 62%, var(--dk-tex-c, #fff) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 46% 84%, var(--dk-tex-c, #fff) 0 1.5px, transparent 2.2px),
+    radial-gradient(circle at 88% 16%, var(--dk-tex-c, #fff) 0 1px, transparent 1.6px);
+  background-size: 190px 190px, 250px 250px, 310px 310px, 270px 270px;
+  background-position: 0 0, 46px 72px, 132px 26px, 84px 150px;
+}
+body[data-wall="0"] { --dk-tex-c: #fff; --dk-tex-op: .45; }
+body[data-wall="1"] { --dk-tex-c: #fff; --dk-tex-op: .45; }
+body[data-wall="2"] { --dk-tex-c: #fff; --dk-tex-op: .9; }
+body[data-wall="3"] { --dk-tex-c: #fff; --dk-tex-op: .4; }
+body[data-wall="4"] { --dk-tex-c: #fff; --dk-tex-op: .55; }
+body[data-wall="5"] { --dk-tex-c: #9aa1b5; --dk-tex-op: .35; }
 .dk-wave { position: absolute; display: block; border-radius: 50%; filter: blur(22px); pointer-events: none; }
 .dk-wave-a { left: -18%; bottom: -30%; width: 110%; height: 68%; background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.85), rgba(255,255,255,0) 70%); transform: rotate(-8deg); }
 .dk-wave-b { right: -24%; bottom: -38%; width: 115%; height: 72%; background: radial-gradient(ellipse at 50% 30%, rgba(167, 178, 240, .38), rgba(167, 178, 240, 0) 70%); transform: rotate(9deg); }
@@ -843,6 +862,10 @@ span.dk-status { cursor: default; }
 
 /* ---------- 壁纸：自定义照片层 + 面板 ---------- */
 .dk-wall-photo { position: absolute; inset: 0; display: none; background-position: center; background-size: cover; background-repeat: no-repeat; }
+.dk-wall-photo::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,.22) 46%, rgba(28,18,60,.24));
+}
 body[data-dk-wallmode="photo"] .dk-wall-photo { display: block; }
 body[data-dk-wallmode="photo"] .dk-wall { background: #e7e2f6; }
 body[data-dk-wallmode="photo"] .dk-wave,
@@ -859,16 +882,19 @@ body[data-dk-wallmode="photo"][data-live="1"] .dk-wall { animation: none; backgr
 .dk-wallpop-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
 .dk-wallpop-hd strong { font-size: 13px; }
 .dk-wallpop-x { width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(90,78,150,.1); color: #6b6285; font-size: 11px; }
-.dk-wallpop-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.dk-wallpop-sw { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 .dk-wallpop-sw button {
-  min-height: 34px; border-radius: 11px; border: 1px solid rgba(255,255,255,.9);
-  font-size: 11.5px; font-weight: 700; color: #3f3860; cursor: pointer;
-  box-shadow: inset 0 0 0 1px rgba(90,78,150,.08);
+  min-height: 40px; padding: 6px 2px; border-radius: 11px; border: 1px solid rgba(255,255,255,.9);
+  font-size: 10.5px; font-weight: 700; color: #2c2740; cursor: pointer; line-height: 1.2;
+  box-shadow: inset 0 0 0 1px rgba(90,78,150,.08), 0 2px 6px rgba(60,48,120,.1);
+  text-shadow: 0 1px 2px rgba(255,255,255,.85);
 }
-.dk-wallpop-sw button[data-wall-i="0"] { background: linear-gradient(165deg, #f4effb, #dfe6fa 62%, #e8dff2); }
-.dk-wallpop-sw button[data-wall-i="1"] { background: linear-gradient(165deg, #fff2e9, #efe9fb 62%, #e5f0fb); }
-.dk-wallpop-sw button[data-wall-i="2"] { background: linear-gradient(165deg, #eaf8f3, #eeeffb 62%, #f6eaf6); }
-.dk-wallpop-sw button[data-wall-i="3"] { background: linear-gradient(165deg, #fdeef4, #e6ecfb 62%, #e8f6f4); }
+.dk-wallpop-sw button[data-wall-i="0"] { background: linear-gradient(150deg, #fff3e4, #ffdcc2 55%, #c9d9ff); }
+.dk-wallpop-sw button[data-wall-i="1"] { background: linear-gradient(150deg, #e9fdf6, #c6f5e6 55%, #e4d9ff); }
+.dk-wallpop-sw button[data-wall-i="2"] { background: linear-gradient(150deg, #efe6ff, #c9b3f7 55%, #5b46b8); color: #fff; text-shadow: 0 1px 2px rgba(20,10,60,.5); }
+.dk-wallpop-sw button[data-wall-i="3"] { background: linear-gradient(150deg, #fffaf2, #fdf0dd 55%, #efe6f5); }
+.dk-wallpop-sw button[data-wall-i="4"] { background: linear-gradient(150deg, #fff0fb, #ffd3f2 45%, #cdefff 75%, #d8f7e8); }
+.dk-wallpop-sw button[data-wall-i="5"] { background: linear-gradient(150deg, #ffffff, #eef0f5 55%, #e3e6ee); }
 .dk-wallpop-sw button[aria-pressed="true"] { outline: 2px solid #7c6bd6; outline-offset: 1px; }
 .dk-wallpop-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
 .dk-wallpop-row > button, .dk-wall-up {

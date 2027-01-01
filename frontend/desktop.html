@@ -14,15 +14,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="苦海桌面">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="/desktop.css?v=20261218c">
+<link rel="stylesheet" href="/desktop.css?v=20270101c">
 </head>
 <body data-wall="0" data-live="1">
 
 <h1 class="dk-sr-only">苦海桌面 · 简约版：个人起始页，热搜、天气、倒计时与常用工具一站直达</h1>
 
-<!-- 壁纸：纯 CSS 渐变 + 柔光波纹，无任何外链图片 -->
+<!-- 壁纸：纯 CSS 渐变 + 柔光波纹，无任何外链图片（6 套预设与首页共用 desktop-wall.js） -->
 <div class="dk-wall" aria-hidden="true">
   <span class="dk-wall-photo" id="dkWallPhoto"></span>
+  <span class="dk-wall-tex"></span>
   <span class="dk-wave dk-wave-a"></span>
   <span class="dk-wave dk-wave-b"></span>
   <span class="dk-wave dk-wave-c"></span>
@@ -107,14 +108,16 @@
     <button class="dk-mode-btn dk-mode-wallbtn" type="button" id="dkWallOpen" aria-haspopup="dialog" aria-expanded="false" title="壁纸：预设 / 随机 / 自定义"><span class="dk-mode-ico" aria-hidden="true">◐</span><span class="dk-mode-tx">壁纸</span></button>
   </aside>
 
-  <!-- 壁纸面板：4 套预设 + 随机 + 本地自定义图片 -->
+  <!-- 壁纸面板：6 套预设 + 随机 + 本地自定义图片 -->
   <div class="dk-wallpop" id="dkWallPop" hidden role="dialog" aria-label="壁纸设置">
     <div class="dk-wallpop-hd"><strong>壁纸</strong><button class="dk-wallpop-x" id="dkWallPopClose" type="button" aria-label="关闭">✕</button></div>
     <div class="dk-wallpop-sw" id="dkWallSw" role="group" aria-label="预设壁纸">
-      <button type="button" data-wall-i="0">浅紫</button>
-      <button type="button" data-wall-i="1">暖橘</button>
-      <button type="button" data-wall-i="2">薄荷</button>
-      <button type="button" data-wall-i="3">樱粉</button>
+      <button type="button" data-wall-i="0">黎明暖橙</button>
+      <button type="button" data-wall-i="1">极光青绿</button>
+      <button type="button" data-wall-i="2">夜紫星空</button>
+      <button type="button" data-wall-i="3">奶油米白</button>
+      <button type="button" data-wall-i="4">赛博霓虹</button>
+      <button type="button" data-wall-i="5">极简灰白</button>
     </div>
     <div class="dk-wallpop-row">
       <button type="button" id="dkWallRandom">🎲 随机</button>
@@ -374,7 +377,7 @@
   </div>
 </noscript>
 
-<script type="module" src="/desktop.js?v=20270101a"></script>
+<script type="module" src="/desktop.js?v=20270101c"></script>
 <script src="/fp.js?v=20261220a"></script>
 </body>
 </html>

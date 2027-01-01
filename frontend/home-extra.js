@@ -1,5 +1,8 @@
 /* home-extra.js — 口嗨桌面首页增强：新用户三步引导 / 使用时长与推荐 / PWA 个性化（屏保、副页、本地伪装密码）
-   只影响首页，纯静态、无外链资源。状态全部存本机 localStorage。 */
+   只影响首页，纯静态、无外链资源。状态全部存本机 localStorage。
+   2027-01-01：引入 home-look.js（壁纸 / 深浅色 / 小组件设置面板），引导改为紧凑卡片。 */
+import './home-look.js?v=20270101c';
+
 const $ = (id) => document.getElementById(id);
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
@@ -40,28 +43,39 @@ const GUIDE_STEPS = [
   },
 ];
 
-function initGuide() {
+let hintFirstTime = false;
+function onHintScroll() {
+  const hint = $('dkScrollHint');
+  if (!hint) return;
+  const half = Math.max(240, window.innerHeight * 0.5);
+  const out = window.scrollY > half;
+  hint.classList.toggle('dk-hint-out', out);
+  if (out && !hintFirstTime) LS.set(ARROW_DISMISS_KEY, true);
+}
+
+function initGuide(force) {
   const box = $('dkGuide');
   const hint = $('dkScrollHint');
   const state = LS.get(GUIDE_KEY, null);
-  const firstTime = CFG.guideEnabled !== false && !(state && state.done);
+  const firstTime = (CFG.guideEnabled !== false || force === true) && !(state && state.done);
   const showHint = firstTime || !LS.get(ARROW_DISMISS_KEY, false);
+  hintFirstTime = firstTime;
 
-  const fadeHintOnScroll = () => {
-    if (!hint) return;
-    const half = Math.max(240, window.innerHeight * 0.5);
-    const out = window.scrollY > half;
-    hint.classList.toggle('dk-hint-out', out);
-    if (out && !firstTime) LS.set(ARROW_DISMISS_KEY, true);
-  };
   if (hint && showHint) {
     hint.hidden = false;
-    hint.addEventListener('click', () => {
-      if (box && !box.hidden) box.scrollIntoView({ behavior: REDUCE_MOTION ? 'auto' : 'smooth', block: 'start' });
-      else window.scrollBy({ top: window.innerHeight * 0.8, behavior: REDUCE_MOTION ? 'auto' : 'smooth' });
-    });
-    window.addEventListener('scroll', fadeHintOnScroll, { passive: true });
-    fadeHintOnScroll();
+    if (!hint.dataset.gbound) {
+      hint.dataset.gbound = '1';
+      hint.addEventListener('click', () => {
+        const bx = $('dkGuide');
+        if (bx && !bx.hidden) bx.scrollIntoView({ behavior: REDUCE_MOTION ? 'auto' : 'smooth', block: 'start' });
+        else window.scrollBy({ top: window.innerHeight * 0.8, behavior: REDUCE_MOTION ? 'auto' : 'smooth' });
+      });
+    }
+    if (!initGuide._sbound) {
+      initGuide._sbound = true;
+      window.addEventListener('scroll', onHintScroll, { passive: true });
+    }
+    onHintScroll();
   }
 
   if (!box || !firstTime) { if (box) box.hidden = true; return; }

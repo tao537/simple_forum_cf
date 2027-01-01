@@ -6,6 +6,11 @@
    ============================================================ */
 
 import { L, X, RESTORED_GROUPS, AI, FOLDERS, RECOMMEND, FOLDER_GROUPS } from './desktop-data.js?v=20270101a';
+import {
+  WALLS, WALL_COUNT, KEYS, wallState as sharedWallState, applyLook,
+  setWallPreset as sharedSetWallPreset, setPhoto as sharedSetPhoto, clearPhoto as sharedClearPhoto,
+  compressWallImage as sharedCompressWallImage,
+} from './desktop-wall.js?v=20270101c';
 
 const PROXY = 'https://api.kuhai.de5.net/api/proxy';
 const proxyUrl = (u) => PROXY + '?target=' + encodeURIComponent(u);
@@ -936,48 +941,32 @@ function setMode(id) {
   toast(id === 'home' ? '回到主页' : '已切换到「' + DK_MODES.find((m) => m.id === id).label + '」');
 }
 
-/* ---------- 壁纸：4 套预设 + 随机 + 本地自定义图片（压缩后只存本机） ---------- */
-const WALL_PRESETS = 4;
-const WALL_NAMES = ['浅紫', '暖橘', '薄荷', '樱粉'];
-const WALL_KEY = 'dk_wall_v2';
-const WALL_MODE_KEY = 'dk_wall_mode_v1';
-const WALL_PHOTO_KEY = 'dk_wall_photo_v1';
-function wallState() {
-  const photo = LS.get(WALL_PHOTO_KEY, '');
-  const mode = LS.get(WALL_MODE_KEY, 'preset') === 'photo' && photo ? 'photo' : 'preset';
-  const raw = Number(LS.get(WALL_KEY, 0)) || 0;
-  return { mode, idx: ((raw % WALL_PRESETS) + WALL_PRESETS) % WALL_PRESETS, photo };
-}
+/* ---------- 壁纸：与首页共用 desktop-wall.js（6 套气质预设 + 随机 + 本地自定义照片） ---------- */
+const WALL_PRESETS = WALL_COUNT;
+const WALL_NAMES = WALLS.map((w) => w.name);
+const WALL_KEY = KEYS.wall;
+const WALL_MODE_KEY = KEYS.mode;
+const WALL_PHOTO_KEY = KEYS.photo;
+function wallState() { return sharedWallState(); }
 function applyWallpaper() {
-  const st = wallState();
-  document.body.dataset.wall = String(st.idx);
-  const photo = $('dkWallPhoto');
-  if (st.mode === 'photo') {
-    document.body.dataset.dkWallmode = 'photo';
-    if (photo) photo.style.backgroundImage = 'linear-gradient(180deg, rgba(255,255,255,.44), rgba(255,255,255,.24)), url("' + st.photo + '")';
-  } else {
-    document.body.dataset.dkWallmode = 'preset';
-    if (photo) photo.style.backgroundImage = '';
-  }
+  const st = applyLook(document);
   const pop = $('dkWallPop');
   if (pop) {
     pop.querySelectorAll('#dkWallSw button').forEach((b) => b.setAttribute('aria-pressed', String(st.mode === 'preset' && Number(b.dataset.wallI) === st.idx)));
-    const clear = $('dkWallClear');
-    if (clear) clear.hidden = !st.photo;
   }
+  const clear = $('dkWallClear');
+  if (clear) clear.hidden = !st.hasPhoto;
 }
 function setWallPreset(i, note) {
-  const idx = ((i % WALL_PRESETS) + WALL_PRESETS) % WALL_PRESETS;
-  LS.set(WALL_KEY, idx);
-  LS.set(WALL_MODE_KEY, 'preset');
+  sharedSetWallPreset(i);
   applyWallpaper();
   if (note) toast(note);
 }
 function cycleWallpaper() {
   const st = wallState();
-  if (st.mode === 'photo') { setWallPreset(0, '已切换壁纸'); return; }
+  if (st.mode === 'photo') { setWallPreset(0, '已切换壁纸：' + WALL_NAMES[0]); return; }
   const next = (st.idx + 1) % WALL_PRESETS;
-  setWallPreset(next, '已切换壁纸 ' + (next + 1) + '/4');
+  setWallPreset(next, '已切换壁纸 ' + (next + 1) + '/' + WALL_PRESETS + '：' + WALL_NAMES[next]);
 }
 function randomWallpaper() {
   const cur = wallState().idx;
@@ -985,46 +974,13 @@ function randomWallpaper() {
   while (next === cur) next = Math.floor(Math.random() * WALL_PRESETS);
   setWallPreset(next, '随机壁纸：' + WALL_NAMES[next]);
 }
-function compressWallImage(file) {
-  return new Promise((resolve, reject) => {
-    const fr = new FileReader();
-    fr.onerror = () => reject(new Error('读取图片失败'));
-    fr.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('图片格式不支持'));
-      img.onload = () => {
-        try {
-          const sw = img.naturalWidth || 1, sh = img.naturalHeight || 1;
-          const steps = [[1440, .78], [1180, .7], [960, .62], [760, .55], [600, .5]];
-          let out = '';
-          for (const [maxW, q] of steps) {
-            const scale = Math.min(1, maxW / Math.max(sw, sh));
-            const w = Math.max(1, Math.round(sw * scale));
-            const h = Math.max(1, Math.round(sh * scale));
-            const cv = document.createElement('canvas');
-            cv.width = w; cv.height = h;
-            const cx = cv.getContext('2d');
-            if (!cx) throw new Error('画布不可用');
-            cx.drawImage(img, 0, 0, w, h);
-            out = cv.toDataURL('image/jpeg', q);
-            if (out.length <= 1100000) break;
-          }
-          if (out.length > 1300000) throw new Error('图片过大，请换一张更小的');
-          resolve(out);
-        } catch (err) { reject(err); }
-      };
-      img.src = String(fr.result);
-    };
-    fr.readAsDataURL(file);
-  });
-}
+function compressWallImage(file) { return sharedCompressWallImage(file); }
 async function handleWallFile(file) {
   const tip = $('dkWallTip');
   try {
     if (tip) tip.textContent = '正在压缩处理图片…';
     const data = await compressWallImage(file);
-    try { localStorage.setItem(WALL_PHOTO_KEY, JSON.stringify(data)); } catch { throw new Error('图片太大，浏览器存储已满'); }
-    LS.set(WALL_MODE_KEY, 'photo');
+    if (!sharedSetPhoto(data)) throw new Error('图片太大，浏览器存储已满');
     applyWallpaper();
     if (tip) tip.textContent = '自定义壁纸已应用（仅保存在本机浏览器）';
     toast('已应用自定义壁纸');
@@ -1073,8 +1029,7 @@ function bind() {
     if (f) handleWallFile(f);
   });
   $('dkWallClear').addEventListener('click', () => {
-    try { localStorage.removeItem(WALL_PHOTO_KEY); } catch { /* ignore */ }
-    LS.set(WALL_MODE_KEY, 'preset');
+    sharedClearPhoto();
     applyWallpaper();
     const tip = $('dkWallTip');
     if (tip) tip.textContent = '已清除自定义壁纸，恢复预设渐变。';

@@ -28,20 +28,25 @@
 </script>
 <link rel="stylesheet" href="/site-nav.css?v=20261220a">
 <link rel="alternate" type="application/atom+xml" title="口嗨文章" href="/feed.xml">
-<link rel="stylesheet" href="/home-extra.css?v=20270101a">
-<link rel="stylesheet" href="/home-app.css?v=20270101b">
+<link rel="stylesheet" href="/home-extra.css?v=20270101c">
+<link rel="stylesheet" href="/home-app.css?v=20270101c">
 </head>
 <body class="hm-body">
 
 <h1 class="dk-sr-only">口嗨桌面：面向手机用户的软件桌面，翻页图标、文件夹与常用工具入口一站直达</h1>
 
+<!-- 全屏壁纸层：固定铺满视口（6 套气质预设 / 自定义照片 / 动态流光，desktop-wall.js 接管） -->
+<div class="hm-wall" aria-hidden="true">
+  <span class="hm-w-photo" id="dkWallPhoto"></span>
+  <span class="hm-w-tex"></span>
+  <span class="hm-wall-blob hm-wall-a"></span>
+  <span class="hm-wall-blob hm-wall-b"></span>
+  <span class="hm-wall-blob hm-wall-c"></span>
+  <span class="hm-w-veil"></span>
+</div>
+
 <!-- 首屏：仿手机桌面（一屏高度） -->
 <div class="hm-screen" id="hmScreen">
-  <div class="hm-wall" aria-hidden="true">
-    <span class="hm-wall-blob hm-wall-a"></span>
-    <span class="hm-wall-blob hm-wall-b"></span>
-    <span class="hm-wall-blob hm-wall-c"></span>
-  </div>
 
   <header class="hm-status">
     <div class="hm-status-time" id="hmStatusTime">--:--</div>
@@ -94,7 +99,7 @@
     </div>
 
     <div class="hm-wgrid">
-      <article class="hm-card hm-w-weather">
+      <article class="hm-card hm-w-weather" data-w="weather">
         <div class="hm-w-head">
           <select id="hmCity" class="hm-w-sel" aria-label="切换城市">
             <option value="__auto">自动定位</option>
@@ -111,7 +116,7 @@
         <div class="hm-w-foot">天气 <span id="hmWeatherTime"></span></div>
       </article>
 
-      <article class="hm-card hm-w-fish">
+      <article class="hm-card hm-w-fish" data-w="fish">
         <button class="hm-fishbtn" id="hmFishBtn" type="button" aria-label="敲击电子木鱼，功德加一">
           <svg viewBox="0 0 88 66" width="80" height="60" aria-hidden="true">
             <ellipse cx="44" cy="38" rx="36" ry="23" fill="#8b5a34"/>
@@ -127,7 +132,7 @@
         <div class="hm-w-foot">电子木鱼</div>
       </article>
 
-      <article class="hm-card hm-w-cal">
+      <article class="hm-card hm-w-cal" data-w="cal">
         <div class="hm-cal-top" id="hmCalMonth">----年-月</div>
         <div class="hm-cal-day" id="hmCalDay">--</div>
         <div class="hm-w-line" id="hmCalWeek">第--天 第--周</div>
@@ -135,14 +140,14 @@
         <div class="hm-w-foot">日历</div>
       </article>
 
-      <article class="hm-card hm-w-since">
+      <article class="hm-card hm-w-since" data-w="since">
         <div class="hm-since-label">你在世界已经</div>
         <div class="hm-since-days" id="hmSinceDays">----<small>天</small></div>
         <input class="hm-since-input" id="hmSinceInput" type="date" aria-label="设置起始日期">
         <div class="hm-w-foot">纪念日</div>
       </article>
 
-      <article class="hm-card hm-w-count">
+      <article class="hm-card hm-w-count" data-w="count">
         <div class="hm-w-head">
           <span id="hmCountLabel">距离下班还有</span>
           <select id="hmCountTarget" class="hm-w-sel" aria-label="切换倒计时目标">
@@ -155,7 +160,7 @@
         <div class="hm-w-foot">倒计时</div>
       </article>
 
-      <article class="hm-card hm-w-hot">
+      <article class="hm-card hm-w-hot" data-w="hot">
         <div class="hm-w-head">
           <strong>实时热搜</strong>
           <select id="hmHotPlatform" class="hm-w-sel" aria-label="切换热搜平台">
@@ -258,8 +263,8 @@
   </div>
 </noscript>
 
-<script type="module" src="/home-app.js?v=20270101a"></script>
-<script type="module" src="/home-extra.js?v=20270101b"></script>
+<script type="module" src="/home-app.js?v=20270101c"></script>
+<script type="module" src="/home-extra.js?v=20270101c"></script>
 <script src="/fp.js?v=20261220a"></script>
 </body>
 </html>
