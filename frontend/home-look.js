@@ -108,8 +108,9 @@ function ensurePanel() {
       </section>
 
       <section class="hm-set-sec">
-        <h3>新手引导</h3>
-        <button type="button" class="hm-set-btn" id="hmGuideAgain">重新观看三步引导</button>
+        <h3>下滑提示</h3>
+        <p class="hm-set-tip">首次打开时，窗口会轻轻往下探出下方小组件再弹回，Dock 上方的小胶囊里双箭头连续向下流动；滑动或点一下提示后就自动收起。</p>
+        <button type="button" class="hm-set-btn" id="hmGuideAgain">重播「下滑看小组件」提示</button>
       </section>
     </div>`;
   host.append(mask, panel);
@@ -164,13 +165,10 @@ function ensurePanel() {
   });
   $('hmGuideAgain').addEventListener('click', () => {
     LS.del('dk_guide_v1');
-    if (window.DK_PWA && window.DK_PWA.initGuide) window.DK_PWA.initGuide(true);
     closeSettings();
-    setTimeout(() => {
-      const g = $('dkGuide');
-      if (g && !g.hidden) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 80);
-    toast('已重新打开新手引导');
+    window.scrollTo(0, 0);
+    if (window.DK_PWA && window.DK_PWA.initGuide) window.DK_PWA.initGuide(true);
+    toast('重播下滑提示：窗口会轻探下方小组件');
   });
 
   panelBuilt = true;

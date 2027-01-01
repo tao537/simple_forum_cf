@@ -370,21 +370,34 @@ html[data-theme="dark"] .hm-dot.on { background: #fff; }
 .hm-dock .hm-ico { width: clamp(44px, 13vw, 54px); height: clamp(44px, 13vw, 54px); font-size: clamp(20px, 5.8vw, 24px); }
 .hm-dock .hm-name { font-size: 10.5px; }
 
-/* 向下提示（覆盖 home-extra 的固定定位，放在首屏底部中央、Dock 上方） */
+/* 下滑指引：Dock 上方的玻璃小胶囊，双箭头连续向下流动（动态引导，无静态教程卡片） */
 .hm-hint {
-  position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%);
-  z-index: 20; width: 36px; height: 36px; border-radius: 50%;
-  border: 1px solid var(--hm-line);
+  position: absolute; left: 50%; bottom: calc(95px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 20; width: 50px; height: 22px; padding: 0;
+  border-radius: 99px;
+  border: 1px solid var(--hm-edge);
   background: var(--hm-glass);
   color: var(--hm-ink);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; overflow: hidden;
+  box-shadow: 0 6px 16px rgba(50,40,100,.2);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  animation: hmHintBob 2.6s ease-in-out infinite;
 }
-.hm-hint { bottom: calc(92px + env(safe-area-inset-bottom)); }
-@keyframes hmHintBob { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 5px); } }
-.hm-hint:not(.dk-hint-out) { animation: hmHintBob 1.6s ease-in-out infinite; }
+.hm-hint svg { display: block; width: 17px; height: 17px; }
+.hm-hint .hm-hint-flow { animation: hmHintFlow 1.5s cubic-bezier(.45,0,.25,1) infinite; }
+@keyframes hmHintFlow {
+  0% { transform: translateY(-6px); opacity: 0; }
+  28% { opacity: 1; }
+  72% { opacity: 1; }
+  100% { transform: translateY(6px); opacity: 0; }
+}
+@keyframes hmHintBob { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 3px); } }
 
 /* ============ 首屏下方（壁纸之上，透明底） ============ */
 .hm-below { background: transparent; padding: 0 0 28px; }
-.hm-widgets { max-width: 760px; margin: 0 auto; padding: 26px 14px 8px; }
+.hm-widgets { max-width: 760px; margin: 0 auto; padding: 16px 14px 8px; }
 .hm-sec-hd { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; padding: 0 4px; }
 .hm-sec-hd h2 { margin: 0; font-size: 19px; color: var(--hm-ink); }
 .hm-sec-hd span { font-size: 11.5px; color: var(--hm-sub); opacity: .85; }

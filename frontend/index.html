@@ -28,8 +28,8 @@
 </script>
 <link rel="stylesheet" href="/site-nav.css?v=20261220a">
 <link rel="alternate" type="application/atom+xml" title="口嗨文章" href="/feed.xml">
-<link rel="stylesheet" href="/home-extra.css?v=20270101c">
-<link rel="stylesheet" href="/home-app.css?v=20270101c">
+<link rel="stylesheet" href="/home-extra.css?v=20270102a">
+<link rel="stylesheet" href="/home-app.css?v=20270102a">
 </head>
 <body class="hm-body">
 
@@ -79,17 +79,16 @@
   <!-- 底部 Dock：常用软件 -->
   <nav class="hm-dock" id="hmDock" aria-label="常用软件"></nav>
 
-  <!-- 首屏向下提示（home-extra.js 接管显隐） -->
-  <button class="dk-scroll-hint hm-hint" id="dkScrollHint" type="button" aria-label="向下滚动" hidden>
-    <span aria-hidden="true">⌄</span>
+  <!-- 首屏下滑提示（home-extra.js 接管：首次进入时窗口会向下轻探小组件，这里显示流动的向下箭头） -->
+  <button class="hm-hint" id="dkScrollHint" type="button" aria-label="上滑查看小组件" title="上滑查看小组件" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g class="hm-hint-flow"><path d="m7 5 5 5 5-5" opacity=".32"/><path d="m7 11 5 5 5-5"/></g>
+    </svg>
   </button>
 </div>
 
-<!-- 首屏下方：新人引导 + 小组件 + 页脚 -->
+<!-- 首屏下方：小组件 + 页脚（小组件紧贴桌面下方，不再有静态教程卡片挡在前面） -->
 <main class="hm-below">
-
-  <!-- 三步新人引导挂载点（home-extra.js） -->
-  <section id="dkGuide" class="dk-guide" hidden aria-label="新用户引导"></section>
 
   <!-- 小组件：天气（IP 定位）、电子木鱼（音效）、日历、纪念日、倒计时、热搜 -->
   <section class="hm-widgets" aria-label="小组件">
@@ -263,8 +262,8 @@
   </div>
 </noscript>
 
-<script type="module" src="/home-app.js?v=20270101c"></script>
-<script type="module" src="/home-extra.js?v=20270101c"></script>
+<script type="module" src="/home-app.js?v=20270102a"></script>
+<script type="module" src="/home-extra.js?v=20270102a"></script>
 <script src="/fp.js?v=20261220a"></script>
 </body>
 </html>

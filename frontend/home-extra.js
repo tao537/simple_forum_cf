@@ -1,7 +1,8 @@
-/* home-extra.js — 口嗨桌面首页增强：新用户三步引导 / 使用时长与推荐 / PWA 个性化（屏保、副页、本地伪装密码）
+/* home-extra.js — 口嗨桌面首页增强：动态下滑指引 / 使用时长与推荐 / PWA 个性化（屏保、副页、本地伪装密码）
    只影响首页，纯静态、无外链资源。状态全部存本机 localStorage。
-   2027-01-01：引入 home-look.js（壁纸 / 深浅色 / 小组件设置面板），引导改为紧凑卡片。 */
-import './home-look.js?v=20270101c';
+   2027-01-01：引入 home-look.js（壁纸 / 深浅色 / 小组件设置面板）。
+   2027-01-02：去掉静态三步教程卡片，改为动态下滑指引（首屏窗口轻探小组件 + 流动箭头），小组件紧贴桌面下方。 */
+import './home-look.js?v=20270102a';
 
 const $ = (id) => document.getElementById(id);
 const LS = {
@@ -18,129 +19,119 @@ let CFG = Object.assign({
 window.addEventListener('dk-config', (e) => { if (e.detail) CFG = Object.assign(CFG, e.detail); });
 
 /* ============================================================
-   一、首屏向下箭头 + 三步纵向滚动引导
+   一、动态下滑指引（替代原来的静态三步教程卡片）
+   · 首次进入且还没滑动过：首屏每隔几秒轻轻往下探出一截，把下方小组件露出来再弹回；
+     Dock 上方的玻璃小胶囊里双箭头连续向下流动，暗示可以往下翻。
+   · 用户真正滑动、点击提示或滚过首屏后即算看过，写入 dk_guide_v1；此后不再打扰。
+   · 减少动效 / 动效档位不是「标准」/ 宽屏双栏（≥1140px）时不播放窗口下探，只保留静态提示。
    ============================================================ */
-const GUIDE_KEY = 'dk_guide_v1';       // { done: true }
-const ARROW_DISMISS_KEY = 'dk_hint_out_v1';
-const GUIDE_STEPS = [
-  {
-    key: 'swipe',
-    title: '左右滑动翻页',
-    sub: '在图标区域左右滑动，查看更多软件',
-    art: `<svg viewBox="0 0 190 130" aria-hidden="true"><rect x="40" y="14" width="110" height="102" rx="16" fill="#fff" stroke="#d9d1f3"/><rect x="54" y="30" width="24" height="24" rx="7" fill="#8f7be8"/><rect x="83" y="30" width="24" height="24" rx="7" fill="#f2a65a"/><rect x="112" y="30" width="24" height="24" rx="7" fill="#5fb3d1"/><rect x="54" y="62" width="24" height="24" rx="7" fill="#e58bb5"/><rect x="83" y="62" width="24" height="24" rx="7" fill="#6fa9a0"/><rect x="112" y="62" width="24" height="24" rx="7" fill="#b9a8f0"/><path d="M22 66 H10 M10 66 L18 58 M10 66 L18 74" stroke="#7d6bd2" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><animateTransform attributeName="transform" type="translate" values="0 0;-8 0;0 0" dur="1.6s" repeatCount="indefinite"/></path><path d="M168 66 H180 M180 66 L172 58 M180 66 L172 74" stroke="#7d6bd2" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><animateTransform attributeName="transform" type="translate" values="0 0;8 0;0 0" dur="1.6s" repeatCount="indefinite"/></path><circle cx="76" cy="106" r="3" fill="#5b4ea8"/><circle cx="88" cy="106" r="3" fill="#cdc4ea"/><circle cx="100" cy="106" r="3" fill="#cdc4ea"/></svg>`,
-  },
-  {
-    key: 'tap',
-    title: '点一下，直接打开',
-    sub: '点图标打开软件或网站，不用记住网址',
-    art: `<svg viewBox="0 0 190 130" aria-hidden="true"><rect x="46" y="14" width="98" height="102" rx="16" fill="#fff" stroke="#d9d1f3"/><rect x="66" y="30" width="26" height="26" rx="8" fill="#8f7be8"/><rect x="98" y="30" width="26" height="26" rx="8" fill="#e58bb5"/><rect x="66" y="64" width="26" height="26" rx="8" fill="#6fa9a0"/><rect x="98" y="64" width="26" height="26" rx="8" fill="#f2a65a"/><circle cx="80" cy="43" r="13" fill="none" stroke="#5b4ea8" stroke-width="2.5" opacity=".8"><animate attributeName="r" values="10;22;10" dur="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values=".85;0;.85" dur="1.5s" repeatCount="indefinite"/></circle><path d="M124 78 l3 17 4-6 6 6 3-3-6-6 6-3z" fill="#2f2a4a"/></svg>`,
-  },
-  {
-    key: 'longpress',
-    title: '长按拖动整理桌面',
-    sub: '按住图标拖动排序，拖到一起可合成文件夹；点 × 可移除软件',
-    art: `<svg viewBox="0 0 190 130" aria-hidden="true"><rect x="34" y="16" width="122" height="100" rx="16" fill="#fff" stroke="#d9d1f3"/><rect x="48" y="30" width="26" height="26" rx="8" fill="#8f7be8"/><rect x="82" y="30" width="26" height="26" rx="8" fill="#e58bb5"/><rect x="116" y="30" width="26" height="26" rx="8" fill="#6fa9a0"/><rect x="48" y="66" width="26" height="26" rx="8" fill="#f2a65a" opacity=".5"><animateTransform attributeName="transform" type="translate" values="0 0;22 -20;0 0" dur="2s" repeatCount="indefinite"/></rect><rect x="82" y="66" width="26" height="26" rx="8" fill="#5fb3d1"/><rect x="116" y="66" width="26" height="26" rx="8" fill="#b9a8f0"/><circle cx="61" cy="79" r="15" fill="none" stroke="#5b4ea8" stroke-width="2.5" stroke-dasharray="4 4"/></svg>`,
-  },
-];
+const GUIDE_KEY = 'dk_guide_v1';
+const PEEK_CYCLE = 4600;      // 一轮：停 0.5s → 下探 1.2s → 停 0.6s → 回弹 1.1s → 停 1.2s
+const PEEK_MAX_CYCLES = 4;    // 最多播放 4 轮，之后保留胶囊提示，不再自动移动
+let peekRaf = 0, peekActive = false, peekForce = false, peekStart = 0, peekLastWrite = 0;
 
-let hintFirstTime = false;
-function onHintScroll() {
+function guideSeen() {
+  const s = LS.get(GUIDE_KEY, null);
+  return !!(s && s.done);
+}
+function motionFull() {
+  if (REDUCE_MOTION) return false;
+  return (document.body.dataset.motion || 'full') === 'full';
+}
+function showHint(on) {
+  const hint = $('dkScrollHint');
+  if (hint) hint.hidden = !on;
+}
+function stopPeek(reset) {
+  if (peekRaf) cancelAnimationFrame(peekRaf);
+  peekRaf = 0; peekActive = false;
+  if (reset && window.scrollY > 0 && window.scrollY < 160) {
+    peekLastWrite = performance.now();
+    window.scrollTo(0, 0);
+  }
+}
+function peekFrame(now) {
+  if (!peekActive) return;
+  if (!motionFull() || window.innerWidth >= 1140) { stopPeek(true); return; }
+  const elapsed = now - peekStart;
+  const cycleIdx = Math.floor(elapsed / PEEK_CYCLE);
+  if (cycleIdx >= PEEK_MAX_CYCLES) { stopPeek(true); return; }
+  const t = elapsed % PEEK_CYCLE;
+  const amp = Math.min(84, Math.max(46, window.innerHeight * 0.09));
+  let y = 0;
+  if (t >= 500 && t < 1700) {
+    const p = (t - 500) / 1200; y = amp * (0.5 - 0.5 * Math.cos(Math.PI * p));
+  } else if (t >= 1700 && t < 2300) {
+    y = amp;
+  } else if (t >= 2300 && t < 3400) {
+    const p = (t - 2300) / 1100; y = amp * (0.5 + 0.5 * Math.cos(Math.PI * p));
+  }
+  if (Math.abs(window.scrollY - y) > 0.4) {
+    peekLastWrite = performance.now();
+    window.scrollTo(0, y);
+  }
+  peekRaf = requestAnimationFrame(peekFrame);
+}
+function finishGuide() {
+  if (!guideSeen()) LS.set(GUIDE_KEY, { done: true, at: Date.now() });
+  peekForce = false;
+  stopPeek(false);
+  showHint(false);
+}
+function onHintClick() {
+  const w = document.querySelector('.hm-widgets');
+  finishGuide();
+  if (w) {
+    const y = Math.max(0, Math.round(w.getBoundingClientRect().top + window.scrollY - 8));
+    window.scrollTo({ top: y, behavior: REDUCE_MOTION ? 'auto' : 'smooth' });
+  }
+}
+function onUserTakeover() {
+  if (!peekActive) return;
+  const mid = window.scrollY;
+  stopPeek(false);
+  if (mid > 0) {
+    setTimeout(() => {
+      if (!guideSeen() && window.scrollY === mid && mid > 0) {
+        peekLastWrite = performance.now();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 320);
+  }
+}
+function initGuide(force) {
   const hint = $('dkScrollHint');
   if (!hint) return;
-  const half = Math.max(240, window.innerHeight * 0.5);
-  const out = window.scrollY > half;
-  hint.classList.toggle('dk-hint-out', out);
-  if (out && !hintFirstTime) LS.set(ARROW_DISMISS_KEY, true);
-}
-
-function initGuide(force) {
-  const box = $('dkGuide');
-  const hint = $('dkScrollHint');
-  const state = LS.get(GUIDE_KEY, null);
-  const firstTime = (CFG.guideEnabled !== false || force === true) && !(state && state.done);
-  const showHint = firstTime || !LS.get(ARROW_DISMISS_KEY, false);
-  hintFirstTime = firstTime;
-
-  if (hint && showHint) {
-    hint.hidden = false;
-    if (!hint.dataset.gbound) {
-      hint.dataset.gbound = '1';
-      hint.addEventListener('click', () => {
-        const bx = $('dkGuide');
-        if (bx && !bx.hidden) bx.scrollIntoView({ behavior: REDUCE_MOTION ? 'auto' : 'smooth', block: 'start' });
-        else window.scrollBy({ top: window.innerHeight * 0.8, behavior: REDUCE_MOTION ? 'auto' : 'smooth' });
-      });
-    }
-    if (!initGuide._sbound) {
-      initGuide._sbound = true;
-      window.addEventListener('scroll', onHintScroll, { passive: true });
-    }
-    onHintScroll();
-  }
-
-  if (!box || !firstTime) { if (box) box.hidden = true; return; }
-
-  const finish = (msg) => {
-    LS.set(GUIDE_KEY, { done: true, at: Date.now() });
-    box.hidden = true;
-    if (hint) hint.classList.add('dk-hint-out');
-    if (msg && window.DK && window.DK.toast) window.DK.toast(msg);
-  };
-
-  box.innerHTML = '';
-  const top = document.createElement('div');
-  top.className = 'dk-guide-top';
-  const dotsBox = document.createElement('div');
-  dotsBox.className = 'dk-guide-dots';
-  const skip = document.createElement('button');
-  skip.type = 'button'; skip.className = 'dk-guide-skip'; skip.textContent = '跳过引导，直接进桌面 ›';
-  skip.addEventListener('click', () => { finish('已跳过引导'); window.scrollTo({ top: 0, behavior: REDUCE_MOTION ? 'auto' : 'smooth' }); });
-  top.append(dotsBox, skip);
-  box.appendChild(top);
-
-  const steps = [];
-  const dots = [];
-  GUIDE_STEPS.forEach((st, i) => {
-    const dot = document.createElement('span');
-    dot.className = 'dk-guide-dot' + (i === 0 ? ' dk-on' : '');
-    dotsBox.appendChild(dot); dots.push(dot);
-    const sec = document.createElement('section');
-    sec.className = 'dk-guide-step';
-    sec.dataset.step = String(i);
-    const art = document.createElement('div');
-    art.className = 'dk-guide-art';
-    art.innerHTML = st.art;
-    const h2 = document.createElement('h2'); h2.textContent = st.title;
-    const p = document.createElement('p'); p.textContent = st.sub;
-    const next = document.createElement('button');
-    next.type = 'button';
-    next.className = 'dk-guide-next' + (i === GUIDE_STEPS.length - 1 ? ' dk-guide-finish' : '');
-    next.textContent = i === GUIDE_STEPS.length - 1 ? '完成，开始用桌面 ✓' : '继续向下 ›';
-    next.addEventListener('click', () => {
-      if (i < GUIDE_STEPS.length - 1) {
-        steps[i + 1].scrollIntoView({ behavior: REDUCE_MOTION ? 'auto' : 'smooth', block: 'start' });
-      } else {
-        finish('引导完成，桌面归你了');
-        window.scrollTo({ top: 0, behavior: REDUCE_MOTION ? 'auto' : 'smooth' });
+  if (!initGuide._bound) {
+    initGuide._bound = true;
+    hint.addEventListener('click', onHintClick);
+    ['pointerdown', 'touchstart', 'wheel'].forEach((ev) => window.addEventListener(ev, onUserTakeover, { passive: true }));
+    window.addEventListener('scroll', () => {
+      if (peekActive || performance.now() - peekLastWrite < 140) return;
+      if (window.scrollY > 24) {
+        if (!guideSeen() || peekForce) finishGuide();
+        showHint(false);
       }
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1140) { stopPeek(true); showHint(false); }
     });
-    sec.append(art, h2, p, next);
-    box.appendChild(sec); steps.push(sec);
-  });
-  box.hidden = false;
-
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const i = Number(en.target.dataset.step || 0);
-        dots.forEach((d, k) => d.classList.toggle('dk-on', k === i));
-      });
-    }, { threshold: 0.5 });
-    steps.forEach((s) => io.observe(s));
   }
+  if (force === true) {
+    try { LS.del(GUIDE_KEY); } catch { /* ignore */ }
+    peekForce = true;
+  }
+  const firstTime = (CFG.guideEnabled !== false || force === true) && (!guideSeen() || peekForce);
+  stopPeek(true);
+  if (!firstTime) { showHint(false); return; }
+  if (window.innerWidth >= 1140) { showHint(false); return; }   // 宽屏双栏：小组件就在右侧，无需下滑提示
+  if (window.scrollY > 8) { showHint(false); return; }   // 正在页面下方浏览时不打扰
+  showHint(true);
+  if (!motionFull()) return;
+  peekActive = true;
+  peekStart = performance.now();
+  peekRaf = requestAnimationFrame(peekFrame);
 }
-
 /* ============================================================
    二、累计使用时长统计 + 阈值推荐（横幅 / 弹窗 / 引导页，配比后台可配）
    ============================================================ */
