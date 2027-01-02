@@ -2,14 +2,14 @@
   "id": "/",
   "name": "口嗨桌面 · 个人起始页",
   "short_name": "口嗨桌面",
-  "description": "口嗨桌面：浅色柔和的个人起始页。实时热搜、城市天气、日历、倒计时、电子木鱼，以及 AI 工具、音乐、书库、游戏与工具箱入口。",
+  "description": "口嗨桌面：浅色二次元卡通风个人起始页。实时热搜、城市天气、日历、倒计时、电子木鱼，以及 AI 工具、音乐、书库、游戏与工具箱入口。",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#e9e4f7",
-  "background_color": "#f3f0fb",
+  "theme_color": "#ffe6f2",
+  "background_color": "#fff0f7",
   "icons": [
     {
       "src": "/icons/icon-192.png",

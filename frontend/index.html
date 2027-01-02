@@ -8,7 +8,7 @@
 <meta name="description" content="口嗨桌面：面向手机用户的软件桌面。翻页图标、拖拽整理、文件夹、我喜欢的、口嗨阅读器、口嗨加速器、外网教程，还有天气定位、电子木鱼、日历、倒计时与实时热搜。">
 <link rel="canonical" href="https://kuhai.de5.net/">
 <link rel="icon" href="data:,">
-<meta name="theme-color" content="#e9e4f7">
+<meta name="theme-color" content="#ffe6f2">
 <link rel="manifest" href="/manifest-desktop.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -28,8 +28,9 @@
 </script>
 <link rel="stylesheet" href="/site-nav.css?v=20261220a">
 <link rel="alternate" type="application/atom+xml" title="口嗨文章" href="/feed.xml">
-<link rel="stylesheet" href="/home-extra.css?v=20270102a">
-<link rel="stylesheet" href="/home-app.css?v=20270102a">
+<link rel="stylesheet" href="/home-extra.css?v=20270102b">
+<link rel="stylesheet" href="/home-app.css?v=20270102b">
+<link rel="stylesheet" href="/home-anime.css?v=20270102b">
 </head>
 <body class="hm-body">
 
@@ -43,6 +44,15 @@
   <span class="hm-wall-blob hm-wall-b"></span>
   <span class="hm-wall-blob hm-wall-c"></span>
   <span class="hm-w-veil"></span>
+  <!-- 二次元装饰：云朵、闪光星星、飘落樱花瓣（home-extra.js 生成花瓣） -->
+  <div class="hm-sky-deco" aria-hidden="true">
+    <span class="hm-cloud hm-cloud-a"></span>
+    <span class="hm-cloud hm-cloud-b"></span>
+    <span class="hm-spark hm-spark-a">✦</span>
+    <span class="hm-spark hm-spark-b">✧</span>
+    <span class="hm-spark hm-spark-c">✦</span>
+    <span class="hm-spark hm-spark-d">♡</span>
+  </div>
 </div>
 
 <!-- 首屏：仿手机桌面（一屏高度） -->
@@ -62,6 +72,12 @@
       <button class="hm-topbtn" id="hmMenuBtn" type="button" aria-label="更多" title="更多">⋯</button>
     </div>
   </header>
+
+  <!-- 二次元问候气泡（home-extra.js 按时间段换台词） -->
+  <div class="hm-greet" id="hmGreet" aria-hidden="true">
+    <span class="hm-greet-face">૮ ˶ᵔ ᵕ ᵔ˶ ა</span>
+    <span id="hmGreetTx">今天也要元气满满呀～</span>
+  </div>
 
   <!-- 桌面分页：第 1 页默认软件，往右页面为「我喜欢的」与分类文件夹 -->
   <div class="hm-pager" id="hmPager" aria-label="软件桌面分页"></div>
@@ -262,8 +278,8 @@
   </div>
 </noscript>
 
-<script type="module" src="/home-app.js?v=20270102a"></script>
-<script type="module" src="/home-extra.js?v=20270102a"></script>
+<script type="module" src="/home-app.js?v=20270102b"></script>
+<script type="module" src="/home-extra.js?v=20270102b"></script>
 <script src="/fp.js?v=20261220a"></script>
 </body>
 </html>

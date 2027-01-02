@@ -1,11 +1,11 @@
 /* home-look.js — 口嗨桌面首页外观层（被 home-extra.js 引入）
-   壁纸（6 套预设 / 随机 / 上传照片 / 动态流光）、深浅色、动效强度、小组件显示与排序、
+   壁纸（13 套预设 / 随机 / 上传照片 / 动态流光）、深浅色、动效强度、小组件显示与排序、
    「⋯」里的「桌面设置」面板、重新观看新手引导。
    壁纸与外观状态与 /desktop 共用 desktop-wall.js 的同一组 localStorage key。 */
 import {
-  WALLS, KEYS, applyLook, wallState, setWallPreset, randomWallPreset, setPhoto, clearPhoto,
-  setLive, setTheme, setMotion, themePref, motionPref, isLive, watchLook, compressWallImage,
-} from './desktop-wall.js?v=20270101c';
+  WALLS, KEYS, HOME_WALL_DEFAULT, applyLook, wallState, setWallPreset, randomWallPreset, setPhoto, clearPhoto,
+  setLive, setTheme, setMotion, motionPref, isLive, watchLook, compressWallImage,
+} from './desktop-wall.js?v=20270102b';
 
 const $ = (id) => document.getElementById(id);
 const fallbackLS = {
@@ -78,7 +78,7 @@ function ensurePanel() {
           <label class="hm-set-up">🖼 上传照片<input id="hmWallFile" type="file" accept="image/*" hidden></label>
           <button type="button" id="hmWallClear">清除照片</button>
         </div>
-        <p class="hm-set-tip" id="hmWallTip">6 套预设与 /desktop 旧版桌面共用；上传的照片自动压到 1280px 内，只存在本机浏览器。</p>
+        <p class="hm-set-tip" id="hmWallTip">二次元网图壁纸已压缩到 1080 宽，只存在本站；旧版渐变壁纸与自定义照片也保留。</p>
         <label class="hm-set-switch">
           <span><b>动态壁纸</b><small>光斑与流光缓慢漂移</small></span>
           <input type="checkbox" id="hmLiveChk"><i aria-hidden="true"></i>
@@ -87,11 +87,9 @@ function ensurePanel() {
 
       <section class="hm-set-sec">
         <h3>外观</h3>
-        <div class="hm-set-label">深浅色</div>
-        <div class="hm-seg" id="hmThemeSeg" role="group" aria-label="深浅色">
-          <button type="button" data-v="auto">跟随系统</button>
-          <button type="button" data-v="light">浅色</button>
-          <button type="button" data-v="dark">深色</button>
+        <div class="hm-set-fixed">
+          <span class="hm-set-fixed-ico" aria-hidden="true">🌸</span>
+          <span><b>二次元浅色</b><small>首页固定浅色，不再跟随手机深色模式</small></span>
         </div>
         <div class="hm-set-label">动效强度</div>
         <div class="hm-seg" id="hmMotionSeg" role="group" aria-label="动效强度">
@@ -151,12 +149,6 @@ function ensurePanel() {
     paintPanel();
     toast(e.target.checked ? '动态壁纸已开启' : '动态壁纸已关闭');
   });
-  $('hmThemeSeg').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-v]');
-    if (!b) return;
-    setTheme(b.dataset.v);
-    paintPanel();
-  });
   $('hmMotionSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-v]');
     if (!b) return;
@@ -179,13 +171,16 @@ function paintPanel(keepTip) {
   const st = wallState();
   const grid = $('hmWallGrid');
   grid.textContent = '';
-  WALLS.forEach((w, i) => {
+  // 二次元网图壁纸排在最前面，旧版 6 套渐变色排在后面
+  const ordered = WALLS.map((w, i) => ({ w, i }))
+    .sort((a, b) => Number(!!b.w.anime) - Number(!!a.w.anime) || a.i - b.i);
+  ordered.forEach(({ w, i }) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'hm-wall-sw' + (st.mode === 'preset' && st.idx === i ? ' on' : '');
+    b.className = 'hm-wall-sw' + (st.mode === 'preset' && st.idx === i ? ' on' : '') + (w.anime ? ' is-anime' : '');
     b.setAttribute('aria-pressed', String(st.mode === 'preset' && st.idx === i));
     b.title = w.hint;
-    b.innerHTML = '<span class="hm-wall-thumb" style="background:' + w.swatch + '"></span><em>' + w.name + '</em>';
+    b.innerHTML = '<span class="hm-wall-thumb" style="background:' + w.swatch + '"></span><em>' + w.name + '</em>' + (w.anime ? '<i class="hm-wall-tag">动漫</i>' : '');
     b.addEventListener('click', () => {
       const hadPhoto = !!wallState().photo;
       setWallPreset(i);
@@ -198,12 +193,6 @@ function paintPanel(keepTip) {
   $('hmWallClear').hidden = !st.photo;
   $('hmWallClear').textContent = st.mode === 'photo' ? '清除照片（当前使用中）' : '清除照片';
   $('hmLiveChk').checked = isLive();
-  const tp = themePref();
-  $('hmThemeSeg').querySelectorAll('button').forEach((b) => {
-    const on = b.dataset.v === tp;
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-pressed', String(on));
-  });
   const mp = motionPref();
   $('hmMotionSeg').querySelectorAll('button').forEach((b) => {
     const on = b.dataset.v === mp;
@@ -270,7 +259,7 @@ function openSettings() {
   $('hmSetMask').hidden = false;
   $('hmSettings').hidden = false;
   document.body.classList.add('hm-set-open');
-  $('hmWallTip').textContent = '6 套预设与 /desktop 旧版桌面共用；上传的照片自动压到 1280px 内，只存在本机浏览器。';
+  $('hmWallTip').textContent = WALLS.length + ' 套预设壁纸（含 ' + WALLS.filter((w) => w.anime).length + ' 套动漫网图）；上传的照片自动压到 1280px 内，只存在本机浏览器。';
 }
 function closeSettings() {
   const mask = $('hmSetMask');
@@ -282,6 +271,24 @@ function closeSettings() {
 
 /* ============ 启动：应用壁纸 / 深浅色 / 动效 / 小组件顺序 ============ */
 export function initLook() {
+  // 首页简约版固定二次元浅色主题（2027-01-02）：
+  // · 强制浅色，不再跟随手机系统深色；
+  // · 老访客若还停在旧默认「黎明暖橙(0)」且没传过自定义照片，一次性迁到二次元默认壁纸；用户手动选的其他壁纸保留。
+  try {
+    localStorage.setItem(KEYS.theme, JSON.stringify('light'));
+    const migratedKey = 'dk_home_anime_v1';
+    if (localStorage.getItem(migratedKey) !== '1') {
+      localStorage.setItem(migratedKey, '1');
+      const mode = JSON.parse(localStorage.getItem(KEYS.mode) || '"preset"');
+      const rawWall = localStorage.getItem(KEYS.wall);
+      const oldWall = rawWall === null ? null : Number(JSON.parse(rawWall));
+      if (mode !== 'photo' && (oldWall === null || oldWall === 0 || !Number.isFinite(oldWall))) {
+        localStorage.setItem(KEYS.wall, JSON.stringify(HOME_WALL_DEFAULT));
+        localStorage.setItem(KEYS.mode, JSON.stringify('preset'));
+      }
+    }
+  } catch { /* 隐私模式忽略 */ }
+  setTheme('light');
   applyLook();
   applyWidgets();
   watchLook(() => { if (panelBuilt && $('hmSettings') && !$('hmSettings').hidden) paintPanel(true); });

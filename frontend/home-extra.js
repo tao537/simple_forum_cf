@@ -2,7 +2,7 @@
    只影响首页，纯静态、无外链资源。状态全部存本机 localStorage。
    2027-01-01：引入 home-look.js（壁纸 / 深浅色 / 小组件设置面板）。
    2027-01-02：去掉静态三步教程卡片，改为动态下滑指引（首屏窗口轻探小组件 + 流动箭头），小组件紧贴桌面下方。 */
-import './home-look.js?v=20270102a';
+import './home-look.js?v=20270102b';
 
 const $ = (id) => document.getElementById(id);
 const LS = {
@@ -17,6 +17,38 @@ let CFG = Object.assign({
   reinjectEnabled: false, reinjectDays: 7,
 }, window.DK_DESKTOP_CFG || {});
 window.addEventListener('dk-config', (e) => { if (e.detail) CFG = Object.assign(CFG, e.detail); });
+
+/* ============================================================
+   零、二次元浅色主题装饰（2027-01-02）：按时间段问候 + 飘落樱花瓣
+   ============================================================ */
+function initAnimeTheme() {
+  const tx = $('hmGreetTx');
+  if (tx) {
+    const h = new Date().getHours();
+    tx.textContent = h < 5 ? '夜深啦，早点休息哦～'
+      : h < 11 ? '早上好，今天也要元气满满呀～'
+      : h < 14 ? '中午好，记得好好吃饭哦～'
+      : h < 18 ? '下午好，摸鱼也要开开心心～'
+      : h < 23 ? '晚上好，辛苦一天啦～'
+      : '夜深啦，早点休息哦～';
+  }
+  const wall = document.querySelector('.hm-wall');
+  if (wall && !wall.querySelector('.hm-petals')) {
+    const box = document.createElement('div');
+    box.className = 'hm-petals';
+    box.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('i');
+      p.className = 'hm-petal';
+      p.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
+      p.style.setProperty('--s', (7 + Math.random() * 7).toFixed(1) + 'px');
+      p.style.setProperty('--dur', (9 + Math.random() * 7).toFixed(1) + 's');
+      p.style.setProperty('--delay', (-Math.random() * 12).toFixed(1) + 's');
+      box.appendChild(p);
+    }
+    wall.appendChild(box);
+  }
+}
 
 /* ============================================================
    一、动态下滑指引（替代原来的静态三步教程卡片）
@@ -441,6 +473,7 @@ window.DK_PWA = { openPwaOverlay, initGuide };
    启动
    ============================================================ */
 function start() {
+  initAnimeTheme();
   initGuide();
   initUsageTracking();
   initPwaExtras();

@@ -11,8 +11,18 @@ export const WALLS = [
   { id: 'cream',  name: '奶油米白', hint: '奶油米白与焦糖',     swatch: 'linear-gradient(150deg,#fff4e4,#f3e2cc 55%,#e6dcf5)' },
   { id: 'neon',   name: '赛博霓虹', hint: '青粉霓虹与深空',     swatch: 'linear-gradient(150deg,#ffc4ef,#8fe6ff 55%,#b8ffd9)' },
   { id: 'mono',   name: '极简灰白', hint: '克制的雾灰与纯白',   swatch: 'linear-gradient(150deg,#ffffff,#e4e7ee 55%,#ced3dd)' },
+  /* 二次元网图壁纸（2027-01-02）：热门角色竖屏壁纸，已压缩到 1080 宽存放在 /wallpapers/；
+     首页简约版默认使用第 6 项「芙宁娜·碧海」。 */
+  { id: 'anime-fn-seaside', name: '芙宁娜·碧海', hint: '原神 芙宁娜 海边白裙', swatch: 'url(/wallpapers/fn-seaside.jpg) center 28%/cover no-repeat', img: '/wallpapers/fn-seaside.jpg', anime: true },
+  { id: 'anime-fn-water',   name: '芙宁娜·水中', hint: '原神 芙宁娜 睡莲水波', swatch: 'url(/wallpapers/fn-water.jpg) center 32%/cover no-repeat', img: '/wallpapers/fn-water.jpg', anime: true },
+  { id: 'anime-frieren-sky', name: '芙莉莲·比心', hint: '芙莉莲 蓝天披肩', swatch: 'url(/wallpapers/frieren-sky.jpg) center 26%/cover no-repeat', img: '/wallpapers/frieren-sky.jpg', anime: true },
+  { id: 'anime-frieren-sunset', name: '芙莉莲·旅途', hint: '芙莉莲 晚霞遗迹', swatch: 'url(/wallpapers/frieren-sunset.jpg) center 24%/cover no-repeat', img: '/wallpapers/frieren-sunset.jpg', anime: true },
+  { id: 'anime-miku-sky',   name: '初音未来·晚霞', hint: '初音未来 黄昏花海', swatch: 'url(/wallpapers/miku-sky.jpg) center 24%/cover no-repeat', img: '/wallpapers/miku-sky.jpg', anime: true },
+  { id: 'anime-anya',       name: '阿尼亚', hint: '间谍过家家 阿尼亚', swatch: 'url(/wallpapers/anya-green.jpg) center 22%/cover no-repeat', img: '/wallpapers/anya-green.jpg', anime: true },
+  { id: 'anime-sakura',     name: '樱花白鸽少女', hint: '樱花 白鸽 蓝裙少女', swatch: 'url(/wallpapers/sakura-girl.jpg) center 24%/cover no-repeat', img: '/wallpapers/sakura-girl.jpg', anime: true },
 ];
 export const WALL_COUNT = WALLS.length;
+export const HOME_WALL_DEFAULT = 6; // 首页简约版默认：芙宁娜·碧海（浅色动漫风）
 
 export const KEYS = {
   wall: 'dk_wall_v2',
@@ -30,14 +40,19 @@ export function writeLS(k, v) {
   try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; }
 }
 
-export function wallState() {
+export function wallState(doc) {
+  const d = doc || (typeof document !== 'undefined' ? document : null);
+  const isHome = !!(d && d.body && d.body.classList && d.body.classList.contains('hm-body'));
   let photo = '';
   try {
     const raw = localStorage.getItem(KEYS.photo);
     if (raw) photo = JSON.parse(raw) || '';
   } catch { photo = ''; }
   const mode = readLS(KEYS.mode, 'preset') === 'photo' && photo ? 'photo' : 'preset';
-  const raw = Number(readLS(KEYS.wall, 0)) || 0;
+  const stored = readLS(KEYS.wall, null);
+  let raw = (stored === null || stored === undefined || !Number.isFinite(Number(stored)))
+    ? (isHome ? HOME_WALL_DEFAULT : 0)
+    : Number(stored);
   return { mode, idx: ((raw % WALL_COUNT) + WALL_COUNT) % WALL_COUNT, photo };
 }
 export function themePref() {
@@ -65,9 +80,11 @@ export function applyLook(doc) {
   const body = d.body;
   if (!body) return null;
   const root = d.documentElement;
-  const st = wallState();
+  const isHome = !!(body.classList && body.classList.contains('hm-body'));
+  const st = wallState(d);
   const live = isLive();
-  const theme = effectiveTheme();
+  // 首页简约版固定浅色二次元主题：不跟随系统深色（2027-01-02）
+  const theme = isHome ? 'light' : effectiveTheme();
   const motion = motionPref();
   body.dataset.wall = String(st.idx);
   body.dataset.dkWallmode = st.mode;
@@ -78,7 +95,7 @@ export function applyLook(doc) {
   const photo = d.getElementById('dkWallPhoto');
   if (photo) photo.style.backgroundImage = (st.mode === 'photo' && st.photo) ? 'url("' + st.photo + '")' : '';
   const meta = d.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'dark' ? '#14112b' : '#efe9fb');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#14112b' : (isHome ? '#ffe6f2' : '#efe9fb'));
   return { idx: st.idx, mode: st.mode, live, theme, motion, hasPhoto: !!st.photo };
 }
 
@@ -89,10 +106,14 @@ export function setWallPreset(i) {
   return applyLook();
 }
 export function randomWallPreset(avoid) {
+  // 首页随机优先在二次元壁纸里挑，氛围更统一
+  const pool = document.body && document.body.classList.contains('hm-body')
+    ? WALLS.map((w, i) => (w.anime ? i : -1)).filter((i) => i >= 0)
+    : WALLS.map((_, i) => i);
   const cur = Number.isFinite(avoid) ? avoid : wallState().idx;
   let next = cur;
-  for (let k = 0; k < 20 && next === cur; k++) next = Math.floor(Math.random() * WALL_COUNT);
-  if (next === cur) next = (cur + 1) % WALL_COUNT;
+  for (let k = 0; k < 20 && next === cur; k++) next = pool[Math.floor(Math.random() * pool.length)];
+  if (next === cur) next = pool[(pool.indexOf(cur) + 1) % pool.length];
   setWallPreset(next);
   return next;
 }

@@ -40,6 +40,16 @@ body[data-wall="2"] .dk-wall { background: linear-gradient(168deg, #efe6ff 0%, #
 body[data-wall="3"] .dk-wall { background: linear-gradient(160deg, #fffaf2 0%, #fdf0dd 34%, #f6e7d3 64%, #efe6f5 100%); }
 body[data-wall="4"] .dk-wall { background: linear-gradient(156deg, #fff0fb 0%, #ffd3f2 26%, #cdefff 58%, #d8f7e8 100%); }
 body[data-wall="5"] .dk-wall { background: linear-gradient(165deg, #fbfbfd 0%, #eef0f5 38%, #e3e6ee 68%, #f4f4f7 100%); }
+/* 二次元网图壁纸（2027-01-02 追加，与首页共用同一组索引：6..12） */
+body[data-wall="6"] .dk-wall { background: #eaf5ff url(/wallpapers/fn-seaside.jpg) center 28% / cover no-repeat; }
+body[data-wall="7"] .dk-wall { background: #e6f7ff url(/wallpapers/fn-water.jpg) center 32% / cover no-repeat; }
+body[data-wall="8"] .dk-wall { background: #e2f1ff url(/wallpapers/frieren-sky.jpg) center 26% / cover no-repeat; }
+body[data-wall="9"] .dk-wall { background: #ffe8d6 url(/wallpapers/frieren-sunset.jpg) center 24% / cover no-repeat; }
+body[data-wall="10"] .dk-wall { background: #ffe6f0 url(/wallpapers/miku-sky.jpg) center 24% / cover no-repeat; }
+body[data-wall="11"] .dk-wall { background: #e3f5ec url(/wallpapers/anya-green.jpg) center 22% / cover no-repeat; }
+body[data-wall="12"] .dk-wall { background: #e6f0ff url(/wallpapers/sakura-girl.jpg) center 24% / cover no-repeat; }
+body[data-wall="6"], body[data-wall="7"], body[data-wall="8"], body[data-wall="9"],
+body[data-wall="10"], body[data-wall="11"], body[data-wall="12"] { --dk-tex-op: 0; }
 /* 星点纹理层：夜紫星空 / 赛博霓虹更明显，其余克制 */
 .dk-wall-tex {
   position: absolute; inset: 0; pointer-events: none; opacity: var(--dk-tex-op, .3);
