@@ -1,8 +1,8 @@
 /* home-extra.js — 口嗨桌面首页增强：动态下滑指引 / 使用时长与推荐 / PWA 个性化（屏保、副页、本地伪装密码）
    只影响首页，纯静态、无外链资源。状态全部存本机 localStorage。
    2027-01-01：引入 home-look.js（壁纸 / 深浅色 / 小组件设置面板）。
-   2027-01-02：去掉静态三步教程卡片，改为动态下滑指引（首屏窗口轻探小组件 + 流动箭头），小组件紧贴桌面下方。 */
-import './home-look.js?v=20270102e';
+   2027-01-02：去掉静态三步教程卡片，改为动态滑动指引：光点拖尾分别演示左右翻页（分页轻滑回弹）与上滑看小组件（首屏轻探回弹）。 */
+import './home-look.js?v=20270102f';
 
 const $ = (id) => document.getElementById(id);
 const LS = {
@@ -51,16 +51,19 @@ function initAnimeTheme() {
 }
 
 /* ============================================================
-   一、动态下滑指引（替代原来的静态三步教程卡片）
-   · 首次进入且还没滑动过：首屏每隔几秒轻轻往下探出一截，把下方小组件露出来再弹回；
-     Dock 上方的玻璃小胶囊里双箭头连续向下流动，暗示可以往下翻。
-   · 用户真正滑动、点击提示或滚过首屏后即算看过，写入 dk_guide_v1；此后不再打扰。
-   · 减少动效 / 动效档位不是「标准」/ 宽屏双栏（≥1140px）时不播放窗口下探，只保留静态提示。
+   一、动态滑动指引（无静态教程卡片）
+   · 首次进入：先演示「左右滑」——粉白光点带拖尾从右向左划过桌面，分页同时轻滑露出下一页一角再回弹，
+     第二个页码点同步呼吸；再演示「上滑」——光点自下而上滑，首屏轻轻下探把小组件露出来再弹回。
+   · 每轮约 5.2 秒，最多演示 3 轮后自动收起；Dock 上方保留流动箭头小胶囊，点击可直达小组件。
+   · 任何触摸、滚轮或滑动立即接管，不抢用户操作；看过写入 dk_guide_v1，此后不再打扰。
+   · 减少动效 / 动效档位不是「标准」/ 宽屏双栏（≥1140px）时不播放，只保留胶囊提示。
    ============================================================ */
 const GUIDE_KEY = 'dk_guide_v1';
-const PEEK_CYCLE = 4600;      // 一轮：停 0.5s → 下探 1.2s → 停 0.6s → 回弹 1.1s → 停 1.2s
-const PEEK_MAX_CYCLES = 4;    // 最多播放 4 轮，之后保留胶囊提示，不再自动移动
-let peekRaf = 0, peekActive = false, peekForce = false, peekStart = 0, peekLastWrite = 0;
+const GUIDE_CYCLE = 5200;      // 一轮：左右滑 1.9s → 间隔 → 上滑 2.6s → 间隔
+const GUIDE_MAX_CYCLES = 3;    // 最多演示 3 轮，之后自动收起
+const PAGER_PEEK = 64;         // 分页轻滑露出的像素
+let guideRaf = 0, guideActive = false, peekForce = false, guideStart = 0, peekLastWrite = 0, pagerLastWrite = 0;
+let guideEl = null;
 
 function guideSeen() {
   const s = LS.get(GUIDE_KEY, null);
@@ -74,40 +77,120 @@ function showHint(on) {
   const hint = $('dkScrollHint');
   if (hint) hint.hidden = !on;
 }
-function stopPeek(reset) {
-  if (peekRaf) cancelAnimationFrame(peekRaf);
-  peekRaf = 0; peekActive = false;
-  if (reset && window.scrollY > 0 && window.scrollY < 160) {
+function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+function easeInOut(v) { return v * v * (3 - 2 * v); }
+
+function ensureGestureEl() {
+  if (guideEl && guideEl.isConnected) return guideEl;
+  const screen = $('hmScreen') || document.querySelector('.hm-screen');
+  if (!screen) return null;
+  const el = document.createElement('div');
+  el.id = 'hmGesture';
+  el.className = 'hm-gesture';
+  el.hidden = true;
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<div class="hm-g-finger">'
+    + '<span class="hm-g-trail"></span><span class="hm-g-arrow"></span>'
+    + '<span class="hm-g-ripple"></span><span class="hm-g-dot"></span>'
+    + '<span class="hm-g-tag">左右滑动切换</span></div>';
+  screen.appendChild(el);
+  guideEl = el;
+  return el;
+}
+
+function stopGuide(restoreTop) {
+  const wasActive = guideActive;
+  if (guideRaf) cancelAnimationFrame(guideRaf);
+  guideRaf = 0;
+  guideActive = false;
+  document.body.classList.remove('hm-guide-x');
+  if (guideEl) {
+    guideEl.hidden = true;
+    guideEl.style.opacity = '0';
+    guideEl.classList.remove('phase-x', 'phase-y');
+  }
+  if (wasActive) {
+    // 若停止时正处在「分页轻滑」的临时偏移，归到最近的整页，不留下半页
+    const pager = $('hmPager');
+    if (pager) {
+      const w = pager.clientWidth || 1;
+      const idx = Math.round(pager.scrollLeft / w);
+      if (Math.abs(pager.scrollLeft - idx * w) > 0.5) {
+        pagerLastWrite = performance.now();
+        pager.scrollLeft = idx * w;
+      }
+    }
+  }
+  if (restoreTop && window.scrollY > 0 && window.scrollY < 160) {
     peekLastWrite = performance.now();
     window.scrollTo(0, 0);
   }
 }
-function peekFrame(now) {
-  if (!peekActive) return;
-  if (!motionFull() || window.innerWidth >= 1140) { stopPeek(true); return; }
-  const elapsed = now - peekStart;
-  const cycleIdx = Math.floor(elapsed / PEEK_CYCLE);
-  if (cycleIdx >= PEEK_MAX_CYCLES) { stopPeek(true); return; }
-  const t = elapsed % PEEK_CYCLE;
-  const amp = Math.min(84, Math.max(46, window.innerHeight * 0.09));
-  let y = 0;
-  if (t >= 500 && t < 1700) {
-    const p = (t - 500) / 1200; y = amp * (0.5 - 0.5 * Math.cos(Math.PI * p));
-  } else if (t >= 1700 && t < 2300) {
-    y = amp;
-  } else if (t >= 2300 && t < 3400) {
-    const p = (t - 2300) / 1100; y = amp * (0.5 + 0.5 * Math.cos(Math.PI * p));
+
+function guideFrame(now) {
+  if (!guideActive) return;
+  if (!motionFull() || window.innerWidth >= 1140 || !guideEl) { stopGuide(true); return; }
+  const elapsed = now - guideStart;
+  const cyc = Math.floor(elapsed / GUIDE_CYCLE);
+  if (cyc >= GUIDE_MAX_CYCLES) { stopGuide(true); showHint(true); return; }
+  const t = elapsed % GUIDE_CYCLE;
+  const W = guideEl.clientWidth || window.innerWidth;
+  const H = guideEl.clientHeight || window.innerHeight;
+  const pager = $('hmPager');
+  const canX = !!pager && pager.scrollWidth > pager.clientWidth + 20;
+  let phase = '', opacity = 0, fx = W * 0.5, fy = H * 0.5, pagerOff = 0, scrollY = 0;
+
+  if (t < 1900 && canX) {
+    // 左右滑：光点从右向左划过，分页同时轻滑露出下一页一角再回弹
+    phase = 'x';
+    const p = easeInOut(clamp01((t - 260) / 760));
+    fx = W * (0.74 - 0.46 * p);
+    fy = H * 0.52;
+    opacity = t < 180 ? t / 180 : (t > 1600 ? Math.max(0, (1900 - t) / 300) : 1);
+    if (t >= 560 && t < 1120) pagerOff = PAGER_PEEK * easeInOut(clamp01((t - 560) / 560));
+    else if (t >= 1120 && t < 1680) pagerOff = PAGER_PEEK * (1 - easeInOut(clamp01((t - 1120) / 560)));
+  } else if (t >= 2150 && t < 4750) {
+    // 上滑：光点自下而上，首屏轻探下方小组件再弹回
+    phase = 'y';
+    const local = t - 2150;
+    const p = easeInOut(clamp01((local - 240) / 820));
+    fx = W * 0.5;
+    fy = H * (0.66 - 0.30 * p);
+    opacity = local < 180 ? local / 180 : (local > 2320 ? Math.max(0, (2600 - local) / 280) : 1);
+    const amp = Math.min(84, Math.max(46, window.innerHeight * 0.09));
+    if (local >= 420 && local < 1280) scrollY = amp * (0.5 - 0.5 * Math.cos(Math.PI * (local - 420) / 860));
+    else if (local >= 1280 && local < 1580) scrollY = amp;
+    else if (local >= 1580 && local < 2440) scrollY = amp * (0.5 + 0.5 * Math.cos(Math.PI * clamp01((local - 1580) / 860)));
   }
-  if (Math.abs(window.scrollY - y) > 0.4) {
+
+  const isX = phase === 'x';
+  guideEl.classList.toggle('phase-x', isX);
+  guideEl.classList.toggle('phase-y', phase === 'y');
+  guideEl.style.opacity = opacity.toFixed(3);
+  document.body.classList.toggle('hm-guide-x', isX);
+  const finger = guideEl.querySelector('.hm-g-finger');
+  if (finger) finger.style.transform = 'translate3d(' + fx.toFixed(1) + 'px,' + fy.toFixed(1) + 'px,0)';
+  const tag = guideEl.querySelector('.hm-g-tag');
+  if (tag && phase) tag.textContent = isX ? '左右滑动切换' : '上滑看小组件';
+
+  if (pager) {
+    const target = pagerOff;
+    if (Math.abs(pager.scrollLeft - target) > 0.5) {
+      pagerLastWrite = performance.now();
+      pager.scrollLeft = target;
+    }
+  }
+  if (Math.abs(window.scrollY - scrollY) > 0.4 && (scrollY > 0 || window.scrollY < 160)) {
     peekLastWrite = performance.now();
-    window.scrollTo(0, y);
+    window.scrollTo(0, scrollY);
   }
-  peekRaf = requestAnimationFrame(peekFrame);
+  guideRaf = requestAnimationFrame(guideFrame);
 }
+
 function finishGuide() {
   if (!guideSeen()) LS.set(GUIDE_KEY, { done: true, at: Date.now() });
   peekForce = false;
-  stopPeek(false);
+  stopGuide(false);
   showHint(false);
 }
 function onHintClick() {
@@ -118,11 +201,12 @@ function onHintClick() {
     window.scrollTo({ top: y, behavior: REDUCE_MOTION ? 'auto' : 'smooth' });
   }
 }
-function onUserTakeover() {
-  if (!peekActive) return;
+function onUserTakeover(e) {
+  if (e && e.target && e.target.closest && e.target.closest('#dkScrollHint')) return;
+  if (!guideActive) return;
   const mid = window.scrollY;
-  stopPeek(false);
-  if (mid > 0) {
+  stopGuide(false);
+  if (mid > 0 && mid < 160) {
     setTimeout(() => {
       if (!guideSeen() && window.scrollY === mid && mid > 0) {
         peekLastWrite = performance.now();
@@ -130,6 +214,8 @@ function onUserTakeover() {
       }
     }, 320);
   }
+  if (!guideSeen()) LS.set(GUIDE_KEY, { done: true, at: Date.now() });
+  showHint(false);
 }
 function initGuide(force) {
   const hint = $('dkScrollHint');
@@ -139,14 +225,24 @@ function initGuide(force) {
     hint.addEventListener('click', onHintClick);
     ['pointerdown', 'touchstart', 'wheel'].forEach((ev) => window.addEventListener(ev, onUserTakeover, { passive: true }));
     window.addEventListener('scroll', () => {
-      if (peekActive || performance.now() - peekLastWrite < 140) return;
+      if (performance.now() - peekLastWrite < 140) return;
       if (window.scrollY > 24) {
         if (!guideSeen() || peekForce) finishGuide();
         showHint(false);
       }
     }, { passive: true });
+    const pager = $('hmPager');
+    if (pager) {
+      pager.addEventListener('scroll', () => {
+        if (performance.now() - pagerLastWrite < 140) return;
+        if (Math.abs(pager.scrollLeft) > 24) {
+          if (!guideSeen() || peekForce) finishGuide();
+          showHint(false);
+        }
+      }, { passive: true });
+    }
     window.addEventListener('resize', () => {
-      if (window.innerWidth >= 1140) { stopPeek(true); showHint(false); }
+      if (window.innerWidth >= 1140) { stopGuide(true); showHint(false); }
     });
   }
   if (force === true) {
@@ -154,15 +250,28 @@ function initGuide(force) {
     peekForce = true;
   }
   const firstTime = (CFG.guideEnabled !== false || force === true) && (!guideSeen() || peekForce);
-  stopPeek(true);
+  stopGuide(true);
   if (!firstTime) { showHint(false); return; }
-  if (window.innerWidth >= 1140) { showHint(false); return; }   // 宽屏双栏：小组件就在右侧，无需下滑提示
+  if (window.innerWidth >= 1140) { showHint(false); return; }   // 宽屏双栏：小组件就在右侧，无需滑动提示
   if (window.scrollY > 8) { showHint(false); return; }   // 正在页面下方浏览时不打扰
   showHint(true);
   if (!motionFull()) return;
-  peekActive = true;
-  peekStart = performance.now();
-  peekRaf = requestAnimationFrame(peekFrame);
+  const pager = $('hmPager');
+  if (pager) {
+    // 从第 1 页开始演示左右滑动
+    const w = pager.clientWidth || 1;
+    if (Math.round(pager.scrollLeft / w) !== 0) {
+      pagerLastWrite = performance.now();
+      pager.scrollLeft = 0;
+    }
+  }
+  const el = ensureGestureEl();
+  if (!el) return;
+  el.hidden = false;
+  el.style.opacity = '0';
+  guideActive = true;
+  guideStart = performance.now();
+  guideRaf = requestAnimationFrame(guideFrame);
 }
 /* ============================================================
    二、累计使用时长统计 + 阈值推荐（横幅 / 弹窗 / 引导页，配比后台可配）

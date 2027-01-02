@@ -318,6 +318,10 @@ body.hm-body .hm-hint {
 }
 body.hm-body .hm-hint svg { width: 19px; height: 19px; }
 
+/* 动态滑动引导：粉色拖尾与贴纸标签 */
+body.hm-body .hm-g-tag { color: #b12b62; border-color: #ffb6d4; box-shadow: 0 4px 0 rgba(255, 150, 195, .22), 0 6px 14px rgba(255, 100, 160, .22); }
+body.hm-body .hm-g-dot { box-shadow: 0 0 0 1.5px #ff9cc7, 0 0 0 5px rgba(255, 180, 213, .35), 0 6px 16px rgba(255, 80, 140, .35); }
+
 /* ============ 小组件区：手账贴纸卡 ============ */
 body.hm-body .hm-sec-hd h2 {
   display: inline-flex; align-items: center; gap: 6px;

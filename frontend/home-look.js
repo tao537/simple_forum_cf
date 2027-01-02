@@ -7,7 +7,7 @@ import {
   setLive, setTheme, setMotion, motionPref, isLive, watchLook, compressWallImage,
   getCustomWalls, addCustomWalls, removeCustomWall, setCustomWallByData,
   MAX_CUSTOM_WALLS, wallLib, WALL_LIBS,
-} from './desktop-wall.js?v=20270102e';
+} from './desktop-wall.js?v=20270102f';
 
 const $ = (id) => document.getElementById(id);
 const fallbackLS = {
@@ -153,8 +153,8 @@ function ensurePanel() {
 
       <section class="hm-set-sec">
         <h3>下滑提示</h3>
-        <p class="hm-set-tip">首次打开时，窗口会轻轻往下探出下方小组件再弹回，Dock 上方的小胶囊里双箭头连续向下流动；滑动或点一下提示后就自动收起。</p>
-        <button type="button" class="hm-set-btn" id="hmGuideAgain">重播「下滑看小组件」提示</button>
+        <p class="hm-set-tip">首次打开会自动演示：粉白光点带拖尾左右滑过桌面、分页同时轻滑露出下一页一角再回弹；随后光点向上滑、首屏轻探下方小组件再弹回。Dock 上方保留流动箭头小胶囊，滑动或点一下即收起，不再重复打扰。</p>
+        <button type="button" class="hm-set-btn" id="hmGuideAgain">重播滑动引导（左右 + 上下）</button>
       </section>
     </div>`;
   host.append(mask, panel);
@@ -249,7 +249,7 @@ function ensurePanel() {
     closeSettings();
     window.scrollTo(0, 0);
     if (window.DK_PWA && window.DK_PWA.initGuide) window.DK_PWA.initGuide(true);
-    toast('重播下滑提示：窗口会轻探下方小组件');
+    toast('重播滑动引导：左右翻页 + 上滑小组件');
   });
 
   panelBuilt = true;

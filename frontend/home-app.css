@@ -395,6 +395,56 @@ html[data-theme="dark"] .hm-dot.on { background: #fff; }
 }
 @keyframes hmHintBob { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 3px); } }
 
+/* 动态滑动引导：光点 + 拖尾 + 涟漪 + 小标签，分别在桌面 / 页面上演示左右滑与上滑 */
+.hm-gesture { position: absolute; inset: 0; z-index: 18; pointer-events: none; overflow: hidden; }
+.hm-gesture[hidden] { display: none; }
+.hm-g-finger { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.hm-g-dot {
+  position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px;
+  border-radius: 50%; border: 2px solid #fff;
+  background: radial-gradient(circle at 35% 30%, #fff 0 22%, #ffd0e4 48%, #ff7eb3 100%);
+  box-shadow: 0 0 0 1.5px #ff7eb3, 0 6px 16px rgba(255, 80, 140, .38);
+}
+.hm-g-ripple {
+  position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px;
+  border-radius: 50%; border: 2px solid rgba(255, 110, 165, .72);
+  animation: hmGRipple 1.25s ease-out infinite;
+}
+@keyframes hmGRipple {
+  0% { transform: scale(.85); opacity: .85; }
+  100% { transform: scale(2.35); opacity: 0; }
+}
+.hm-g-trail { position: absolute; opacity: .92; filter: blur(.15px); }
+.hm-gesture.phase-x .hm-g-trail {
+  left: 8px; top: 0; width: 112px; height: 18px; margin-top: -9px; border-radius: 99px;
+  background: linear-gradient(90deg, rgba(255, 92, 154, .65), rgba(255, 175, 210, .30) 55%, rgba(255, 255, 255, 0));
+}
+.hm-gesture.phase-y .hm-g-trail {
+  left: 0; top: 10px; width: 18px; height: 116px; margin-left: -9px; border-radius: 99px;
+  background: linear-gradient(180deg, rgba(255, 92, 154, .65), rgba(255, 175, 210, .30) 55%, rgba(255, 255, 255, 0));
+}
+.hm-g-arrow { position: absolute; width: 0; height: 0; border: 7px solid transparent; opacity: .95; }
+.hm-gesture.phase-x .hm-g-arrow { left: -19px; top: -7px; border-right-color: #ff5c9a; }
+.hm-gesture.phase-y .hm-g-arrow { left: -7px; top: -19px; border-bottom-color: #ff5c9a; }
+.hm-g-tag {
+  position: absolute; left: 0; top: 0; white-space: nowrap;
+  font-size: 11px; font-weight: 800; line-height: 1.2; color: #c72f6b;
+  background: rgba(255, 255, 255, .96); border: 1.5px solid #ffc4dd;
+  padding: 4px 10px; border-radius: 99px;
+  box-shadow: 0 4px 12px rgba(255, 90, 150, .24);
+}
+.hm-gesture.phase-x .hm-g-tag { transform: translate(16px, 17px); }
+.hm-gesture.phase-y .hm-g-tag { transform: translate(22px, -8px); }
+body.hm-guide-x .hm-pager { scroll-snap-type: none !important; scroll-behavior: auto !important; }
+body.hm-guide-x .hm-dot:nth-child(2) {
+  background: var(--hm-accent);
+  animation: hmGuideDot 1.2s ease-in-out infinite;
+}
+@keyframes hmGuideDot {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 110, 165, .5); }
+  50% { transform: scale(1.45); box-shadow: 0 0 0 5px rgba(255, 110, 165, 0); }
+}
+
 /* ============ 首屏下方（壁纸之上，透明底） ============ */
 .hm-below { background: transparent; padding: 0 0 28px; }
 .hm-widgets { max-width: 760px; margin: 0 auto; padding: 16px 14px 8px; }
@@ -607,7 +657,7 @@ html[data-theme="dark"] .hm-hotlist li:nth-child(-n+3) .hm-hot-num { color: #ffa
 @media (prefers-reduced-motion: reduce) {
   .hm-pager { scroll-behavior: auto; }
   body.hm-editing .hm-icon .hm-ico { animation: none; }
-  .hm-hint { animation: none !important; }
+  .hm-hint, .hm-g-ripple, body.hm-guide-x .hm-dot:nth-child(2) { animation: none !important; }
   body[data-live="1"] .hm-wall-blob,
   body[data-live="1"] .hm-wall { animation: none !important; background-size: auto !important; }
 }
