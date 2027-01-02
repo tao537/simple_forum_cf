@@ -253,8 +253,12 @@ function makeIconEl(ic, ctx) {
 function openApp(item, ev) {
   if (!item || !item.u) return;
   const isExt = item.ext || /^https?:\/\//i.test(item.u);
-  if (isExt) { if (ev) ev.preventDefault(); window.open(item.u, '_blank', 'noopener'); }
-  else { /* 站内同标签跳转 */ }
+  if (ev) ev.preventDefault();
+  if (isExt) { window.open(item.u, '_blank', 'noopener'); return; }
+  // 站内入口（/forum、/music、/video、/download/ 等）：当前标签直接跳转
+  if (/^\/(?!\/)/.test(item.u)) { window.location.href = item.u; return; }
+  if (/^[\w-]+(\.[\w-]+)+/.test(item.u)) { window.open('https://' + item.u, '_blank', 'noopener'); return; }
+  window.location.href = item.u;
 }
 
 /* ============ 分页渲染 ============ */

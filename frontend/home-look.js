@@ -7,7 +7,7 @@ import {
   setLive, setTheme, setMotion, motionPref, isLive, watchLook, compressWallImage,
   getCustomWalls, addCustomWalls, removeCustomWall, setCustomWallByData,
   MAX_CUSTOM_WALLS, wallLib, WALL_LIBS,
-} from './desktop-wall.js?v=20270102d';
+} from './desktop-wall.js?v=20270102e';
 
 const $ = (id) => document.getElementById(id);
 const fallbackLS = {
