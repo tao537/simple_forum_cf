@@ -496,14 +496,16 @@ html[data-theme="dark"] .hm-hotlist li:nth-child(-n+3) .hm-hot-num { color: #ffa
 .hm-folder-hd strong { flex: 0 0 auto; max-width: 62%; }
 @media (max-width: 430px) { .hm-folder-tip { display: none; } .hm-folder-hd strong { max-width: 100%; flex: 1; } }
 .hm-folder-grid {
-  flex: 1; overflow-y: auto;
+  flex: 1; min-height: 0; overflow-y: auto;
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: max-content;
   gap: 8px 4px; padding: 8px 12px 24px; align-content: start;
   -webkit-overflow-scrolling: touch;
 }
 .hm-folder-empty { grid-column: 1 / -1; text-align: center; color: var(--hm-sub); font-size: 13px; padding: 40px 20px; line-height: 1.8; }
-.hm-folder-grid .hm-icon { gap: 4px; padding: 4px 2px; }
-.hm-folder-grid .hm-ico { width: clamp(46px, 14vw, 58px); height: clamp(46px, 14vw, 58px); }
+.hm-folder-grid .hm-icon { gap: 4px; padding: 4px 2px; min-height: 78px; }
+.hm-folder-grid .hm-ico { width: clamp(46px, 14vw, 58px); height: clamp(46px, 14vw, 58px); flex: none; }
+.hm-folder-grid .hm-name { flex: none; }
 
 /* ============ 编辑条 / 弹窗 / 菜单 / Toast ============ */
 .hm-editbar {

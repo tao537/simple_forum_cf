@@ -22,7 +22,7 @@
    2027-01-02：首页壁纸库体系并修复站内入口（v20）。
    ============================================================ */
 
-const VERSION = 'v20';
+const VERSION = 'v21';
 const CACHE_PREFIX = 'kuhai-music-';
 const CACHE = CACHE_PREFIX + VERSION;
 
