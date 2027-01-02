@@ -1,11 +1,13 @@
 /* home-look.js — 口嗨桌面首页外观层（被 home-extra.js 引入）
-   壁纸（13 套预设 / 随机 / 上传照片 / 动态流光）、深浅色、动效强度、小组件显示与排序、
-   「⋯」里的「桌面设置」面板、重新观看新手引导。
+   壁纸库（1号心动动漫 / 2号治愈风景 / 我的壁纸 / 经典预设 / 默认混合随机）、
+   动效强度、小组件显示与排序、「⋯」里的「桌面设置」面板、重新观看新手引导。
    壁纸与外观状态与 /desktop 共用 desktop-wall.js 的同一组 localStorage key。 */
 import {
-  WALLS, KEYS, HOME_WALL_DEFAULT, applyLook, wallState, setWallPreset, randomWallPreset, setPhoto, clearPhoto,
+  WALLS, KEYS, applyLook, wallState, setWallPreset, randomWallPreset,
   setLive, setTheme, setMotion, motionPref, isLive, watchLook, compressWallImage,
-} from './desktop-wall.js?v=20270102b';
+  getCustomWalls, addCustomWalls, removeCustomWall, setCustomWallByData,
+  MAX_CUSTOM_WALLS, wallLib, WALL_LIBS,
+} from './desktop-wall.js?v=20270102d';
 
 const $ = (id) => document.getElementById(id);
 const fallbackLS = {
@@ -51,6 +53,45 @@ function applyWidgets() {
   }
 }
 
+/* ============ 壁纸库：状态 / 随机 / 提示 ============ */
+const POOL_IDS = ['mix', 'lib1', 'lib2', 'custom', 'classic'];
+
+function readPool() {
+  const v = LS.get(KEYS.pool, 'mix');
+  return POOL_IDS.includes(v) ? v : 'mix';
+}
+function savePool(p) { LS.set(KEYS.pool, p); }
+function setPinned(v) { LS.set(KEYS.pin, !!v); }
+function isPinned() { return !!LS.get(KEYS.pin, false); }
+
+function libEntries(id) {
+  return WALLS.map((w, i) => ({ w, i })).filter(({ w, i }) => wallLib(w, i) === id);
+}
+
+function rollPool(pool, avoidIdx) {
+  if (pool === 'custom') {
+    const list = getCustomWalls();
+    if (!list.length) return { empty: true };
+    const cur = wallState();
+    const curData = cur.mode === 'photo' ? cur.photo : '';
+    let idx = Math.floor(Math.random() * list.length);
+    for (let k = 0; k < 20 && list.length > 1 && list[idx] === curData; k++) idx = Math.floor(Math.random() * list.length);
+    setCustomWallByData(list[idx]);
+    return { kind: 'custom', idx, name: '我的壁纸 ' + (idx + 1) };
+  }
+  const poolId = POOL_IDS.includes(pool) ? pool : 'mix';
+  const idx = randomWallPreset(Number.isFinite(avoidIdx) ? avoidIdx : undefined, poolId);
+  return { kind: 'preset', idx, name: (WALLS[idx] && WALLS[idx].name) || '壁纸' };
+}
+
+function defaultTip(pool) {
+  if (pool === 'mix') return '默认「混合随机」：每次打开从 1 号 + 2 号壁纸库混合抽一张；点任意壁纸可固定使用。';
+  if (pool === 'lib1') return '1 号壁纸库（心动动漫）：共 ' + libEntries('lib1').length + ' 张，每次打开随机一张；点壁纸可固定。';
+  if (pool === 'lib2') return '2 号壁纸库（治愈风景）：共 ' + libEntries('lib2').length + ' 张，每次打开随机一张；点壁纸可固定。';
+  if (pool === 'custom') return '我的壁纸：最多 ' + MAX_CUSTOM_WALLS + ' 张，自动压到 900px 内，只存在本机浏览器，可自己添加/删除。';
+  return '经典预设：早期动漫网图与 6 套渐变壁纸，共 ' + libEntries('classic').length + ' 张。';
+}
+
 /* ============ 桌面设置面板 ============ */
 let panelBuilt = false;
 
@@ -64,6 +105,10 @@ function ensurePanel() {
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-modal', 'true');
   panel.setAttribute('aria-label', '桌面设置');
+  const tabsHtml = POOL_IDS.map((id) => {
+    const m = WALL_LIBS[id] || { icon: '', name: id, sub: '' };
+    return '<button type="button" class="hm-lib-tab" role="tab" data-pool="' + id + '"><b>' + m.icon + ' ' + m.name + '</b><small>' + m.sub + '</small></button>';
+  }).join('');
   panel.innerHTML = `
     <header class="hm-set-hd">
       <strong>桌面设置</strong>
@@ -71,14 +116,15 @@ function ensurePanel() {
     </header>
     <div class="hm-set-body">
       <section class="hm-set-sec">
-        <h3>壁纸</h3>
-        <div class="hm-wall-grid" id="hmWallGrid" role="group" aria-label="预设壁纸"></div>
+        <h3>壁纸库</h3>
+        <div class="hm-lib-tabs" id="hmLibTabs" role="tablist" aria-label="壁纸库">${tabsHtml}</div>
+        <p class="hm-lib-head" id="hmLibHead"></p>
+        <div class="hm-wall-grid" id="hmWallGrid" role="group" aria-label="壁纸库列表"></div>
         <div class="hm-set-row">
           <button type="button" id="hmWallRandom">🎲 随机换一张</button>
-          <label class="hm-set-up">🖼 上传照片<input id="hmWallFile" type="file" accept="image/*" hidden></label>
-          <button type="button" id="hmWallClear">清除照片</button>
+          <label class="hm-set-up" id="hmWallUpLabel">＋ 添加我的壁纸<input id="hmWallFile" type="file" accept="image/*" multiple hidden></label>
         </div>
-        <p class="hm-set-tip" id="hmWallTip">二次元网图壁纸已压缩到 1080 宽，只存在本站；旧版渐变壁纸与自定义照片也保留。</p>
+        <p class="hm-set-tip" id="hmWallTip"></p>
         <label class="hm-set-switch">
           <span><b>动态壁纸</b><small>光斑与流光缓慢漂移</small></span>
           <input type="checkbox" id="hmLiveChk"><i aria-hidden="true"></i>
@@ -115,35 +161,78 @@ function ensurePanel() {
 
   mask.addEventListener('click', closeSettings);
   $('hmSetClose').addEventListener('click', closeSettings);
-  $('hmWallRandom').addEventListener('click', () => {
-    const idx = randomWallPreset();
-    paintPanel();
-    toast('随机壁纸：' + WALLS[idx].name);
-  });
-  $('hmWallFile').addEventListener('change', async (e) => {
-    const f = e.target.files && e.target.files[0];
-    e.target.value = '';
-    if (!f) return;
-    const tip = $('hmWallTip');
-    try {
-      tip.textContent = '正在压缩处理照片…';
-      const data = await compressWallImage(f);
-      if (!setPhoto(data)) throw new Error('浏览器存储已满，换一张更小的照片试试');
-      tip.textContent = '自定义照片已应用（只保存在本机浏览器）';
+
+  $('hmLibTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-pool]');
+    if (!b) return;
+    const pool = b.dataset.pool;
+    if (!POOL_IDS.includes(pool)) return;
+    savePool(pool);
+    setPinned(false);
+    if (pool === 'custom' && !getCustomWalls().length) {
       paintPanel(true);
-      toast('已应用自定义壁纸');
-    } catch (err) {
-      const msg = String((err && err.message) || err || '处理失败');
-      tip.textContent = '照片设置失败：' + msg;
-      toast('自定义壁纸失败：' + msg);
+      $('hmWallTip').textContent = '「我的壁纸」还是空的：点下方「＋ 添加我的壁纸」上传你的图片（最多 ' + MAX_CUSTOM_WALLS + ' 张，只存本机）。';
+      toast('还没有自己的壁纸，先点「添加我的壁纸」');
+      return;
+    }
+    const r = rollPool(pool);
+    paintPanel(true);
+    const prefix = pool === 'mix' ? '混合随机：' : (WALL_LIBS[pool] ? WALL_LIBS[pool].name + '：' : '');
+    if (!r.empty) {
+      $('hmWallTip').textContent = prefix + r.name + '（点壁纸可固定，点「随机换一张」再抽）';
+      toast(prefix + r.name);
     }
   });
-  $('hmWallClear').addEventListener('click', () => {
-    clearPhoto();
+
+  $('hmWallRandom').addEventListener('click', () => {
+    const pool = readPool();
+    setPinned(false);
+    const r = rollPool(pool);
     paintPanel(true);
-    $('hmWallTip').textContent = '已清除自定义照片，恢复预设壁纸。';
-    toast('已清除自定义照片');
+    if (r.empty) {
+      $('hmWallTip').textContent = '「我的壁纸」还是空的：先点下方「＋ 添加我的壁纸」上传图片。';
+      toast('「我的壁纸」还是空的，先添加图片');
+      return;
+    }
+    $('hmWallTip').textContent = '随机换一张：' + r.name;
+    toast('随机壁纸：' + r.name);
   });
+
+  $('hmWallFile').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    const cur = getCustomWalls();
+    const room = MAX_CUSTOM_WALLS - cur.length;
+    if (room <= 0) {
+      toast('最多保存 ' + MAX_CUSTOM_WALLS + ' 张，先删掉几张再添加');
+      return;
+    }
+    const take = files.slice(0, room);
+    const tip = $('hmWallTip');
+    try {
+      const datas = [];
+      for (let k = 0; k < take.length; k++) {
+        tip.textContent = '正在压缩第 ' + (k + 1) + '/' + take.length + ' 张…';
+        try { datas.push(await compressWallImage(take[k], 900, 260000)); } catch (err) { /* 跳过坏图 */ }
+      }
+      if (!datas.length) throw new Error('没有可用的图片，换一张试试');
+      const add = addCustomWalls(datas);
+      if (!add.ok) throw new Error(add.error || '浏览器存储已满，删掉几张旧壁纸再试');
+      savePool('custom');
+      setPinned(true);
+      setCustomWallByData(add.added[0]);
+      const skipped = files.length - add.added.length;
+      paintPanel(true);
+      $('hmWallTip').textContent = '已添加 ' + add.added.length + ' 张到「我的壁纸」' + (skipped > 0 ? '（另有 ' + skipped + ' 张超出上限已忽略）' : '') + '，只存在本机浏览器。';
+      toast('已添加 ' + add.added.length + ' 张到「我的壁纸」');
+    } catch (err) {
+      const msg = String((err && err.message) || err || '处理失败');
+      $('hmWallTip').textContent = '添加失败：' + msg;
+      toast('添加失败：' + msg);
+    }
+  });
+
   $('hmLiveChk').addEventListener('change', (e) => {
     setLive(e.target.checked);
     paintPanel();
@@ -166,32 +255,129 @@ function ensurePanel() {
   panelBuilt = true;
 }
 
-function paintPanel(keepTip) {
+function paintPanel() {
   if (!panelBuilt) return;
   const st = wallState();
+  const pool = readPool();
   const grid = $('hmWallGrid');
   grid.textContent = '';
-  // 二次元网图壁纸排在最前面，旧版 6 套渐变色排在后面
-  const ordered = WALLS.map((w, i) => ({ w, i }))
-    .sort((a, b) => Number(!!b.w.anime) - Number(!!a.w.anime) || a.i - b.i);
-  ordered.forEach(({ w, i }) => {
+
+  $('hmLibTabs').querySelectorAll('button[data-pool]').forEach((b) => {
+    const on = b.dataset.pool === pool;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+
+  const head = $('hmLibHead');
+  const addHd = (text, count) => {
+    const hd = document.createElement('div');
+    hd.className = 'hm-lib-hd';
+    const sp = document.createElement('span'); sp.textContent = text;
+    const ct = document.createElement('i'); ct.textContent = count + ' 张';
+    hd.append(sp, ct);
+    grid.appendChild(hd);
+  };
+  const mkPreset = (w, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'hm-wall-sw' + (st.mode === 'preset' && st.idx === i ? ' on' : '') + (w.anime ? ' is-anime' : '');
-    b.setAttribute('aria-pressed', String(st.mode === 'preset' && st.idx === i));
+    const tag = w.tag || (w.anime ? '动漫' : '');
+    const on = st.mode === 'preset' && st.idx === i;
+    b.className = 'hm-wall-sw' + (on ? ' on' : '') + (w.hot ? ' is-hot' : (w.anime ? ' is-anime' : ''));
+    b.setAttribute('aria-pressed', String(on));
     b.title = w.hint;
-    b.innerHTML = '<span class="hm-wall-thumb" style="background:' + w.swatch + '"></span><em>' + w.name + '</em>' + (w.anime ? '<i class="hm-wall-tag">动漫</i>' : '');
+    b.innerHTML = '<span class="hm-wall-thumb" style="background:' + w.swatch + '"></span><em>' + w.name + '</em>' + (tag ? '<i class="hm-wall-tag' + (w.scenery ? ' hm-tag-scene' : '') + '">' + tag + '</i>' : '');
     b.addEventListener('click', () => {
-      const hadPhoto = !!wallState().photo;
       setWallPreset(i);
+      setPinned(true);
       paintPanel(true);
-      $('hmWallTip').textContent = '已切换壁纸：' + w.name + (hadPhoto ? '（自定义照片仍保留，点「清除照片」可删除）' : '');
+      $('hmWallTip').textContent = '已固定：' + w.name + '（每次打开保持这张；点「随机换一张」恢复当前库随机）';
       toast('壁纸：' + w.name);
     });
-    grid.appendChild(b);
-  });
-  $('hmWallClear').hidden = !st.photo;
-  $('hmWallClear').textContent = st.mode === 'photo' ? '清除照片（当前使用中）' : '清除照片';
+    return b;
+  };
+
+  if (pool === 'mix') {
+    const a = libEntries('lib1');
+    const b = libEntries('lib2');
+    head.textContent = '🎲 混合随机：每次打开从 1 号壁纸库（心动）+ 2 号壁纸库（风景）混合抽一张，共 ' + (a.length + b.length) + ' 张。';
+    addHd('💖 1号壁纸库 · 心动动漫', a.length);
+    a.forEach(({ w, i }) => grid.appendChild(mkPreset(w, i)));
+    addHd('🌿 2号壁纸库 · 治愈风景', b.length);
+    b.forEach(({ w, i }) => grid.appendChild(mkPreset(w, i)));
+  } else if (pool === 'lib1' || pool === 'lib2') {
+    const m = WALL_LIBS[pool];
+    const list = libEntries(pool);
+    head.textContent = m.icon + ' ' + m.name + ' · ' + m.sub + '：共 ' + list.length + ' 张，每次打开随机一张；点壁纸可固定。';
+    list.forEach(({ w, i }) => grid.appendChild(mkPreset(w, i)));
+  } else if (pool === 'custom') {
+    const list = getCustomWalls();
+    head.textContent = '📁 我的壁纸（' + list.length + '/' + MAX_CUSTOM_WALLS + '）：自己上传，自动压到 900px 内，只存在本机浏览器；点 × 可删除。';
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'hm-lib-empty';
+      empty.innerHTML = '还没有自己的壁纸<br>点下方「＋ 添加我的壁纸」上传图片';
+      grid.appendChild(empty);
+    } else {
+      list.forEach((data, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const on = st.mode === 'photo' && st.photo === data;
+        b.className = 'hm-wall-sw is-custom' + (on ? ' on' : '');
+        b.setAttribute('aria-pressed', String(on));
+        b.title = '我的壁纸 ' + (idx + 1);
+        const th = document.createElement('span');
+        th.className = 'hm-wall-thumb';
+        th.style.backgroundImage = 'url("' + data + '")';
+        th.style.backgroundPosition = 'center';
+        th.style.backgroundSize = 'cover';
+        const em = document.createElement('em'); em.textContent = '我的壁纸 ' + (idx + 1);
+        const tag = document.createElement('i'); tag.className = 'hm-wall-tag hm-tag-mine'; tag.textContent = '我的';
+        const del = document.createElement('span');
+        del.className = 'hm-wall-del';
+        del.setAttribute('role', 'button');
+        del.setAttribute('aria-label', '删除我的壁纸 ' + (idx + 1));
+        del.textContent = '×';
+        del.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const cur = wallState();
+          const wasActive = cur.mode === 'photo' && cur.photo === data;
+          const next = removeCustomWall(idx);
+          if (wasActive) {
+            if (next.length) {
+              setCustomWallByData(next[0]);
+              setPinned(true);
+            } else {
+              try { localStorage.removeItem(KEYS.photo); } catch { /* ignore */ }
+              savePool('mix');
+              setPinned(false);
+              rollPool('mix');
+            }
+          }
+          paintPanel(true);
+          $('hmWallTip').textContent = next.length
+            ? '已删除 1 张，我的壁纸还剩 ' + next.length + ' 张。'
+            : '已清空「我的壁纸」，恢复默认混合随机。';
+          toast('已删除壁纸');
+        });
+        b.append(th, em, tag, del);
+        b.addEventListener('click', () => {
+          setCustomWallByData(data);
+          setPinned(true);
+          savePool('custom');
+          paintPanel(true);
+          $('hmWallTip').textContent = '已固定：我的壁纸 ' + (idx + 1) + '（只存在本机浏览器）';
+          toast('壁纸：我的壁纸 ' + (idx + 1));
+        });
+        grid.appendChild(b);
+      });
+    }
+  } else {
+    const list = libEntries('classic');
+    head.textContent = '🎨 经典预设：早期动漫网图与 6 套渐变壁纸，共 ' + list.length + ' 张。';
+    list.forEach(({ w, i }) => grid.appendChild(mkPreset(w, i)));
+  }
+
   $('hmLiveChk').checked = isLive();
   const mp = motionPref();
   $('hmMotionSeg').querySelectorAll('button').forEach((b) => {
@@ -259,7 +445,7 @@ function openSettings() {
   $('hmSetMask').hidden = false;
   $('hmSettings').hidden = false;
   document.body.classList.add('hm-set-open');
-  $('hmWallTip').textContent = WALLS.length + ' 套预设壁纸（含 ' + WALLS.filter((w) => w.anime).length + ' 套动漫网图）；上传的照片自动压到 1280px 内，只存在本机浏览器。';
+  $('hmWallTip').textContent = defaultTip(readPool());
 }
 function closeSettings() {
   const mask = $('hmSetMask');
@@ -269,27 +455,54 @@ function closeSettings() {
   document.body.classList.remove('hm-set-open');
 }
 
-/* ============ 启动：应用壁纸 / 深浅色 / 动效 / 小组件顺序 ============ */
+/* ============ 启动：应用壁纸库 / 深浅色 / 动效 / 小组件顺序 ============ */
 export function initLook() {
-  // 首页简约版固定二次元浅色主题（2027-01-02）：
+  // 首页简约版固定二次元浅色主题 + 壁纸库（2027-01-02）：
   // · 强制浅色，不再跟随手机系统深色；
-  // · 老访客若还停在旧默认「黎明暖橙(0)」且没传过自定义照片，一次性迁到二次元默认壁纸；用户手动选的其他壁纸保留。
+  // · 1号库＝心动动漫，2号库＝治愈风景，默认「混合随机」：每次打开从 1号+2号 随机抽一张；
+  // · 手动点过壁纸的会固定；旧版单张自定义照片自动迁入「我的壁纸」。
   try {
     localStorage.setItem(KEYS.theme, JSON.stringify('light'));
-    const migratedKey = 'dk_home_anime_v1';
+    // 旧版单张自定义照片 → 我的壁纸库
+    try {
+      const rawPhoto = localStorage.getItem(KEYS.photo);
+      if (rawPhoto) {
+        const data = JSON.parse(rawPhoto) || '';
+        if (typeof data === 'string' && data && !getCustomWalls().includes(data)) {
+          if (!getCustomWalls().length) addCustomWalls([data]);
+        }
+      }
+    } catch { /* ignore */ }
+    let pool = LS.get(KEYS.pool, null);
+    if (!POOL_IDS.includes(pool)) { pool = 'mix'; LS.set(KEYS.pool, pool); }
+    const migratedKey = 'dk_home_libs_v1';
     if (localStorage.getItem(migratedKey) !== '1') {
       localStorage.setItem(migratedKey, '1');
-      const mode = JSON.parse(localStorage.getItem(KEYS.mode) || '"preset"');
-      const rawWall = localStorage.getItem(KEYS.wall);
-      const oldWall = rawWall === null ? null : Number(JSON.parse(rawWall));
-      if (mode !== 'photo' && (oldWall === null || oldWall === 0 || !Number.isFinite(oldWall))) {
-        localStorage.setItem(KEYS.wall, JSON.stringify(HOME_WALL_DEFAULT));
-        localStorage.setItem(KEYS.mode, JSON.stringify('preset'));
+      const mode = LS.get(KEYS.mode, 'preset');
+      const oldWallRaw = LS.get(KEYS.wall, null);
+      const oldWall = oldWallRaw === null || oldWallRaw === undefined ? null : Number(oldWallRaw);
+      const isOldDefault = oldWall === null || !Number.isFinite(oldWall) || oldWall === 0 || oldWall === 6 || oldWall === 13;
+      if (mode === 'photo' && getCustomWalls().length) {
+        pool = 'custom'; LS.set(KEYS.pool, 'custom'); LS.set(KEYS.pin, true);
+      } else if (mode !== 'photo' && isOldDefault) {
+        pool = 'mix'; LS.set(KEYS.pool, 'mix'); LS.set(KEYS.pin, false);
+      } else {
+        LS.set(KEYS.pin, true);
+        const curPool = LS.get(KEYS.pool, null);
+        if (!POOL_IDS.includes(curPool)) { pool = 'classic'; LS.set(KEYS.pool, 'classic'); }
+        else pool = curPool;
       }
+    }
+    if (!isPinned()) {
+      const p = LS.get(KEYS.pool, pool);
+      if (p === 'custom' && !getCustomWalls().length) { pool = 'mix'; LS.set(KEYS.pool, 'mix'); }
+      else pool = p;
+      rollPool(pool);
+    } else {
+      applyLook();
     }
   } catch { /* 隐私模式忽略 */ }
   setTheme('light');
-  applyLook();
   applyWidgets();
   watchLook(() => { if (panelBuilt && $('hmSettings') && !$('hmSettings').hidden) paintPanel(true); });
   document.addEventListener('keydown', (e) => {

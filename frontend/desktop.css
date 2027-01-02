@@ -40,7 +40,7 @@ body[data-wall="2"] .dk-wall { background: linear-gradient(168deg, #efe6ff 0%, #
 body[data-wall="3"] .dk-wall { background: linear-gradient(160deg, #fffaf2 0%, #fdf0dd 34%, #f6e7d3 64%, #efe6f5 100%); }
 body[data-wall="4"] .dk-wall { background: linear-gradient(156deg, #fff0fb 0%, #ffd3f2 26%, #cdefff 58%, #d8f7e8 100%); }
 body[data-wall="5"] .dk-wall { background: linear-gradient(165deg, #fbfbfd 0%, #eef0f5 38%, #e3e6ee 68%, #f4f4f7 100%); }
-/* 二次元网图壁纸（2027-01-02 追加，与首页共用同一组索引：6..12） */
+/* 动漫与风景壁纸库（2027-01-02 追加，与首页共用同一组索引：6..24） */
 body[data-wall="6"] .dk-wall { background: #eaf5ff url(/wallpapers/fn-seaside.jpg) center 28% / cover no-repeat; }
 body[data-wall="7"] .dk-wall { background: #e6f7ff url(/wallpapers/fn-water.jpg) center 32% / cover no-repeat; }
 body[data-wall="8"] .dk-wall { background: #e2f1ff url(/wallpapers/frieren-sky.jpg) center 26% / cover no-repeat; }
@@ -48,8 +48,37 @@ body[data-wall="9"] .dk-wall { background: #ffe8d6 url(/wallpapers/frieren-sunse
 body[data-wall="10"] .dk-wall { background: #ffe6f0 url(/wallpapers/miku-sky.jpg) center 24% / cover no-repeat; }
 body[data-wall="11"] .dk-wall { background: #e3f5ec url(/wallpapers/anya-green.jpg) center 22% / cover no-repeat; }
 body[data-wall="12"] .dk-wall { background: #e6f0ff url(/wallpapers/sakura-girl.jpg) center 24% / cover no-repeat; }
-body[data-wall="6"], body[data-wall="7"], body[data-wall="8"], body[data-wall="9"],
-body[data-wall="10"], body[data-wall="11"], body[data-wall="12"] { --dk-tex-op: 0; }
+body[data-wall="13"] .dk-wall { background: #dff5ff url(/wallpapers/raiden-seaside.jpg) center 26% / cover no-repeat; }
+body[data-wall="14"] .dk-wall { background: #f3e9ff url(/wallpapers/raiden-black.jpg) center 22% / cover no-repeat; }
+body[data-wall="15"] .dk-wall { background: #ffe9f6 url(/wallpapers/yae-storm.jpg) center 34% / cover no-repeat; }
+body[data-wall="16"] .dk-wall { background: #e9f7ff url(/wallpapers/ningguang-summer.jpg) center 24% / cover no-repeat; }
+body[data-wall="17"] .dk-wall { background: #0b2a52 url(/wallpapers/yor-poolside.jpg) center 32% / cover no-repeat; }
+body[data-wall="18"] .dk-wall { background: #f2f8ff url(/wallpapers/yor-swimsuit.jpg) center 22% / cover no-repeat; }
+body[data-wall="19"] .dk-wall { background: #e8f6ff url(/wallpapers/scene-sky.jpg) center 28% / cover no-repeat; }
+body[data-wall="20"] .dk-wall { background: #dff2ff url(/wallpapers/scene-cloud.jpg) center 30% / cover no-repeat; }
+body[data-wall="21"] .dk-wall { background: #fdeef4 url(/wallpapers/scene-fuji.jpg) center 30% / cover no-repeat; }
+body[data-wall="22"] .dk-wall { background: #ffe8dc url(/wallpapers/scene-sunset.jpg) center 30% / cover no-repeat; }
+body[data-wall="23"] .dk-wall { background: #0b1c3a url(/wallpapers/scene-aurora.jpg) center 28% / cover no-repeat; }
+body[data-wall="24"] .dk-wall { background: #e9f1f0 url(/wallpapers/scene-watertown.jpg) center 34% / cover no-repeat; }
+body[data-wall="6"],
+body[data-wall="7"],
+body[data-wall="8"],
+body[data-wall="9"],
+body[data-wall="10"],
+body[data-wall="11"],
+body[data-wall="12"],
+body[data-wall="13"],
+body[data-wall="14"],
+body[data-wall="15"],
+body[data-wall="16"],
+body[data-wall="17"],
+body[data-wall="18"],
+body[data-wall="19"],
+body[data-wall="20"],
+body[data-wall="21"],
+body[data-wall="22"],
+body[data-wall="23"],
+body[data-wall="24"] { --dk-tex-op: 0; }
 /* 星点纹理层：夜紫星空 / 赛博霓虹更明显，其余克制 */
 .dk-wall-tex {
   position: absolute; inset: 0; pointer-events: none; opacity: var(--dk-tex-op, .3);

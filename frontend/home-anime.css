@@ -25,7 +25,7 @@ body.hm-body {
 }
 html[data-theme="dark"] body.hm-body { color-scheme: light; }
 
-/* ============ 壁纸：7 套二次元网图 + 浅色柔光罩 ============ */
+/* ============ 壁纸：1号心动 + 2号风景 + 经典动漫 + 浅色柔光罩 ============ */
 body.hm-body .hm-wall { background: #ffe7f2; }
 body.hm-body[data-dk-wallmode="preset"][data-wall="6"] .hm-wall  { background: #eaf5ff url(/wallpapers/fn-seaside.jpg) center 28% / cover no-repeat !important; }
 body.hm-body[data-dk-wallmode="preset"][data-wall="7"] .hm-wall  { background: #e6f7ff url(/wallpapers/fn-water.jpg) center 32% / cover no-repeat !important; }
@@ -34,6 +34,18 @@ body.hm-body[data-dk-wallmode="preset"][data-wall="9"] .hm-wall  { background: #
 body.hm-body[data-dk-wallmode="preset"][data-wall="10"] .hm-wall { background: #ffe6f0 url(/wallpapers/miku-sky.jpg) center 24% / cover no-repeat !important; }
 body.hm-body[data-dk-wallmode="preset"][data-wall="11"] .hm-wall { background: #e3f5ec url(/wallpapers/anya-green.jpg) center 22% / cover no-repeat !important; }
 body.hm-body[data-dk-wallmode="preset"][data-wall="12"] .hm-wall { background: #e6f0ff url(/wallpapers/sakura-girl.jpg) center 24% / cover no-repeat !important; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="13"] .hm-wall { background: #dff5ff url(/wallpapers/raiden-seaside.jpg) center 26% / cover no-repeat !important; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="14"] .hm-wall { background: #f3e9ff url(/wallpapers/raiden-black.jpg) center 22% / cover no-repeat !important; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="15"] .hm-wall { background: #ffe9f6 url(/wallpapers/yae-storm.jpg) center 34% / cover no-repeat !important; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="16"] .hm-wall { background: #e9f7ff url(/wallpapers/ningguang-summer.jpg) center 24% / cover no-repeat !important; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="17"] .hm-wall { background: #0b2a52 url(/wallpapers/yor-poolside.jpg) center 32% / cover no-repeat !important; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="18"] .hm-wall { background: #f2f8ff url(/wallpapers/yor-swimsuit.jpg) center 22% / cover no-repeat !important; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="19"] .hm-wall { background: #e8f6ff url(/wallpapers/scene-sky.jpg) center 28% / cover no-repeat !important; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="20"] .hm-wall { background: #dff2ff url(/wallpapers/scene-cloud.jpg) center 30% / cover no-repeat !important; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="21"] .hm-wall { background: #fdeef4 url(/wallpapers/scene-fuji.jpg) center 30% / cover no-repeat !important; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="22"] .hm-wall { background: #ffe8dc url(/wallpapers/scene-sunset.jpg) center 30% / cover no-repeat !important; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="23"] .hm-wall { background: #0b1c3a url(/wallpapers/scene-aurora.jpg) center 28% / cover no-repeat !important; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="24"] .hm-wall { background: #e9f1f0 url(/wallpapers/scene-watertown.jpg) center 34% / cover no-repeat !important; }
 /* 图片壁纸不要「流光缩放」，隐藏旧的模糊色块与闪烁纹理，叠加一层浅色柔光保证图标可读 */
 body.hm-body[data-dk-wallmode="preset"][data-wall="6"] .hm-wall,
 body.hm-body[data-dk-wallmode="preset"][data-wall="7"] .hm-wall,
@@ -41,21 +53,57 @@ body.hm-body[data-dk-wallmode="preset"][data-wall="8"] .hm-wall,
 body.hm-body[data-dk-wallmode="preset"][data-wall="9"] .hm-wall,
 body.hm-body[data-dk-wallmode="preset"][data-wall="10"] .hm-wall,
 body.hm-body[data-dk-wallmode="preset"][data-wall="11"] .hm-wall,
-body.hm-body[data-dk-wallmode="preset"][data-wall="12"] .hm-wall { animation: none !important; background-size: cover !important; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="12"] .hm-wall,
+body.hm-body[data-dk-wallmode="preset"][data-wall="13"] .hm-wall,
+body.hm-body[data-dk-wallmode="preset"][data-wall="14"] .hm-wall,
+body.hm-body[data-dk-wallmode="preset"][data-wall="15"] .hm-wall,
+body.hm-body[data-dk-wallmode="preset"][data-wall="16"] .hm-wall,
+body.hm-body[data-dk-wallmode="preset"][data-wall="17"] .hm-wall,
+body.hm-body[data-dk-wallmode="preset"][data-wall="18"] .hm-wall,
+body.hm-body[data-dk-wallmode="preset"][data-wall="19"] .hm-wall,
+body.hm-body[data-dk-wallmode="preset"][data-wall="20"] .hm-wall,
+body.hm-body[data-dk-wallmode="preset"][data-wall="21"] .hm-wall,
+body.hm-body[data-dk-wallmode="preset"][data-wall="22"] .hm-wall,
+body.hm-body[data-dk-wallmode="preset"][data-wall="23"] .hm-wall,
+body.hm-body[data-dk-wallmode="preset"][data-wall="24"] .hm-wall { animation: none !important; background-size: cover !important; }
 body.hm-body[data-dk-wallmode="preset"][data-wall="6"] .hm-wall-blob,
 body.hm-body[data-dk-wallmode="preset"][data-wall="7"] .hm-wall-blob,
 body.hm-body[data-dk-wallmode="preset"][data-wall="8"] .hm-wall-blob,
 body.hm-body[data-dk-wallmode="preset"][data-wall="9"] .hm-wall-blob,
 body.hm-body[data-dk-wallmode="preset"][data-wall="10"] .hm-wall-blob,
 body.hm-body[data-dk-wallmode="preset"][data-wall="11"] .hm-wall-blob,
-body.hm-body[data-dk-wallmode="preset"][data-wall="12"] .hm-wall-blob { opacity: 0; animation: none !important; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="12"] .hm-wall-blob,
+body.hm-body[data-dk-wallmode="preset"][data-wall="13"] .hm-wall-blob,
+body.hm-body[data-dk-wallmode="preset"][data-wall="14"] .hm-wall-blob,
+body.hm-body[data-dk-wallmode="preset"][data-wall="15"] .hm-wall-blob,
+body.hm-body[data-dk-wallmode="preset"][data-wall="16"] .hm-wall-blob,
+body.hm-body[data-dk-wallmode="preset"][data-wall="17"] .hm-wall-blob,
+body.hm-body[data-dk-wallmode="preset"][data-wall="18"] .hm-wall-blob,
+body.hm-body[data-dk-wallmode="preset"][data-wall="19"] .hm-wall-blob,
+body.hm-body[data-dk-wallmode="preset"][data-wall="20"] .hm-wall-blob,
+body.hm-body[data-dk-wallmode="preset"][data-wall="21"] .hm-wall-blob,
+body.hm-body[data-dk-wallmode="preset"][data-wall="22"] .hm-wall-blob,
+body.hm-body[data-dk-wallmode="preset"][data-wall="23"] .hm-wall-blob,
+body.hm-body[data-dk-wallmode="preset"][data-wall="24"] .hm-wall-blob { opacity: 0; animation: none !important; }
 body.hm-body[data-dk-wallmode="preset"][data-wall="6"] .hm-w-tex,
 body.hm-body[data-dk-wallmode="preset"][data-wall="7"] .hm-w-tex,
 body.hm-body[data-dk-wallmode="preset"][data-wall="8"] .hm-w-tex,
 body.hm-body[data-dk-wallmode="preset"][data-wall="9"] .hm-w-tex,
 body.hm-body[data-dk-wallmode="preset"][data-wall="10"] .hm-w-tex,
 body.hm-body[data-dk-wallmode="preset"][data-wall="11"] .hm-w-tex,
-body.hm-body[data-dk-wallmode="preset"][data-wall="12"] .hm-w-tex { opacity: 0; }
+body.hm-body[data-dk-wallmode="preset"][data-wall="12"] .hm-w-tex,
+body.hm-body[data-dk-wallmode="preset"][data-wall="13"] .hm-w-tex,
+body.hm-body[data-dk-wallmode="preset"][data-wall="14"] .hm-w-tex,
+body.hm-body[data-dk-wallmode="preset"][data-wall="15"] .hm-w-tex,
+body.hm-body[data-dk-wallmode="preset"][data-wall="16"] .hm-w-tex,
+body.hm-body[data-dk-wallmode="preset"][data-wall="17"] .hm-w-tex,
+body.hm-body[data-dk-wallmode="preset"][data-wall="18"] .hm-w-tex,
+body.hm-body[data-dk-wallmode="preset"][data-wall="19"] .hm-w-tex,
+body.hm-body[data-dk-wallmode="preset"][data-wall="20"] .hm-w-tex,
+body.hm-body[data-dk-wallmode="preset"][data-wall="21"] .hm-w-tex,
+body.hm-body[data-dk-wallmode="preset"][data-wall="22"] .hm-w-tex,
+body.hm-body[data-dk-wallmode="preset"][data-wall="23"] .hm-w-tex,
+body.hm-body[data-dk-wallmode="preset"][data-wall="24"] .hm-w-tex { opacity: 0; }
 
 /* 动漫壁纸上的浅色柔光面纱（同时覆盖旧渐变壁纸，统一二次元奶油色调） */
 body.hm-body .hm-wall::before {
@@ -408,6 +456,8 @@ body.hm-body .hm-wall-tag {
   box-shadow: 0 1px 3px rgba(224, 80, 140, .3);
 }
 body.hm-body .hm-wall-sw.is-anime .hm-wall-thumb { height: 66px; }
+body.hm-body .hm-wall-sw.is-hot .hm-wall-thumb { height: 78px; }
+body.hm-body .hm-wall-sw.is-hot .hm-wall-tag { background: linear-gradient(160deg, #ff8f9e, #ff3d77); box-shadow: 0 1px 4px rgba(255, 60, 110, .38); }
 body.hm-body .hm-set-row > button, body.hm-body .hm-set-up, body.hm-body .hm-set-btn {
   background: #fff0f7; color: #9a3a6c; border: 1.5px solid #ffd0e4; font-weight: 800;
 }
@@ -418,6 +468,34 @@ body.hm-body .hm-seg button { color: #a56a8a; font-weight: 700; }
 body.hm-body .hm-seg button.on { background: #fff; color: #e84a86; box-shadow: 0 2px 8px rgba(255, 120, 170, .22); }
 body.hm-body .hm-wl-ctl button { background: #fff0f7; border-color: #ffd0e4; color: #9a3a6c; }
 body.hm-body .hm-wl-main input { accent-color: #ff5c9a; }
+
+/* ============ 壁纸库：库标签 / 分组标题 / 我的壁纸 ============ */
+body.hm-body .hm-lib-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 2px 0 9px; }
+body.hm-body .hm-lib-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  padding: 6px 4px; border-radius: 14px; border: 1.5px solid #ffd6e8; background: #fff7fb;
+  color: #8d3564; font-size: 11px; font-weight: 800; line-height: 1.25; min-height: 40px;
+  box-shadow: 0 2px 6px rgba(255, 120, 170, .10);
+}
+body.hm-body .hm-lib-tab b { font-weight: 800; }
+body.hm-body .hm-lib-tab small { font-size: 9px; font-weight: 600; color: #b27799; }
+body.hm-body .hm-lib-tab.on { background: linear-gradient(160deg, #ff9cc7, #ff5c9a); color: #fff; border-color: #fff; box-shadow: 0 4px 10px rgba(255, 92, 154, .28); }
+body.hm-body .hm-lib-tab.on small { color: rgba(255, 255, 255, .9); }
+body.hm-body .hm-lib-head { margin: 0 0 7px; font-size: 11px; line-height: 1.55; color: #a2527e; font-weight: 700; }
+body.hm-body .hm-lib-hd { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 2px 0; font-size: 12px; font-weight: 900; color: #b03b71; letter-spacing: .02em; }
+body.hm-body .hm-lib-hd i { font-style: normal; font-size: 10px; font-weight: 600; color: #b27799; }
+body.hm-body .hm-lib-empty { grid-column: 1 / -1; padding: 22px 12px; text-align: center; border: 1.5px dashed #ffd0e4; border-radius: 16px; background: #fffafc; color: #a56a8a; font-size: 12px; line-height: 1.8; }
+body.hm-body .hm-wall-sw.is-custom .hm-wall-thumb { height: 78px; }
+body.hm-body .hm-wall-del {
+  position: absolute; top: -6px; right: -5px; width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #ff5c9a; color: #fff; border: 1.5px solid #fff; box-shadow: 0 2px 6px rgba(255, 60, 120, .4);
+  font-size: 13px; line-height: 1; font-weight: 900; cursor: pointer;
+}
+body.hm-body .hm-tag-mine { background: linear-gradient(160deg, #8fd3ff, #4d9dff); }
+body.hm-body .hm-tag-scene { background: linear-gradient(160deg, #8fd6a8, #31a86c); }
+body.hm-body .hm-wall-sw.is-custom.on { outline-color: #ff3d77; }
+body.hm-body .hm-set-row #hmWallRandom, body.hm-body .hm-set-row .hm-set-up { flex: 1 1 auto; justify-content: center; }
 
 /* ============ 宽屏适配（与 home-app.css 的双栏布局一致） ============ */
 @media (min-width: 1140px) {

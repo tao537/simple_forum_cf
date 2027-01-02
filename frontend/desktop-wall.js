@@ -20,9 +20,33 @@ export const WALLS = [
   { id: 'anime-miku-sky',   name: '初音未来·晚霞', hint: '初音未来 黄昏花海', swatch: 'url(/wallpapers/miku-sky.jpg) center 24%/cover no-repeat', img: '/wallpapers/miku-sky.jpg', anime: true },
   { id: 'anime-anya',       name: '阿尼亚', hint: '间谍过家家 阿尼亚', swatch: 'url(/wallpapers/anya-green.jpg) center 22%/cover no-repeat', img: '/wallpapers/anya-green.jpg', anime: true },
   { id: 'anime-sakura',     name: '樱花白鸽少女', hint: '樱花 白鸽 蓝裙少女', swatch: 'url(/wallpapers/sakura-girl.jpg) center 24%/cover no-repeat', img: '/wallpapers/sakura-girl.jpg', anime: true },
+  /* 心动向网图壁纸（2027-01-02 晚追加）：成熟角色泳装/夜色氛围，公开网络动漫壁纸压缩入库；
+     首页简约版默认改为第 13 项「雷电将军·海滨」。 */
+  { id: 'hot-raiden-seaside', lib: 'lib1', name: '雷电将军·海滨', hint: '原神 雷电将军 紫色泳装 海边', swatch: 'url(/wallpapers/raiden-seaside.jpg) center 26%/cover no-repeat', img: '/wallpapers/raiden-seaside.jpg', anime: true, hot: true, tag: '心动' },
+  { id: 'hot-raiden-night', lib: 'lib1',   name: '雷电将军·暗夜', hint: '原神 雷电将军 黑色挂脖 夜色', swatch: 'url(/wallpapers/raiden-black.jpg) center 22%/cover no-repeat', img: '/wallpapers/raiden-black.jpg', anime: true, hot: true, tag: '心动' },
+  { id: 'hot-yae-storm', lib: 'lib1',      name: '八重神子·紫电', hint: '原神 八重神子 月夜雷光', swatch: 'url(/wallpapers/yae-storm.jpg) center 34%/cover no-repeat', img: '/wallpapers/yae-storm.jpg', anime: true, hot: true, tag: '心动' },
+  { id: 'hot-ningguang-summer', lib: 'lib1', name: '凝光·夏日', hint: '原神 凝光 草帽黄色泳装', swatch: 'url(/wallpapers/ningguang-summer.jpg) center 24%/cover no-repeat', img: '/wallpapers/ningguang-summer.jpg', anime: true, hot: true, tag: '心动' },
+  { id: 'hot-yor-pool', lib: 'lib1',       name: '约尔·泳池夜色', hint: '间谍过家家 约尔 夜色泳池', swatch: 'url(/wallpapers/yor-poolside.jpg) center 32%/cover no-repeat', img: '/wallpapers/yor-poolside.jpg', anime: true, hot: true, tag: '心动' },
+  { id: 'hot-yor-race', lib: 'lib1',       name: '约尔·竞赛泳装', hint: '间谍过家家 约尔 黑红连体泳衣', swatch: 'url(/wallpapers/yor-swimsuit.jpg) center 22%/cover no-repeat', img: '/wallpapers/yor-swimsuit.jpg', anime: true, hot: true, tag: '心动' },
+  /* 2 号壁纸库 · 治愈风景（2027-01-02 晚新增）：新海诚天空、富士山樱花、海边日落、极光雪山、江南水乡，公开网图压缩入库。 */
+  { id: 'scene-sky',       lib: 'lib2', name: '云之彼端', hint: '新海诚风 云端草原与小镇', swatch: 'url(/wallpapers/scene-sky.jpg) center 28%/cover no-repeat', img: '/wallpapers/scene-sky.jpg', scenery: true, tag: '风景' },
+  { id: 'scene-cloud',     lib: 'lib2', name: '晴空·积云', hint: '蔚蓝天空 橘子色积云', swatch: 'url(/wallpapers/scene-cloud.jpg) center 30%/cover no-repeat', img: '/wallpapers/scene-cloud.jpg', scenery: true, tag: '风景' },
+  { id: 'scene-fuji',      lib: 'lib2', name: '富士山·樱', hint: '樱花湖畔 远望富士山', swatch: 'url(/wallpapers/scene-fuji.jpg) center 30%/cover no-repeat', img: '/wallpapers/scene-fuji.jpg', scenery: true, tag: '风景' },
+  { id: 'scene-sunset',    lib: 'lib2', name: '海边·落日', hint: '粉紫晚霞 海边夕阳', swatch: 'url(/wallpapers/scene-sunset.jpg) center 30%/cover no-repeat', img: '/wallpapers/scene-sunset.jpg', scenery: true, tag: '风景' },
+  { id: 'scene-aurora',    lib: 'lib2', name: '极光·星湖', hint: '翡翠极光 雪山湖泊倒影', swatch: 'url(/wallpapers/scene-aurora.jpg) center 28%/cover no-repeat', img: '/wallpapers/scene-aurora.jpg', scenery: true, tag: '风景' },
+  { id: 'scene-watertown', lib: 'lib2', name: '烟雨·乌镇', hint: '白墙黛瓦 薄雾河道乌篷船', swatch: 'url(/wallpapers/scene-watertown.jpg) center 34%/cover no-repeat', img: '/wallpapers/scene-watertown.jpg', scenery: true, tag: '风景' },
 ];
+export const MAX_CUSTOM_WALLS = 6;
+export const WALL_LIBS = {
+  mix:     { icon: '🎲', name: '混合随机', sub: '1号+2号混合' },
+  lib1:    { icon: '💖', name: '1号壁纸库', sub: '心动动漫' },
+  lib2:    { icon: '🌿', name: '2号壁纸库', sub: '治愈风景' },
+  custom:  { icon: '📁', name: '我的壁纸', sub: '自己添加' },
+  classic: { icon: '🎨', name: '经典预设', sub: '早期动漫渐变' },
+};
 export const WALL_COUNT = WALLS.length;
-export const HOME_WALL_DEFAULT = 6; // 首页简约版默认：芙宁娜·碧海（浅色动漫风）
+export const HOME_WALL_DEFAULT = 13; // 首页简约版默认：雷电将军·海滨（心动动漫风）
+export const HOME_WALL_PREV_DEFAULT = 6; // 上一版默认：芙宁娜·碧海（用于老访客自动迁移）
 
 export const KEYS = {
   wall: 'dk_wall_v2',
@@ -31,6 +55,9 @@ export const KEYS = {
   live: 'dk_live_v2',
   theme: 'dk_theme_v1',
   motion: 'dk_motion_v1',
+  pool: 'dk_wall_pool_v1',
+  pin: 'dk_wall_pin_v1',
+  custom: 'dk_wall_custom_v1',
 };
 
 export function readLS(k, d) {
@@ -38,6 +65,25 @@ export function readLS(k, d) {
 }
 export function writeLS(k, v) {
   try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; }
+}
+
+export function wallLib(w, i) {
+  if (w && w.lib) return w.lib;
+  if (i >= 13 && i <= 18) return 'lib1';
+  if (i >= 19 && i <= 24) return 'lib2';
+  return 'classic';
+}
+export function poolLabel(pool) {
+  const m = WALL_LIBS[pool] || WALL_LIBS.mix;
+  return m.icon + ' ' + m.name;
+}
+export function presetPoolIndices(poolId) {
+  const id = poolId || 'mix';
+  if (id === 'lib1') return WALLS.map((w, i) => (wallLib(w, i) === 'lib1' ? i : -1)).filter((i) => i >= 0);
+  if (id === 'lib2') return WALLS.map((w, i) => (wallLib(w, i) === 'lib2' ? i : -1)).filter((i) => i >= 0);
+  if (id === 'classic') return WALLS.map((w, i) => (wallLib(w, i) === 'classic' ? i : -1)).filter((i) => i >= 0);
+  // mix = 1号 + 2号 混合随机（默认）
+  return WALLS.map((w, i) => { const l = wallLib(w, i); return (l === 'lib1' || l === 'lib2') ? i : -1; }).filter((i) => i >= 0);
 }
 
 export function wallState(doc) {
@@ -105,15 +151,15 @@ export function setWallPreset(i) {
   writeLS(KEYS.mode, 'preset');
   return applyLook();
 }
-export function randomWallPreset(avoid) {
-  // 首页随机优先在二次元壁纸里挑，氛围更统一
-  const pool = document.body && document.body.classList.contains('hm-body')
-    ? WALLS.map((w, i) => (w.anime ? i : -1)).filter((i) => i >= 0)
-    : WALLS.map((_, i) => i);
+export function randomWallPreset(avoid, poolId) {
+  // 传 poolId 时从对应壁纸库抽（mix=1号+2号）；不传时用于旧版 /desktop，从全部预设抽
+  let pool = poolId ? presetPoolIndices(poolId) : WALLS.map((_, i) => i);
+  if (!pool.length) pool = presetPoolIndices('mix');
+  if (!pool.length) pool = WALLS.map((_, i) => i);
   const cur = Number.isFinite(avoid) ? avoid : wallState().idx;
   let next = cur;
   for (let k = 0; k < 20 && next === cur; k++) next = pool[Math.floor(Math.random() * pool.length)];
-  if (next === cur) next = pool[(pool.indexOf(cur) + 1) % pool.length];
+  if (next === cur) next = pool[(pool.indexOf(cur) + 1 + pool.length) % pool.length];
   setWallPreset(next);
   return next;
 }
@@ -126,6 +172,38 @@ export function setPhoto(dataUrl) {
 export function clearPhoto() {
   try { localStorage.removeItem(KEYS.photo); } catch { /* ignore */ }
   writeLS(KEYS.mode, 'preset');
+  return applyLook();
+}
+/* ============ 我的壁纸（用户自行添加，多张存本机） ============ */
+export function getCustomWalls() {
+  const arr = readLS(KEYS.custom, []);
+  if (Array.isArray(arr)) return arr.filter((x) => typeof x === 'string' && x).slice(0, MAX_CUSTOM_WALLS);
+  const legacy = readLS(KEYS.photo, '');
+  return (typeof legacy === 'string' && legacy) ? [legacy] : [];
+}
+export function addCustomWalls(dataUrls) {
+  const list = getCustomWalls().slice();
+  const added = [];
+  for (const u of (dataUrls || [])) {
+    if (!u || typeof u !== 'string') continue;
+    if (list.length >= MAX_CUSTOM_WALLS) break;
+    list.push(u); added.push(u);
+  }
+  if (!added.length) return { ok: true, list, added };
+  if (!writeLS(KEYS.custom, list)) return { ok: false, list: getCustomWalls(), added: [], error: '浏览器存储已满，删掉几张旧壁纸再试' };
+  return { ok: true, list, added };
+}
+export function removeCustomWall(i) {
+  const list = getCustomWalls().slice();
+  if (i < 0 || i >= list.length) return list;
+  list.splice(i, 1);
+  writeLS(KEYS.custom, list);
+  return list;
+}
+export function setCustomWallByData(dataUrl) {
+  if (!dataUrl) return false;
+  if (!writeLS(KEYS.photo, dataUrl)) return false;
+  writeLS(KEYS.mode, 'photo');
   return applyLook();
 }
 export function setLive(on) {
@@ -157,8 +235,8 @@ export function watchLook(cb) {
   });
 }
 
-/* 上传照片：canvas 压到最长边 ≤1280px，逐步降质直到 ≤ ~1.05MB */
-export function compressWallImage(file, maxSide) {
+/* 上传照片：canvas 压到最长边 ≤1280px，逐步降质直到 ≤ maxChars（默认 ~1.05MB；我的壁纸库用 260k 字符/张） */
+export function compressWallImage(file, maxSide, maxChars) {
   return new Promise((resolve, reject) => {
     const fr = new FileReader();
     fr.onerror = () => reject(new Error('读取图片失败'));
@@ -170,7 +248,8 @@ export function compressWallImage(file, maxSide) {
           const sw = img.naturalWidth || 1;
           const sh = img.naturalHeight || 1;
           const cap = Math.min(1280, Number(maxSide) || 1280);
-          const steps = [[cap, .82], [cap, .7], [1080, .66], [920, .6], [780, .55], [620, .5]];
+          const target = Math.max(120000, Math.min(1050000, Number(maxChars) || 1050000));
+          const steps = [[cap, .82], [cap, .7], [1080, .66], [920, .6], [820, .58], [760, .55], [680, .52], [600, .48], [520, .42]];
           let out = '';
           for (const [maxW, q] of steps) {
             const scale = Math.min(1, maxW / Math.max(sw, sh));
@@ -182,9 +261,9 @@ export function compressWallImage(file, maxSide) {
             if (!cx) throw new Error('画布不可用');
             cx.drawImage(img, 0, 0, w, h);
             out = cv.toDataURL('image/jpeg', q);
-            if (out.length <= 1050000) break;
+            if (out.length <= target) break;
           }
-          if (out.length > 1400000) throw new Error('图片过大，请换一张更小的');
+          if (out.length > target * 1.2) throw new Error('图片过大，请换一张更小的');
           resolve(out);
         } catch (err) { reject(err); }
       };

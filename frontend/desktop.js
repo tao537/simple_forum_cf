@@ -10,7 +10,7 @@ import {
   WALLS, WALL_COUNT, KEYS, wallState as sharedWallState, applyLook,
   setWallPreset as sharedSetWallPreset, setPhoto as sharedSetPhoto, clearPhoto as sharedClearPhoto,
   compressWallImage as sharedCompressWallImage,
-} from './desktop-wall.js?v=20270102b';
+} from './desktop-wall.js?v=20270102d';
 
 const PROXY = 'https://api.kuhai.de5.net/api/proxy';
 const proxyUrl = (u) => PROXY + '?target=' + encodeURIComponent(u);

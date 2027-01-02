@@ -2,7 +2,7 @@
    只影响首页，纯静态、无外链资源。状态全部存本机 localStorage。
    2027-01-01：引入 home-look.js（壁纸 / 深浅色 / 小组件设置面板）。
    2027-01-02：去掉静态三步教程卡片，改为动态下滑指引（首屏窗口轻探小组件 + 流动箭头），小组件紧贴桌面下方。 */
-import './home-look.js?v=20270102b';
+import './home-look.js?v=20270102d';
 
 const $ = (id) => document.getElementById(id);
 const LS = {
